@@ -1,5 +1,5 @@
 // The title screen: a computer match plays behind it in one wide shot of the ground, and the menu
-// takes arrows, Enter, C (cup), L (league), H (how to play) and clicks.
+// takes arrows, Enter, C (cup), L (league), H (how to play), B (badge cabinet) and clicks.
 import { stepMatch } from '../match/match-step.js';
 import { followBall } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
@@ -17,6 +17,7 @@ function handleTitle(app, actions, clicks) {
   const once = (code) => h.has(code) && (h.delete(code), true);
   if (once('KeyL')) return openLeague(app);
   if (once('KeyH')) return void (app.screen = 'howto');
+  if (once('KeyB')) return void (app.screen = 'badges');
   if (once('KeyC')) return openCup(app);
   for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
     if (!once(key)) continue;
@@ -32,6 +33,7 @@ function handleTitle(app, actions, clicks) {
       if (area.act === 'league') return openLeague(app);
       if (area.act === 'cup') return openCup(app);
       if (area.act === 'howto') return void (app.screen = 'howto');
+      if (area.act === 'badges') return void (app.screen = 'badges');
       app.menu.row = area.row;
       changeRow(app.menu, area.row, area.act === 'prev' ? -1 : 1);
     }

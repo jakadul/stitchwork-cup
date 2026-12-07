@@ -44,6 +44,11 @@ export function drawFullTime(ctx, state, cupNote) {
       text(ctx, line, s === 0 ? 186 : 838, 222 + i * 20, 15, THREAD_COLOURS[s], s === 0 ? 'left' : 'right', 800);
     });
   }
+  if (state.newBadges && state.newBadges.length) {
+    const line = `★ NEW BADGE · ${state.newBadges.map((b) => b.name).join(' · ')}`;
+    panel(ctx, 312, 254, 400, 26, 'rgba(255,210,58,0.9)');
+    text(ctx, line, 512, 267, 13, '#2a1c00', 'center', 900);
+  }
   // Comparison table.
   const pos = possessionShare(state.ledger);
   const la = state.ledger[0];

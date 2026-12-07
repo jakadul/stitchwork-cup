@@ -28,6 +28,7 @@ import { createCamera, project } from '../view/broadcast-camera.js';
 import { createInput, takeActions, takeClicks } from '../control/keyboard-mouse.js';
 import { createTitleMenu } from '../screens/title-screen.js';
 import { drawHowToPlay } from '../screens/how-to-play-screen.js';
+import { drawBadgeCabinet } from '../screens/badge-cabinet-screen.js';
 import { toggleMute } from '../audio/match-sounds.js';
 import { stageShot } from './shot-staging.js';
 import { newMatch } from './match-factory.js';
@@ -55,6 +56,11 @@ export function startApp(canvas) {
     if (app.screen === 'title') return titleFrame(app, dt, draw, actions, clicks);
     if (app.screen === 'howto') {
       if (draw) drawHowToPlay(ctx);
+      if (actions.includes('pause') || actions.includes('confirm') || clicks.length) app.screen = 'title';
+      return;
+    }
+    if (app.screen === 'badges') {
+      if (draw) drawBadgeCabinet(ctx);
       if (actions.includes('pause') || actions.includes('confirm') || clicks.length) app.screen = 'title';
       return;
     }

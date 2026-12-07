@@ -10,6 +10,7 @@ import { drawPause } from '../screens/pause-screen.js';
 import { turnTab } from '../screens/match-report-tabs.js';
 import { unlockAudio, flushSounds } from '../audio/match-sounds.js';
 import { recordMatch } from '../records/club-records.js';
+import { awardBadges } from '../records/stitch-badges.js';
 import { nextTactic } from '../ai/team-tactics.js';
 import { newMatch, cameraShotFor } from './match-factory.js';
 import { finishCupTie } from './cup-flow.js';
@@ -36,7 +37,10 @@ function pausedFrame(app, m, draw, actions) {
 }
 
 function fullTimeFrame(app, m, draw, actions, clicks) {
-  if (!m.recorded) m.broken = recordMatch(m, 0);
+  if (!m.recorded) {
+    m.broken = recordMatch(m, 0);
+    m.newBadges = awardBadges(m, 0);
+  }
   m.recorded = true;
   const inCup = Boolean(m.cupRound) && !m.league;
   const h = app.input.held;

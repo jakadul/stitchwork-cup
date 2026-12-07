@@ -6,6 +6,7 @@ import { STADIUMS, WEATHERS } from '../stadiums/stadium-list.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
 import { LEVELS } from '../ai/difficulty.js';
 import { clubTactic } from '../ai/team-tactics.js';
+import { badgeTally } from '../records/stitch-badges.js';
 
 export const HALF_LENGTHS = [1, 2, 3, 5];
 
@@ -51,6 +52,7 @@ export function titleHitAreas() {
   areas.push({ x: 704, y: 524, w: 136, h: 56, act: 'cup' });
   areas.push({ x: 848, y: 524, w: 136, h: 56, act: 'league' });
   areas.push({ x: 860, y: 20, w: 140, h: 30, act: 'howto' });
+  areas.push({ x: 860, y: 56, w: 140, h: 30, act: 'badges' });
   return areas;
 }
 
@@ -135,5 +137,7 @@ export function drawTitle(ctx, menu, t) {
   text(ctx, 'L · 8 CLUBS · 7 ROUNDS', 916, 566, 10, '#dcffe4', 'center', 800);
   panel(ctx, 860, 20, 140, 30, 'rgba(255,255,255,0.12)');
   text(ctx, 'H · HOW TO PLAY', 930, 35, 12, '#ffffff', 'center', 900);
-  text(ctx, '16 CLUBS · 128 NAMED PLAYERS · 8 GROUNDS · 4 TACTICS · 7 TRAITS · CUP + LEAGUE · 6 STITCHES TO A ROCKET', 512, 612, 13, '#ffd23a', 'center', 900);
+  panel(ctx, 860, 56, 140, 30, 'rgba(255,210,58,0.2)', '#ffd23a');
+  text(ctx, `B · BADGES ${badgeTally()}`, 930, 71, 12, '#ffd23a', 'center', 900);
+  text(ctx, '16 CLUBS · 256 NAMED PLAYERS · 8 GROUNDS · 4 TACTICS · 7 TRAITS · 16 BADGES · 6 STITCHES TO A ROCKET', 512, 612, 13, '#ffd23a', 'center', 900);
 }

@@ -14,6 +14,8 @@ import { stadiumById, weatherById } from '../stadiums/stadium-list.js';
 import { distanceToGoal } from '../pitch/pitch-geometry.js';
 import { stageSeason } from './season-staging.js';
 import { drawPressConference } from '../screens/press-conference-screen.js';
+import { drawBadgeCabinet } from '../screens/badge-cabinet-screen.js';
+import { badgesEarned } from '../records/stitch-badges.js';
 import { drawLeague } from '../screens/league-screen.js';
 import { drawHowToPlay } from '../screens/how-to-play-screen.js';
 import { drawPause } from '../screens/pause-screen.js';
@@ -48,6 +50,12 @@ export function stageShot(params, ctx) {
   if (shot === 'league') {
     const { season } = stageSeason('kel', seed, 4);
     drawLeague(ctx, season);
+  } else if (shot === 'badges') {
+    const have = {};
+    stageSeason('kel', seed, 6, (m) => {
+      for (const b of badgesEarned(m, 0)) have[b.id] = have[b.id] ?? { club: m.teams[0].club.short };
+    });
+    drawBadgeCabinet(ctx, have);
   } else if (shot === 'press') {
     const { season, press } = stageSeason('kel', seed, 2);
     drawPressConference(ctx, press, clubById(season.user).name);

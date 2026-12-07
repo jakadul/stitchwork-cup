@@ -20,7 +20,7 @@ function playToFullTime(state) {
 }
 
 /** Plays `rounds` league rounds for `user`; returns the season and the last match and press question. */
-export function stageSeason(user, seed, rounds) {
+export function stageSeason(user, seed, rounds, onMatch = null) {
   const season = startSeason(user, seed);
   let last = null;
   let press = null;
@@ -32,6 +32,7 @@ export function stageSeason(user, seed, rounds) {
     m.league = fx;
     prepareLeagueMatch(m, season);
     playToFullTime(m);
+    if (onMatch) onMatch(m);
     press = fileLeagueMatch(season, m);
     const [u, o] = m.teams;
     const [lu, lo] = m.ledger;
