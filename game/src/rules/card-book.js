@@ -8,10 +8,15 @@ import { addStoppage } from '../match/added-time.js';
 export function bookPlayer(state, p, fromBehind) {
   const deserves = (fromBehind && state.rng.next() < 0.28) || (p.fouls ?? 0) >= 3;
   if (!deserves) return null;
+  return caution(state, p, fromBehind ? 'FROM BEHIND' : 'PERSISTENT FOULING');
+}
+
+/** Shows a yellow card for any reason (a second one is a red). Returns 'YELLOW CARD' or 'SENT OFF'. */
+export function caution(state, p, reason = '') {
   p.yellows = (p.yellows ?? 0) + 1;
   addStoppage(state, 'card');
   state.ledger[p.side].cards = (state.ledger[p.side].cards ?? 0) + 1;
-  emit(state, 'card', { side: p.side, name: p.name, colour: p.yellows >= 2 ? 'red' : 'yellow' });
+  emit(state, 'card', { side: p.side, name: p.name, colour: p.yellows >= 2 ? 'red' : 'yellow', reason });
   state.cards = state.cards ?? [];
   if (p.yellows >= 2) {
     sendOff(state, p);

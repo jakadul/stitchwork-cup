@@ -4,6 +4,7 @@ import { kickPass, kickClear } from '../match/kick-ball.js';
 import { pickPass } from './pass-picker.js';
 import { attackDir } from '../pitch/pitch-geometry.js';
 import { roomAround, laneShadow } from '../press/pass-lane-shadow.js';
+import { keeperHoldFor, chargeWaste } from './time-wasting.js';
 
 export const KEEPER_HOLD = 1.4;
 
@@ -13,9 +14,11 @@ export function keeperDistributes(state, keeper) {
   keeper.inHands = true;
   // He turns to face the pitch while his side spreads out.
   keeper.facing = attackDir(keeper.side, state.half) > 0 ? 0 : Math.PI;
-  if (held < KEEPER_HOLD) return false;
+  const hold = keeperHoldFor(state, keeper, KEEPER_HOLD);
+  if (held < hold) return false;
   const crowded = state.teams[1 - keeper.side].players.some((o) => Math.hypot(o.x - keeper.x, o.y - keeper.y) < 6);
   if (crowded && held < KEEPER_HOLD * 3) return false;
+  chargeWaste(state, keeper, held, KEEPER_HOLD);
   keeper.inHands = false;
   state.ball.z = 0; // he drops it to roll it out or kick it
   const opponents = state.teams[1 - keeper.side].players;

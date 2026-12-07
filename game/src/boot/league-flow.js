@@ -5,6 +5,8 @@ import { saveSeason, loadSeason, clearSeason } from '../season/season-save.js';
 import { drawLeague } from '../screens/league-screen.js';
 import { drawPressConference, answerAreas } from '../screens/press-conference-screen.js';
 import { fileLeagueMatch, givePressAnswer } from './league-matchday.js';
+import { drawSquad } from '../screens/squad-screen.js';
+import { drawSeasonReview } from '../screens/season-review-screen.js';
 import { unlockAudio } from '../audio/match-sounds.js';
 import { CLUBS, clubById } from '../teams/clubs.js';
 import { kickOff } from './match-flow.js';
@@ -37,6 +39,12 @@ export function finishLeagueMatch(app, m) {
   app.screen = 'press';
 }
 
+/** The squad list: any key back to the table. */
+export function squadFrame(app, draw, actions, clicks) {
+  if (draw) drawSquad(app.ctx, app.season);
+  if (actions.includes('confirm') || actions.includes('pause') || clicks.length) app.screen = 'league';
+}
+
 /** The press room after a league match: 1 / 2 or a click answers, then ENTER goes back to the table. */
 export function pressFrame(app, draw, actions, clicks) {
   const press = app.press;
@@ -55,6 +63,17 @@ export function pressFrame(app, draw, actions, clicks) {
 }
 
 export function leagueFrame(app, draw, actions, clicks) {
+  const h = app.input.held;
+  if (h.has('KeyS')) {
+    h.delete('KeyS');
+    app.screen = 'squad';
+    return;
+  }
+  if (app.season.done) {
+    if (draw) drawSeasonReview(app.ctx, app.season);
+    if (actions.includes('pause')) app.screen = 'title';
+    return;
+  }
   if (draw) drawLeague(app.ctx, app.season);
   if (actions.includes('pause')) app.screen = 'title';
   else if ((actions.includes('confirm') || clicks.length) && !app.season.done) startLeagueMatch(app);

@@ -49,5 +49,5 @@ export function drawLeague(ctx, season) {
   }
   drawSquadNews(ctx, season, 60, 468, 400, 100);
   drawGoldenBoot(ctx, season, 470, 468, 270, 100);
-  text(ctx, season.done ? 'SEASON OVER · ESC · TITLE' : 'ENTER · PLAY THE NEXT MATCH     ESC · TITLE', 512, 600, 16, '#ffffff', 'center', 900);
+  text(ctx, season.done ? 'SEASON OVER · ESC · TITLE' : 'ENTER · PLAY THE NEXT MATCH     S · SQUAD     ESC · TITLE', 512, 600, 16, '#ffffff', 'center', 900);
 }

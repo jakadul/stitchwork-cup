@@ -8,7 +8,7 @@ export function emit(state, kind, data = {}) {
   const minute = Math.floor(state.clock / 60) + (state.half === 2 ? 45 : 0);
   const ev = { kind, t: state.t, minute, half: state.half, ...data };
   state.events.push(ev);
-  if (state.events.length > 600) state.events.splice(0, state.events.length - 600);
+  if (state.events.length > 5000) state.events.splice(0, state.events.length - 5000);
   return ev;
 }
 

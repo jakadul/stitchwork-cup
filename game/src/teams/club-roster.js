@@ -28,5 +28,5 @@ export function clubRoster(club, side) {
 /** Name and role of every one of the sixteen, for screens that list a club without a match. */
 export function rosterNames(club) {
   const { players, bench } = clubRoster(club, 0);
-  return [...players, ...bench].map((p) => ({ key: p.key, name: p.name, num: p.num, role: p.role }));
+  return [...players, ...bench].map((p) => ({ key: p.key, name: p.name, num: p.num, role: p.benchRole ?? p.role, trait: p.trait }));
 }

@@ -8,6 +8,11 @@ export function addStoppage(state, kind) {
   state.stoppage = (state.stoppage ?? 0) + (COST[kind] ?? 0);
 }
 
+/** Adds a number of match seconds (time a side wasted) to the stoppage. */
+export function addStoppageSeconds(state, seconds) {
+  state.stoppage = (state.stoppage ?? 0) + seconds / 60;
+}
+
 /** Whole minutes shown on the board (at least 1). */
 export function boardMinutes(state) {
   return Math.max(1, Math.round(state.stoppage ?? 0));
