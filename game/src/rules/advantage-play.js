@@ -8,5 +8,5 @@ export function playsAdvantage(state, carrier, presser, result) {
   if (result !== 'missed') return false; // the carrier lost the ball: no advantage to give
   if (progressOf(carrier, carrier.side, state.half) < 0.55) return false;
   const others = state.teams[1 - carrier.side].players.filter((p) => p !== presser);
-  return roomAround(carrier, others) > 5.5;
+  return roomAround(carrier, others) > 7;
 }

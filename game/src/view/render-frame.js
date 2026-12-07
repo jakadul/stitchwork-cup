@@ -18,6 +18,11 @@ import { drawControlsStrip } from '../hud/controls-hud.js';
 import { drawGoalBanner } from '../screens/goal-banner.js';
 import { drawMatchIntro } from '../screens/match-intro-card.js';
 import { PITCH } from '../pitch/pitch-geometry.js';
+import { withReplayFrame } from '../replay/goal-replay.js';
+import { drawReplayBadge } from '../replay/replay-badge-draw.js';
+import { drawChant } from '../crowd/crowd-chant.js';
+import { drawCommentary } from '../hud/commentary-bar.js';
+import { drawPitchWear } from './pitch-wear-draw.js';
 
 function netRipple(state, gx) {
   const fx = state.fx.filter((f) => f.kind === 'net' && f.x === gx).pop();
@@ -29,25 +34,19 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   drawMainStand(ctx, cam, state.stadium, state.t);
   drawEndStands(ctx, cam, state.stadium);
   drawCrowd(ctx, cam, state);
+  drawChant(ctx, state);
   drawGrass(ctx, cam, state.weather);
   drawBoards(ctx, cam, state.teams[0].club);
+  drawPitchWear(ctx, cam, state);
   drawMarkings(ctx, cam);
   // The goal further from the camera's centre is drawn first so players overlap it naturally.
   const goals = [0, PITCH.length].sort((a, b) => Math.abs(b - cam.x) - Math.abs(a - cam.x));
   drawGoal(ctx, cam, goals[0], netRipple(state, goals[0]));
-  drawThread(ctx, cam, state);
-  if (opts.showAim !== false && state.humanSide >= 0) drawAim(ctx, cam, state);
-  const sel = state.selected;
-  if (sel) drawSelectedRing(ctx, cam, sel, THREAD_COLOURS[sel.side]);
-  const sprites = state.players.map((p) => ({ y: p.y, p })).concat([{ y: state.ball.y - 0.01, ball: true }]);
-  sprites.sort((a, b) => b.y - a.y);
-  for (const s of sprites) {
-    if (s.ball) drawBall(ctx, cam, state.ball, state.t);
-    else drawPlayer(ctx, cam, s.p, state.teams[s.p.side].kit, { label: s.p === sel || s.p.tag, labelColor: THREAD_COLOURS[s.p.side] });
-  }
+  withReplayFrame(state, () => drawPlay(ctx, cam, state, opts));
   drawGoal(ctx, cam, goals[1], netRipple(state, goals[1]));
   drawRain(ctx, state.weather, state.t);
   drawDuskTint(ctx, state.weather);
+  if (state.replay && !state.replay.done) return drawReplayBadge(ctx, state);
   if (opts.hud === false) return;
   drawScoreboard(ctx, state);
   drawThreadMeter(ctx, state);
@@ -56,6 +55,21 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   drawRadar(ctx, state);
   drawControlsStrip(ctx);
   if (state.banner) drawGoalBanner(ctx, state);
+  else drawCommentary(ctx, state);
+}
+
+/** The thread, the aim, then players and ball sorted far to near. */
+function drawPlay(ctx, cam, state, opts) {
+  drawThread(ctx, cam, state);
+  if (opts.showAim !== false && state.humanSide >= 0) drawAim(ctx, cam, state);
+  const sel = state.selected;
+  if (sel) drawSelectedRing(ctx, cam, sel, THREAD_COLOURS[sel.side]);
+  const sprites = state.players.map((p) => ({ y: p.y, p })).concat([{ y: state.ball.y - 0.01, ball: true }]);
+  sprites.sort((a, b) => b.y - a.y);
+  for (const s of sprites) {
+    if (s.ball) drawBall(ctx, cam, state.ball, state.t);
+    else if (!s.p.sentOff) drawPlayer(ctx, cam, s.p, state.teams[s.p.side].kit, { label: s.p === sel || s.p.tag, labelColor: THREAD_COLOURS[s.p.side] });
+  }
 }
 
 export { project };

@@ -25,6 +25,13 @@ import { addStoppage } from './added-time.js';
 import { considerSubs } from '../breath/tired-substitution.js';
 import { moraleEvent, moraleRefill } from '../teams/morale-swing.js';
 import { captainRally } from '../teams/captain-armband.js';
+import { applyWind } from '../stadiums/wind-drift.js';
+import { recordFrame } from '../replay/replay-recorder.js';
+import { startReplay, stepReplay, skipReplay, REPLAY_SECONDS, REPLAY_SPEED } from '../replay/goal-replay.js';
+import { celebrateGoal, endCelebration } from '../celebrate/goal-celebration.js';
+import { updateChant } from '../crowd/crowd-chant.js';
+import { updateCommentary } from '../commentary/commentator.js';
+import { wearPitch } from '../pitch/pitch-wear.js';
 import { cutThread } from '../thread/pass-thread-loom.js';
 
 const ACCEL = 16;
@@ -138,6 +145,7 @@ function scoreGoal(state, endX) {
   state.rallyDue = 1 - side;
   emit(state, 'goal', { side, name: scorer, stitches, own, penalty: !!(kick && kick.penalty), freeKick: !!(kick && kick.freeKick), header: !!(kick && kick.header) });
   playSound(state, 'goal', 1);
+  celebrateGoal(state);
   pushTicker(state, `GOAL ${team.club.short} · ${scorer} ${minute}' · ${stitches}-STITCH THREAD`, side);
 }
 
@@ -159,7 +167,13 @@ export function stepMatch(state, dt, input, actions) {
   const frac = matchFraction(state);
   if (state.phase === 'goal') {
     for (const p of state.players) movePlayer(p, dt, frac, false);
-    if (state.phaseTime > 3.4) {
+    if (state.phaseTime > 2.4 && !state.replay) startReplay(state);
+    if (state.replay && (actions ?? []).includes('confirm')) skipReplay(state);
+    const replayOver = state.replay ? stepReplay(state, dt) : state.phaseTime > 2.4;
+    if (replayOver || state.phaseTime > 2.6 + REPLAY_SECONDS / REPLAY_SPEED) {
+      state.replay = null;
+      state.tape = null;
+      endCelebration(state);
       lineUpForKickoff(state, state.kickoffSide);
       if (state.rallyDue != null) captainRally(state, state.rallyDue);
       state.rallyDue = null;
@@ -168,6 +182,8 @@ export function stepMatch(state, dt, input, actions) {
       state.banner = null;
     }
     updateCrowd(state, dt);
+    updateChant(state, dt);
+    updateCommentary(state);
     return;
   }
   const lineUpTime = state.half === 1 && state.goals.length === 0 ? INTRO_SECONDS : 1.1;
@@ -217,6 +233,7 @@ export function stepMatch(state, dt, input, actions) {
   } else {
     const prevX = ball.x;
     const bounce = stepBall(ball, dt, state.weather);
+    applyWind(ball, state.wind, dt);
     tryBlock(state);
     if (bounce) playSound(state, 'bounce', 0.3);
     const frame = frameRebound(ball);
@@ -250,7 +267,11 @@ export function stepMatch(state, dt, input, actions) {
     }
   }
   state.snaps = state.snaps.filter((s) => state.t - s.t < 2.2);
+  if (state.phase === 'play' || state.phase === 'dead') recordFrame(state);
+  wearPitch(state, dt);
   updateCrowd(state, dt);
+  updateChant(state, dt);
+  updateCommentary(state);
   const whistle = tickClock(state, dt);
   if (whistle) {
     state.phase = whistle;

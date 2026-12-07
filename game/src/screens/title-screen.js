@@ -14,6 +14,7 @@ export function createTitleMenu() {
 }
 
 const ROWS = ['YOUR CLUB', 'OPPONENT', 'GROUND', 'WEATHER', 'HALF LENGTH', 'DIFFICULTY'];
+export const TITLE_ROWS = ROWS.length;
 
 function rowValue(menu, i) {
   if (i === 0) return CLUBS[menu.home].name;

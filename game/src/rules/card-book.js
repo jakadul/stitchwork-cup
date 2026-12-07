@@ -6,7 +6,7 @@ import { addStoppage } from '../match/added-time.js';
 
 /** Books a player if this foul deserves it. Returns 'YELLOW CARD', 'SENT OFF' or null. */
 export function bookPlayer(state, p, fromBehind) {
-  const deserves = (fromBehind && state.rng.next() < 0.45) || (p.fouls ?? 0) >= 3;
+  const deserves = (fromBehind && state.rng.next() < 0.28) || (p.fouls ?? 0) >= 3;
   if (!deserves) return null;
   p.yellows = (p.yellows ?? 0) + 1;
   addStoppage(state, 'card');

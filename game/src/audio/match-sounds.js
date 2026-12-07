@@ -76,6 +76,12 @@ const SOUNDS = {
   bounce: () => tone(200, 0.06, 'sine', 0.06, -80),
   post: () => tone(1250, 0.5, 'triangle', 0.12, -200),
   save: () => tone(240, 0.15, 'sine', 0.15, -120),
+  chant: () => {
+    for (let i = 0; i < 3; i++) setTimeout(() => {
+      tone(196, 0.32, 'sawtooth', 0.025);
+      tone(247, 0.32, 'sawtooth', 0.02);
+    }, i * 420);
+  },
   goal: () => {
     tone(523, 0.3, 'triangle', 0.12);
     setTimeout(() => tone(659, 0.3, 'triangle', 0.12), 120);

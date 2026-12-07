@@ -12,11 +12,12 @@ import '../press/pass-lane-shadow.js';
 import '../breath/breath-bank.js';
 import { stepMatch, startSecondHalf } from '../match/match-step.js';
 import { createMatchState } from '../match/match-state.js';
+import { replayBall } from '../replay/goal-replay.js';
 import { lineUpForKickoff } from '../pitch/restart-rules.js';
 import { createCamera, followBall, unproject, project } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
 import { createInput, takeActions, takeClicks } from '../control/keyboard-mouse.js';
-import { createTitleMenu, drawTitle, titleHitAreas, changeRow, HALF_LENGTHS } from '../screens/title-screen.js';
+import { createTitleMenu, drawTitle, titleHitAreas, changeRow, HALF_LENGTHS, TITLE_ROWS } from '../screens/title-screen.js';
 import { drawHalfTime } from '../screens/half-time-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
 import { drawCupBracket } from '../screens/cup-bracket-screen.js';
@@ -32,6 +33,7 @@ export const TITLE_FOCAL = 720;
 
 /** Which camera the match wants: the wide line-up before the first whistle, close on a goal, else the broadcast shot. */
 function cameraShotFor(m) {
+  if (m.replay && !m.replay.done) return 'close';
   if (m.phase === 'goal') return 'close';
   if (m.phase === 'kickoff' && m.half === 1 && m.goals.length === 0) return 'intro';
   return 'wide';
@@ -87,8 +89,8 @@ export function startApp(canvas) {
     for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
       if (!h.has(key)) continue;
       h.delete(key);
-      if (key === 'ArrowUp') app.menu.row = (app.menu.row + 4) % 5;
-      if (key === 'ArrowDown') app.menu.row = (app.menu.row + 1) % 5;
+      if (key === 'ArrowUp') app.menu.row = (app.menu.row + TITLE_ROWS - 1) % TITLE_ROWS;
+      if (key === 'ArrowDown') app.menu.row = (app.menu.row + 1) % TITLE_ROWS;
       if (key === 'ArrowLeft') changeRow(app.menu, app.menu.row, -1);
       if (key === 'ArrowRight') changeRow(app.menu, app.menu.row, 1);
     }
@@ -141,7 +143,7 @@ export function startApp(canvas) {
     }
     m.aim = unproject(app.cam, input.mouse.x, input.mouse.y);
     stepMatch(m, dt, input, actions);
-    followBall(app.cam, m.ball, dt, cameraShotFor(m));
+    followBall(app.cam, replayBall(m) ?? m.ball, dt, cameraShotFor(m));
     flushSounds(m);
     if (draw) renderMatch(ctx, app.cam, m);
     if (m.phase === 'halftime') {

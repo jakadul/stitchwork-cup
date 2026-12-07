@@ -10,6 +10,7 @@ import { buildBench } from '../teams/bench.js';
 import { createMorale } from '../teams/morale-swing.js';
 import { pickCaptain } from '../teams/captain-armband.js';
 import { applyDifficulty, levelByIndex } from '../ai/difficulty.js';
+import { createWind } from '../stadiums/wind-drift.js';
 
 export const HALF_GAME_SECONDS = 45 * 60;
 
@@ -42,6 +43,7 @@ export function createMatchState({ home, away, stadium, weather, seed = 7, halfR
     ledger: createLedger(),
     stadium,
     weather,
+    wind: createWind(stadium, weather, makeRandom(seed * 7 + 3)),
     cupRound,
     half: 1,
     clock: 0, // match seconds within the half's 45 minutes, plus stoppage

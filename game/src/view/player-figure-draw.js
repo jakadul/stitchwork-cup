@@ -21,7 +21,7 @@ export function drawPlayer(ctx, cam, p, kit, opts = {}) {
   ctx.fill();
   const hip = foot.y - h * 0.47 * down;
   const shoulder = foot.y - h * 0.78 * down;
-  const headY = foot.y - h * 0.9 * down;
+  const headY = foot.y - h * (p.celebrate === 'slump' ? 0.84 : 0.9) * down;
   const bodyW = s * 0.46;
   const keeperShirt = p.isKeeper ? kit.keeper : null;
   // Legs and socks.
@@ -52,7 +52,18 @@ export function drawPlayer(ctx, cam, p, kit, opts = {}) {
   for (const k of [-1, 1]) {
     ctx.beginPath();
     ctx.moveTo(foot.x + k * bodyW * 0.48, shoulder + s * 0.05);
-    ctx.lineTo(foot.x + k * bodyW * 0.75 - sway * k * stride * 0.6, shoulder + h * 0.25);
+    if (p.celebrate === 'arms') ctx.lineTo(foot.x + k * bodyW * 0.95, shoulder - h * 0.24);
+    else ctx.lineTo(foot.x + k * bodyW * 0.75 - sway * k * stride * 0.6, shoulder + h * 0.25);
+    ctx.stroke();
+  }
+  if (p.captain && s > 9) {
+    // The armband on the left arm.
+    ctx.strokeStyle = '#ffd23a';
+    ctx.lineWidth = Math.max(2, s * 0.14);
+    const ax = foot.x - bodyW * 0.62;
+    ctx.beginPath();
+    ctx.moveTo(ax - s * 0.06, shoulder + h * 0.09);
+    ctx.lineTo(ax + s * 0.04, shoulder + h * 0.11);
     ctx.stroke();
   }
   // Shirt.
