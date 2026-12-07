@@ -8,7 +8,7 @@ import { drawTitle, createTitleMenu } from '../screens/title-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
 import { drawHalfTime } from '../screens/half-time-screen.js';
 import { clubById } from '../teams/clubs.js';
-import { distanceToGoal } from '../pitch/pitch-geometry.js';
+import { distanceToGoal, attackGoalX } from '../pitch/pitch-geometry.js';
 import { stageSeason } from './season-staging.js';
 import { drawPressConference } from '../screens/press-conference-screen.js';
 import { drawBadgeCabinet } from '../screens/badge-cabinet-screen.js';
@@ -84,7 +84,7 @@ export function stageShot(params, ctx) {
     let state = null;
     for (let k = 0; k < 40 && !state; k++) {
       const s = freshMatch(seed + k * 101);
-      const ok = runUntil(s, cam, (m) => m.thread.side === 0 && m.thread.stitches >= want && m.ball.owner && m.ball.owner.side === 0 && distanceToGoal(m.ball.owner, 0, m.half) < 28, 240);
+      const ok = runUntil(s, cam, (m) => m.half === 2 && m.clock > 20 * 60 && m.thread.side === 0 && m.thread.stitches >= want && m.ball.owner && m.ball.owner.side === 0 && distanceToGoal(m.ball.owner, 0, m.half) < 28, 300);
       if (ok) state = s;
     }
     if (!state) state = freshMatch(seed);
@@ -92,14 +92,11 @@ export function stageShot(params, ctx) {
     state.selected = state.ball.owner;
     state.teams[0].score = 2;
     state.teams[1].score = 1;
-    state.half = 2;
-    state.clock = 33 * 60 + 14;
     state.crowd.roar = 0.9;
     state.crowd.wave = 0.5;
     settleCamera(cam, state.ball.x + 6);
-    const goalX = state.ball.owner ? (state.ball.owner.x > 52 ? 105 : 0) : 105;
-    state.aim = { x: goalX, y: 31.6 };
-    state.ticker.unshift({ text: `${state.thread.stitches} STITCHES · SHOT LOADED`, side: 0, t: state.t, minute: 78 });
+    state.aim = { x: attackGoalX(0, state.half), y: 31.6 };
+    state.ticker.unshift({ text: `${state.thread.stitches} STITCHES · SHOT LOADED`, side: 0, t: state.t, minute: Math.floor(state.clock / 60) + 45 });
     renderMatch(ctx, cam, state);
   } else if (shot === 'goal') {
     let state = null;

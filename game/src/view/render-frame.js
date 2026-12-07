@@ -12,6 +12,7 @@ import { drawAim, drawSelectedRing } from './aim-reticle-draw.js';
 import { drawRain, drawDuskTint } from './weather-draw.js';
 import { drawFloodlightGlow } from './floodlight-glow.js';
 import { drawForecastChip } from '../hud/forecast-chip.js';
+import { drawCoachBanner } from '../hud/coach-banner.js';
 import { drawScoreboard } from '../hud/scoreboard-hud.js';
 import { drawThreadMeter } from '../hud/thread-meter-hud.js';
 import { drawBreathCard } from '../hud/breath-hud.js';
@@ -61,6 +62,7 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   drawThreadMeter(ctx, state);
   if (state.phase === 'kickoff' && state.half === 1 && state.goals.length === 0) return drawMatchIntro(ctx, state);
   drawBreathCard(ctx, state);
+  if (!state.banner) drawCoachBanner(ctx, state);
   drawForecastChip(ctx, state);
   drawRadar(ctx, state);
   drawControlsStrip(ctx);
