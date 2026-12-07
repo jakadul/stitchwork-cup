@@ -34,7 +34,7 @@ export function onPossession(state, receiver) {
     state.ledger[kick.by.side].onTarget += 1;
     receiver.saves = (receiver.saves ?? 0) + 1;
     pushTicker(state, outcome === 'held' ? `SAVED · ${receiver.name} HOLDS IT` : `PARRIED BY ${receiver.name}`, receiver.side);
-    playSound(state, 'save', 0.8);
+    playSound(state, outcome === 'parried' ? 'parry' : 'save', 0.8);
     state.crowd.groan = 0.5;
     state.shotThread = null;
     emit(state, 'save', { side: receiver.side, name: receiver.name, outcome, x: ball.x, y: ball.y });

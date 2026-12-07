@@ -17,6 +17,7 @@ export function caution(state, p, reason = '') {
   addStoppage(state, 'card');
   state.ledger[p.side].cards = (state.ledger[p.side].cards ?? 0) + 1;
   emit(state, 'card', { side: p.side, name: p.name, colour: p.yellows >= 2 ? 'red' : 'yellow', reason });
+  state.sounds.push({ name: 'card', strength: 1 });
   state.cards = state.cards ?? [];
   if (p.yellows >= 2) {
     sendOff(state, p);

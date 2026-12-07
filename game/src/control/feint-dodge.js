@@ -19,6 +19,7 @@ export function feint(state, carrier) {
   carrier.vx += Math.cos(carrier.facing) * 2.2;
   carrier.vy += Math.sin(carrier.facing) * 2.2;
   emit(state, 'feint', { side: carrier.side, name: carrier.name });
+  state.sounds.push({ name: 'feint', strength: 1 });
   return true;
 }
 

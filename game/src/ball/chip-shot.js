@@ -52,6 +52,7 @@ export function chipOver(state, kicker, aim) {
   ball.spin = 0;
   if (ball.lastKick) ball.lastKick.chip = true;
   emit(state, 'chip', { side: kicker.side, name: kicker.name });
+  state.sounds.push({ name: 'chip', strength: 1 });
   pushTicker(state, `${kicker.name} CHIPS THE KEEPER`, kicker.side);
   return true;
 }

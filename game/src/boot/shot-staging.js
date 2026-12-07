@@ -1,48 +1,27 @@
 // Screenshot states for the maker's screenshots (?shot=cover|title|goal|fulltime&seed=N): a real match is
 // simulated with the game's own code, computer against computer, until the moment the shot needs, then
 // drawn once by the game's renderer. window.__shotReady tells the screenshot tool the frame is done.
-import { createMatchState } from '../match/match-state.js';
-import { stepMatch, startSecondHalf } from '../match/match-step.js';
-import { lineUpForKickoff } from '../pitch/restart-rules.js';
+import { stepMatch } from '../match/match-step.js';
 import { createCamera, unproject, project, followBall } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
 import { drawTitle, createTitleMenu } from '../screens/title-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
 import { drawHalfTime } from '../screens/half-time-screen.js';
 import { clubById } from '../teams/clubs.js';
-import { stadiumById, weatherById } from '../stadiums/stadium-list.js';
 import { distanceToGoal } from '../pitch/pitch-geometry.js';
 import { stageSeason } from './season-staging.js';
 import { drawPressConference } from '../screens/press-conference-screen.js';
 import { drawBadgeCabinet } from '../screens/badge-cabinet-screen.js';
 import { drawSquad } from '../screens/squad-screen.js';
+import { drawTrophyLift } from '../screens/trophy-lift-screen.js';
+import { stageCupWin } from './cup-staging.js';
 import { drawSeasonReview } from '../screens/season-review-screen.js';
 import { badgesEarned } from '../records/stitch-badges.js';
 import { drawLeague } from '../screens/league-screen.js';
 import { drawHowToPlay } from '../screens/how-to-play-screen.js';
 import { drawPause } from '../screens/pause-screen.js';
 
-const STEP = 1 / 60;
-
-function freshMatch(seed, weather = 'clear', ground = 'loom') {
-  const state = createMatchState({ home: clubById('kel'), away: clubById('gul'), stadium: stadiumById(ground), weather: weatherById(weather), seed, halfRealSeconds: 150, humanSide: -1 });
-  lineUpForKickoff(state, 0);
-  return state;
-}
-
-function runUntil(state, cam, test, maxSeconds) {
-  for (let i = 0; i < maxSeconds * 60; i++) {
-    stepMatch(state, STEP, null, []);
-    cam.x += (Math.max(31, Math.min(74, state.ball.x)) - cam.x) * 0.05;
-    if (test(state)) return true;
-    if (state.phase === 'halftime') startSecondHalf(state);
-  }
-  return false;
-}
-
-function settleCamera(cam, x) {
-  cam.x = Math.max(31, Math.min(74, x));
-}
+import { STEP, freshMatch, runUntil, settleCamera } from './staging-helpers.js';
 
 export function stageShot(params, ctx) {
   const shot = params.get('shot');
@@ -64,6 +43,8 @@ export function stageShot(params, ctx) {
   } else if (shot === 'review') {
     const { season } = stageSeason('kel', seed, 7);
     drawSeasonReview(ctx, season);
+  } else if (shot === 'trophy') {
+    drawTrophyLift(ctx, stageCupWin('kel', seed), 1.2);
   } else if (shot === 'press') {
     const { season, press } = stageSeason('kel', seed, 2);
     drawPressConference(ctx, press, clubById(season.user).name);

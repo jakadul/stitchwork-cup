@@ -3,10 +3,10 @@
 import { panel, text, outlined, kitChip } from '../hud/hud-text.js';
 import { CLUBS } from '../teams/clubs.js';
 import { STADIUMS, WEATHERS } from '../stadiums/stadium-list.js';
-import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
 import { LEVELS } from '../ai/difficulty.js';
 import { clubTactic } from '../ai/team-tactics.js';
 import { badgeTally } from '../records/stitch-badges.js';
+import { drawRuleCard } from './title-rule-card.js';
 
 export const HALF_LENGTHS = [1, 2, 3, 5];
 
@@ -56,40 +56,6 @@ export function titleHitAreas() {
   return areas;
 }
 
-function exampleThread(ctx, x, y) {
-  const c = THREAD_COLOURS[0];
-  const knots = [[x, y + 60], [x + 70, y + 20], [x + 140, y + 70], [x + 210, y + 25]];
-  ctx.strokeStyle = c;
-  ctx.lineWidth = 5;
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  knots.forEach(([kx, ky], i) => (i ? ctx.lineTo(kx, ky) : ctx.moveTo(kx, ky)));
-  ctx.stroke();
-  knots.forEach(([kx, ky], i) => {
-    ctx.fillStyle = '#0c1226';
-    ctx.beginPath();
-    ctx.arc(kx, ky, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = c;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    text(ctx, String(i), kx, ky + 1, 15, c, 'center', 900);
-  });
-  // The shot from the last knot, rising into a goal.
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 3;
-  ctx.setLineDash([6, 5]);
-  ctx.beginPath();
-  ctx.moveTo(x + 224, y + 20);
-  ctx.quadraticCurveTo(x + 300, y - 30, x + 350, y + 18);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(x + 340, y + 2, 46, 34);
-  outlined(ctx, 'x1.6', x + 300, y - 28, 24, c, '#000');
-}
-
 export function drawTitle(ctx, menu, t) {
   ctx.fillStyle = 'rgba(8,12,26,0.72)';
   ctx.fillRect(0, 0, 1024, 640);
@@ -99,19 +65,7 @@ export function drawTitle(ctx, menu, t) {
   ctx.fillStyle = '#e8432e';
   ctx.fillRect(52, 188, 440, 40);
   text(ctx, 'EVERY PASS LOADS THE SHOT', 272, 208, 24, '#ffffff', 'center', 900);
-  // Rule card with a worked example.
-  panel(ctx, 40, 248, 464, 330, 'rgba(12,18,38,0.92)');
-  exampleThread(ctx, 70, 300);
-  const lines = [
-    ['3 PASSES = 3 STITCHES', 'THE NEXT SHOT RISES AT x1.6'],
-    ['A TACKLE SNAPS THE THREAD', 'PRESS THEIR PASSERS, NOT THE BALL'],
-    ['A HELD BALL FRAYS IT', 'ONE STITCH LOST EVERY 4 SECONDS'],
-    ['SPRINTING COSTS BREATH', 'LEGS REFILL SLOWER LATE ON'],
-  ];
-  lines.forEach(([a, b], i) => {
-    text(ctx, a, 66, 420 + i * 38, 16, THREAD_COLOURS[0], 'left', 900);
-    text(ctx, b, 66, 438 + i * 38, 13, '#cfd6e6', 'left', 800);
-  });
+  drawRuleCard(ctx, 40, 248);
   // Match setup.
   text(ctx, 'MATCH SETUP', 560, 274, 15, '#9fb0cc', 'left', 900);
   ROWS.forEach((label, i) => {
