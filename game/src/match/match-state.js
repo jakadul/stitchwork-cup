@@ -11,6 +11,7 @@ import { pickCaptain } from '../teams/captain-armband.js';
 import { applyDifficulty, levelByIndex } from '../ai/difficulty.js';
 import { createWind } from '../stadiums/wind-drift.js';
 import { layPuddles } from '../pitch/puddles.js';
+import { planFront } from '../stadiums/weather-front.js';
 
 export const HALF_GAME_SECONDS = 45 * 60;
 
@@ -43,7 +44,8 @@ export function createMatchState({ home, away, stadium, weather, seed = 7, halfR
     snaps: [],
     ledger: createLedger(),
     stadium,
-    weather,
+    weather: { ...weather },
+    front: planFront(weather, seed),
     wind: createWind(stadium, weather, makeRandom(seed * 7 + 3)),
     puddles: layPuddles(weather, seed),
     cupRound,
