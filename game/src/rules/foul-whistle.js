@@ -7,6 +7,7 @@ import { foulRestart, inAttackingBox } from './penalty-area.js';
 import { playsAdvantage } from './advantage-play.js';
 import { emit } from '../match/match-events.js';
 import { addStoppage } from '../match/added-time.js';
+import { maybeKnock } from './injury-knock.js';
 import { pushTicker, playSound } from '../match/match-state.js';
 
 /** Chance the referee calls a foul on this lunge. */
@@ -49,6 +50,7 @@ export function refereedLunge(state, presser, carrier) {
     state.ledger[carrier.side].penaltiesWon = (state.ledger[carrier.side].penaltiesWon ?? 0) + 1;
   }
   pushTicker(state, `FOUL BY ${presser.name}${card ? ` · ${card}` : ''} · ${restart.kind}`, carrier.side);
+  maybeKnock(state, carrier, fromBehind);
   if (state.thread.side === carrier.side) state.thread.heldSince = state.t;
   presser.stun = 0.8;
   placeRestart(state, restart);

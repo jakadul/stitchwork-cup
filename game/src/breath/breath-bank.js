@@ -3,6 +3,7 @@
 // gets late, so a side that pressed every ball in the first half crawls through the last ten minutes.
 
 import { traitFactor } from '../teams/player-traits.js';
+import { limpFactor } from '../rules/injury-knock.js';
 
 export const SPRINT_COST = 0.22; // per second
 export const JOG_REFILL = 0.07; // per second, at kick-off
@@ -24,5 +25,5 @@ export function topSpeed(p, sprinting) {
   const legs = 0.74 + 0.26 * Math.min(1, p.breath * 1.6);
   const sprint = sprinting && p.breath > 0.02 ? 1.38 : 1;
   const withBall = p.hasBall ? 0.9 : 1;
-  return base * legs * sprint * withBall;
+  return base * legs * sprint * withBall * limpFactor(p);
 }

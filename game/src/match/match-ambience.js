@@ -6,8 +6,10 @@ import { samplePositions } from '../stats/position-sampler.js';
 import { updateCrowd } from '../crowd/crowd-roar.js';
 import { updateChant } from '../crowd/crowd-chant.js';
 import { updateCommentary } from '../commentary/commentator.js';
+import { updateOfficials } from '../rules/referee-position.js';
 
 export function stepAmbience(state, dt) {
+  updateOfficials(state, dt);
   state.snaps = state.snaps.filter((s) => state.t - s.t < 2.2);
   if (state.phase === 'play' || state.phase === 'dead') recordFrame(state);
   wearPitch(state, dt);

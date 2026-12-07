@@ -3,6 +3,8 @@
 import { stepBall } from '../ball/ball-flight.js';
 import { findReceiver } from '../ball/ball-control.js';
 import { tryHeader } from '../ball/header-strike.js';
+import { tryVolley } from '../ball/volley-strike.js';
+import { puddleDrag } from '../pitch/puddles.js';
 import { tryBlock } from '../ball/shot-block.js';
 import { goalScored, frameRebound } from '../pitch/goal-line-check.js';
 import { restartFor, placeRestart } from '../pitch/restart-rules.js';
@@ -16,6 +18,7 @@ export function stepLooseBall(state, dt) {
   const ball = state.ball;
   const prevX = ball.x;
   const bounce = stepBall(ball, dt, state.weather);
+  puddleDrag(ball, state.puddles, dt);
   applyWind(ball, state.wind, dt);
   tryBlock(state);
   if (bounce) playSound(state, 'bounce', 0.3);
@@ -43,7 +46,7 @@ export function stepLooseBall(state, dt) {
     playSound(state, 'whistle', 0.5);
     pushTicker(state, `${restart.kind} · ${state.teams[restart.side].club.short}`, restart.side);
   } else if (state.phase === 'play' || state.phase === 'dead') {
-    if (!tryHeader(state)) {
+    if (!tryHeader(state) && !tryVolley(state)) {
       const r = findReceiver(ball, state.players, state.half);
       if (r) onPossession(state, r);
     }

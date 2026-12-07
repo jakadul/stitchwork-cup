@@ -10,6 +10,7 @@ import { progressOf } from './formation-slide.js';
 import { tacticFor } from './team-tactics.js';
 import { keeperDistributes } from './keeper-distribution.js';
 import { onCounter } from './counter-attack.js';
+import { returnOneTwo } from '../control/one-two.js';
 import { crossFromCorner } from '../set-pieces/corner-cross.js';
 import { penaltyAim } from '../set-pieces/penalty-kick.js';
 import { wantsDirectFreeKick, strikeFreeKick } from '../set-pieces/free-kick-strike.js';
@@ -17,6 +18,7 @@ import { wantsDirectFreeKick, strikeFreeKick } from '../set-pieces/free-kick-str
 /** Runs the decision; returns the dribble direction {x, y} when it keeps the ball. */
 export function carrierThink(state, carrier, dt) {
   carrier.think = (carrier.think ?? 0) - dt;
+  if (returnOneTwo(state, carrier)) return null;
   if (carrier.isKeeper && !(state.restart && state.restart.taker === carrier)) {
     if (!keeperDistributes(state, carrier)) return { x: attackDir(carrier.side, state.half) * 0.12, y: 0 };
     return null;

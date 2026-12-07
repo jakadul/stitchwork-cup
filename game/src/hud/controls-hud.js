@@ -7,11 +7,12 @@ const KEYS = [
   ['CLICK', 'PASS'],
   ['R-CLICK/F', 'SHOOT'],
   ['E', 'PRESS'],
+  ['R', 'ONE-TWO'],
   ['Q', 'SWITCH'],
 ];
 
 export function drawControlsStrip(ctx) {
-  let x = 266;
+  let x = 262;
   const y = 617;
   for (const [key, what] of KEYS) {
     ctx.font = '800 11px "Trebuchet MS", sans-serif';

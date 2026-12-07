@@ -9,9 +9,9 @@ export function wantsToShoot(state, carrier) {
   const angle = goalMouthAngle(carrier, carrier.side, state.half);
   // A patient side waits for one more stitch; a direct one shoots a stitch sooner.
   const s = stitchesFor(state.thread, carrier.side) - tacticFor(state, carrier.side).shotStitches;
-  if (d < 12 && angle > 0.35) return true;
-  if (d < 19 && angle > 0.28 && s >= 2) return true;
-  if (d < 26 && angle > 0.22 && s >= 4) return true;
+  if (d < 14 && angle > 0.32) return true;
+  if (d < 21 && angle > 0.26 && s >= 2) return true;
+  if (d < 27 && angle > 0.2 && s >= 4) return true;
   return d < 31 && s >= 6 && angle > 0.18;
 }
 

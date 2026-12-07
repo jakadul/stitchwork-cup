@@ -23,6 +23,10 @@ import { drawReplayBadge } from '../replay/replay-badge-draw.js';
 import { drawChant } from '../crowd/crowd-chant.js';
 import { drawCommentary } from '../hud/commentary-bar.js';
 import { drawPitchWear } from './pitch-wear-draw.js';
+import { drawPuddles } from './puddle-draw.js';
+import { drawBanners } from '../crowd/tifo-banners.js';
+import { officialSprites } from './officials-draw.js';
+import { drawRocketTrail } from './rocket-trail-draw.js';
 
 function netRipple(state, gx) {
   const fx = state.fx.filter((f) => f.kind === 'net' && f.x === gx).pop();
@@ -37,7 +41,9 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   drawChant(ctx, state);
   drawGrass(ctx, cam, state.weather);
   drawBoards(ctx, cam, state.teams[0].club);
+  drawBanners(ctx, cam, state);
   drawPitchWear(ctx, cam, state);
+  drawPuddles(ctx, cam, state);
   drawMarkings(ctx, cam);
   // The goal further from the camera's centre is drawn first so players overlap it naturally.
   const goals = [0, PITCH.length].sort((a, b) => Math.abs(b - cam.x) - Math.abs(a - cam.x));
@@ -64,10 +70,14 @@ function drawPlay(ctx, cam, state, opts) {
   if (opts.showAim !== false && state.humanSide >= 0) drawAim(ctx, cam, state);
   const sel = state.selected;
   if (sel) drawSelectedRing(ctx, cam, sel, THREAD_COLOURS[sel.side]);
-  const sprites = state.players.map((p) => ({ y: p.y, p })).concat([{ y: state.ball.y - 0.01, ball: true }]);
+  const sprites = state.players.map((p) => ({ y: p.y, p })).concat([{ y: state.ball.y - 0.01, ball: true }], officialSprites(ctx, cam, state));
   sprites.sort((a, b) => b.y - a.y);
   for (const s of sprites) {
-    if (s.ball) drawBall(ctx, cam, state.ball, state.t);
+    if (s.draw) s.draw();
+    else if (s.ball) {
+      drawRocketTrail(ctx, cam, state);
+      drawBall(ctx, cam, state.ball, state.t);
+    }
     else if (!s.p.sentOff) drawPlayer(ctx, cam, s.p, state.teams[s.p.side].kit, { label: s.p === sel || s.p.tag, labelColor: THREAD_COLOURS[s.p.side] });
   }
 }

@@ -50,10 +50,12 @@ export function makeSub(state, team, off, on) {
 export function considerSubs(state, side) {
   const team = state.teams[side];
   if (!team.bench || (team.subsUsed ?? 0) >= MAX_SUBS) return null;
-  if (matchMinute(state) < 58) return null;
   if (state.phase !== 'dead' && state.phase !== 'kickoff') return null;
-  let worst = null;
+  const hurt = team.players.find((p) => p.injured && !p.sentOff && p !== state.ball.owner && !p.isKeeper);
+  if (!hurt && matchMinute(state) < 58) return null;
+  let worst = hurt ?? null;
   for (const p of team.players) {
+    if (hurt) break;
     if (p.isKeeper || p.sentOff || p === state.ball.owner || p === state.selected) continue;
     if (p.breath < 0.33 && (!worst || p.breath < worst.breath)) worst = p;
   }

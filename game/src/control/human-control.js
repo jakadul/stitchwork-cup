@@ -9,6 +9,7 @@ import { snapOnTackle } from '../thread/possession-stitcher.js';
 import { ledgerSnap } from '../thread/thread-ledger.js';
 import { pushTicker, playSound } from '../match/match-state.js';
 import { progressOf } from '../ai/formation-slide.js';
+import { startOneTwo } from './one-two.js';
 
 /** The selected player follows the ball when his side wins it; Q picks the outfielder nearest the ball. */
 export function updateSelection(state, switchAsked) {
@@ -45,6 +46,9 @@ export function humanTick(state, input, actions) {
     if (a === 'pass' && ball.owner === p) {
       const mate = mateNearestAim(state, p);
       if (mate) kickPass(state, p, mate);
+    } else if (a === 'onetwo' && ball.owner === p) {
+      const mate = mateNearestAim(state, p);
+      if (mate) startOneTwo(state, p, mate);
     } else if (a === 'shoot' && ball.owner === p) {
       kickShot(state, p, state.aim);
     } else if (a === 'press' && ball.owner && ball.owner.side !== p.side && p.tackleCooldown <= 0 && p.stun <= 0) {
