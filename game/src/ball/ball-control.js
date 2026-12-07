@@ -7,6 +7,16 @@ const KEEPER_REACH = 1.9;
 
 /** Pins the ball in front of its carrier. */
 export function dribbleBall(ball, carrier) {
+  if (carrier.isKeeper && carrier.inHands) {
+    // In the keeper's hands: held at his chest, a hand's width in front of him.
+    ball.x = carrier.x + Math.cos(carrier.facing) * 0.3;
+    ball.y = carrier.y + Math.sin(carrier.facing) * 0.3;
+    ball.z = 1.05;
+    ball.vx = carrier.vx;
+    ball.vy = carrier.vy;
+    ball.vz = 0;
+    return;
+  }
   const lead = 0.55 + Math.min(0.5, Math.hypot(carrier.vx, carrier.vy) * 0.06);
   ball.x = carrier.x + Math.cos(carrier.facing) * lead;
   ball.y = carrier.y + Math.sin(carrier.facing) * lead;

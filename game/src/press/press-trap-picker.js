@@ -32,6 +32,7 @@ export function pickPressers(defenders, carrier, laneTarget) {
 }
 
 /** True when a pressing side should sprint at the carrier (close enough and with breath to spend). */
-export function shouldSprintPress(presser, carrier) {
+export function shouldSprintPress(presser, carrier, trigger = null) {
+  if (trigger) return presser.breath > 0.15 && dist(presser, carrier) < 20;
   return presser.breath > 0.35 && dist(presser, carrier) < 14;
 }

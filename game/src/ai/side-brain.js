@@ -1,6 +1,6 @@
 // One tick of thinking for every computer-run player of a side: the carrier decides, the nearest man
 // chases a loose ball, defenders press, cut the lane and mark goal-side, attackers find room and run.
-import { shapeSpot } from './formation-slide.js';
+import { shapeSpot, progressOf } from './formation-slide.js';
 import { supportSpot } from './off-ball-runs.js';
 import { markingSpot } from './goal-side-marking.js';
 import { keeperSpot } from './keeper-brain.js';
@@ -9,6 +9,11 @@ import { pickPass } from './pass-picker.js';
 import { pickPressers, shouldSprintPress } from '../press/press-trap-picker.js';
 import { cornerRunSpot } from '../set-pieces/corner-cross.js';
 import { tacticFor } from './team-tactics.js';
+import { onCounter, counterRunSpot } from './counter-attack.js';
+import { lineSpot } from './defensive-line.js';
+import { pickRunner, runInBehindSpot, isRunner } from './through-ball-runs.js';
+import { overlapper, overlapSpot } from './overlap-runs.js';
+import { pressTrigger } from '../press/pressing-triggers.js';
 
 function nearestTo(players, pt, skip) {
   let best = null;
@@ -35,17 +40,25 @@ export function thinkSide(state, side, human, dt) {
   let presser = null;
   let cutter = null;
   let secondPresser = null;
-  if (owner && owner.side !== side && !dead) {
+  if (owner && owner.side !== side && !dead && !owner.isKeeper) {
     const lane = pickPass(state, owner);
     ({ presser, cutter } = pickPressers(team.players, owner, lane ? lane.mate : null));
     const plan = tacticFor(state, side);
     // A low block only goes to the carrier once he is close; a high press sends the lane-cutter too.
     if (presser && Math.hypot(presser.x - owner.x, presser.y - owner.y) > plan.pressReach) presser = null;
-    if (plan.secondPresser && cutter && cutter.breath > 0.5 && Math.hypot(cutter.x - owner.x, cutter.y - owner.y) < 12) {
+    const trigger = pressTrigger(state, owner);
+    if (trigger && cutter && cutter.breath > 0.3 && Math.hypot(cutter.x - owner.x, cutter.y - owner.y) < 14) {
+      secondPresser = cutter;
+      cutter = null;
+    } else if (plan.secondPresser && cutter && cutter.breath > 0.5 && Math.hypot(cutter.x - owner.x, cutter.y - owner.y) < 12) {
       secondPresser = cutter;
       cutter = null;
     }
   }
+  const attacking = owner && owner.side === side && !dead;
+  const runner = attacking ? pickRunner(state, owner) : null;
+  const overlap = attacking ? overlapper(state, owner) : null;
+  const breaking = attacking && onCounter(state, side);
   for (const p of team.players) {
     if (p === human) continue;
     if (p.sentOff) {
@@ -79,12 +92,21 @@ export function thinkSide(state, side, human, dt) {
       p.goal = { x: ahead.x, y: ahead.y, sprint: Math.hypot(ahead.x - p.x, ahead.y - p.y) < 22 && p.breath > 0.25 };
       continue;
     }
+    if (owner && owner.isKeeper && owner.side !== side) {
+      // Nobody challenges a keeper with the ball in his hands: drop off nine metres.
+      const d = Math.hypot(p.x - owner.x, p.y - owner.y);
+      if (d < 9) {
+        const k = 9 / (d || 1);
+        p.goal = { x: owner.x + (p.x - owner.x) * k, y: owner.y + (p.y - owner.y) * k, sprint: false };
+        continue;
+      }
+    }
     if (p === secondPresser) {
       p.goal = { x: owner.x - (owner.x - p.x) * 0.3, y: owner.y - (owner.y - p.y) * 0.3, sprint: p.breath > 0.45 };
       continue;
     }
     if (p === presser) {
-      p.goal = { x: owner.x, y: owner.y, sprint: shouldSprintPress(p, owner) };
+      p.goal = { x: owner.x, y: owner.y, sprint: shouldSprintPress(p, owner, pressTrigger(state, owner)) };
       continue;
     }
     if (state.restart && state.restart.kind === 'CORNER' && state.restart.side === side && (p.role === 'FW' || p.role === 'MF' || p.idx === 2 || p.idx === 3)) {
@@ -93,6 +115,24 @@ export function thinkSide(state, side, human, dt) {
       continue;
     }
     const zone = shapeSpot(p, state);
+    if (attacking && p === runner && isRunner(state, p)) {
+      p.goal = { ...runInBehindSpot(p, state), sprint: p.breath > 0.3 };
+      continue;
+    }
+    if (attacking && p === overlap) {
+      p.goal = { ...overlapSpot(p, owner, state), sprint: p.breath > 0.4 };
+      continue;
+    }
+    if (breaking && (p.role === 'FW' || (p.role === 'MF' && (p.slot.v < 0.35 || p.slot.v > 0.65)))) {
+      p.goal = { ...counterRunSpot(p, state), sprint: p.breath > 0.25 };
+      continue;
+    }
+    if (owner && owner.side !== side && p.role === 'DF' && !dead && progressOf(ball, side, state.half) > 0.33) {
+      const line = lineSpot(p, state, zone);
+      const mark = markingSpot(p, line, state);
+      p.goal = mark && Math.abs(mark.x - line.x) < 4 ? { x: mark.x, y: mark.y, sprint: false } : { ...line, sprint: false };
+      continue;
+    }
     if (p === cutter) {
       const lane = pickPass(state, owner);
       if (lane) {

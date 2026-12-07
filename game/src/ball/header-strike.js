@@ -17,6 +17,7 @@ export function tryHeader(state) {
   const ball = state.ball;
   const kick = ball.lastKick;
   if (ball.owner || !kick || !kick.lofted || ball.z < HEAD_LOW || ball.z > HEAD_HIGH || ball.vz > 2) return false;
+  if (state.t - kick.t < 0.3) return false; // it has to have travelled to be met
   let header = null;
   let bd = Infinity;
   for (const p of state.players) {

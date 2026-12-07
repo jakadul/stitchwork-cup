@@ -34,6 +34,7 @@ import { updateCommentary } from '../commentary/commentator.js';
 import { wearPitch } from '../pitch/pitch-wear.js';
 import { countStitch } from '../stats/pass-network.js';
 import { samplePositions } from '../stats/position-sampler.js';
+import { maybeCounter } from '../ai/counter-attack.js';
 import { cutThread } from '../thread/pass-thread-loom.js';
 
 const ACCEL = 16;
@@ -104,6 +105,7 @@ function onPossession(state, receiver) {
   } else if (ev.kind === 'snap' && ev.snapped && ev.snapped.stitches > 0) {
     state.snaps.push(ev.snapped);
     receiver.snapsMade = (receiver.snapsMade ?? 0) + 1;
+    maybeCounter(state, receiver);
     if (kick && kick.by && kick.by.side !== receiver.side) kick.by.snappedOn = (kick.by.snappedOn ?? 0) + 1;
     ledgerSnap(state.ledger, ev.snapped, progressOf(receiver, ev.snapped.side, state.half) < 0.5);
     pushTicker(state, `${receiver.name} CUTS IN · ${ev.snapped.stitches}-STITCH THREAD SNAPPED`, receiver.side);
@@ -158,6 +160,7 @@ function scoreGoal(state, endX) {
 function aiTackles(state, presser, dt) {
   const owner = state.ball.owner;
   if (!presser || !owner || presser.tackleCooldown > 0 || presser.stun > 0) return;
+  if (owner.isKeeper) return; // nobody tackles a keeper holding the ball
   if (Math.hypot(owner.x - presser.x, owner.y - presser.y) > TACKLE_REACH) return;
   if (state.rng.next() > dt * 4.5) return;
   const result = refereedLunge(state, presser, owner);

@@ -8,6 +8,8 @@ import { attackGoalX, attackDir, PITCH } from '../pitch/pitch-geometry.js';
 import { roomAround } from '../press/pass-lane-shadow.js';
 import { progressOf } from './formation-slide.js';
 import { tacticFor } from './team-tactics.js';
+import { keeperDistributes } from './keeper-distribution.js';
+import { onCounter } from './counter-attack.js';
 import { crossFromCorner } from '../set-pieces/corner-cross.js';
 import { penaltyAim } from '../set-pieces/penalty-kick.js';
 import { wantsDirectFreeKick, strikeFreeKick } from '../set-pieces/free-kick-strike.js';
@@ -15,6 +17,10 @@ import { wantsDirectFreeKick, strikeFreeKick } from '../set-pieces/free-kick-str
 /** Runs the decision; returns the dribble direction {x, y} when it keeps the ball. */
 export function carrierThink(state, carrier, dt) {
   carrier.think = (carrier.think ?? 0) - dt;
+  if (carrier.isKeeper && !(state.restart && state.restart.taker === carrier)) {
+    if (!keeperDistributes(state, carrier)) return { x: attackDir(carrier.side, state.half) * 0.12, y: 0 };
+    return null;
+  }
   const opponents = state.teams[1 - carrier.side].players;
   const pressure = roomAround(carrier, opponents);
   const restart = state.restart && state.restart.taker === carrier;
@@ -37,7 +43,7 @@ export function carrierThink(state, carrier, dt) {
     }
     const held = state.t - (carrier.gotBallAt ?? state.t);
     const option = pickPass(state, carrier);
-    const urge = restart ? 1 : (pressure < 3 ? 0.9 : 0.2) + held * 0.35 + tacticFor(state, carrier.side).urge;
+    const urge = restart ? 1 : (pressure < 3 ? 0.9 : 0.2) + held * 0.35 + tacticFor(state, carrier.side).urge + (onCounter(state, carrier.side) ? 0.3 : 0);
     if (option && (option.score > 0.9 - urge || restart)) {
       kickPass(state, carrier, option.mate);
       return null;

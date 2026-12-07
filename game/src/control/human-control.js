@@ -1,5 +1,6 @@
 // The player's side: the selected footballer runs where the keys say, passes to the teammate nearest the
 // mouse, shoots at the mouse (with every stitch of the thread behind it) and lunges to press with E.
+import { maybeCounter } from '../ai/counter-attack.js';
 import { heldDirection, sprintHeld } from './keyboard-mouse.js';
 import { kickPass, kickShot } from '../match/kick-ball.js';
 import { TACKLE_REACH } from '../press/press-tackle.js';
@@ -87,6 +88,7 @@ export function winByTackle(state, winner, loser) {
   if (snapped && snapped.stitches > 0) {
     state.snaps.push(snapped);
     winner.snapsMade = (winner.snapsMade ?? 0) + 1;
+    maybeCounter(state, winner);
     loser.snappedOn = (loser.snappedOn ?? 0) + 1;
     ledgerSnap(state.ledger, snapped, progressOf(winner, loser.side, state.half) < 0.5);
     pushTicker(state, `${winner.name} SNAPS A ${snapped.stitches}-STITCH THREAD`, winner.side);

@@ -4,6 +4,7 @@ import { laneShadow, roomAround } from '../press/pass-lane-shadow.js';
 import { progressOf } from './formation-slide.js';
 import { isOffsidePass } from '../rules/offside-flag.js';
 import { tacticFor } from './team-tactics.js';
+import { isRunner } from './through-ball-runs.js';
 
 /** Scores every teammate as a pass target; returns {mate, score} for the best one. */
 export function pickPass(state, carrier) {
@@ -22,7 +23,8 @@ export function pickPass(state, carrier) {
     const room = Math.min(9, roomAround(m, opponents));
     const shadow = laneShadow(carrier, m, opponents);
     const flagged = progress > 0 && isOffsidePass(state, carrier, m) ? 0.45 : 0;
-    const score = -flagged + progress * 0.07 + room * 0.16 - shadow * 2.6 - (d > 28 ? 0.5 : 0) - (m.isKeeper ? 1 : 0);
+    const run = isRunner(state, m) && state.t - m.runFrom > 0.9 ? 0.7 : 0;
+    const score = run - flagged + progress * 0.07 + room * 0.16 - shadow * 2.6 - (d > 28 ? 0.5 : 0) - (m.isKeeper ? 1 : 0);
     if (score > bestScore) {
       bestScore = score;
       best = m;
