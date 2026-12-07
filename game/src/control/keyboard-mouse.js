@@ -7,6 +7,8 @@ const ACTION_KEYS = {
   KeyE: 'press',
   KeyQ: 'switch',
   KeyR: 'onetwo',
+  KeyX: 'feint',
+  KeyC: 'chip',
   Escape: 'pause',
   KeyP: 'pause',
   Enter: 'confirm',

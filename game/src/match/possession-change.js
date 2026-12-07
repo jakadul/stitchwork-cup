@@ -37,8 +37,9 @@ export function onPossession(state, receiver) {
     playSound(state, 'save', 0.8);
     state.crowd.groan = 0.5;
     state.shotThread = null;
+    emit(state, 'save', { side: receiver.side, name: receiver.name, outcome, x: ball.x, y: ball.y });
     if (outcome === 'parried') {
-      ball.lastKick = { by: receiver, kind: 'parry', t: state.t };
+      ball.lastKick = { by: receiver, kind: 'parry', t: state.t, shotKick: kick };
       return;
     }
   }

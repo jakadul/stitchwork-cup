@@ -19,6 +19,7 @@ export function statRows(state) {
     ['POSSESSION %', Math.round(pos * 100), Math.round((1 - pos) * 100), 'share'],
     ['SHOTS', la.shots, lb.shots],
     ['ON TARGET', la.onTarget, lb.onTarget],
+    ['KEEPER SAVES', count('save', 0), count('save', 1)],
     ['EXPECTED GOALS', +xa.plain.toFixed(2), +xb.plain.toFixed(2), 'xg'],
     ['THREAD xG', +xa.thread.toFixed(2), +xb.thread.toFixed(2), 'xg'],
     ['TACKLES WON', la.tackles, lb.tackles],
@@ -26,7 +27,6 @@ export function statRows(state) {
     ['LONGEST THREAD', la.longest, lb.longest],
     ['THREADS SNAPPED', la.snappedAgainst, lb.snappedAgainst],
     ['CORNERS', count('corner', 0), count('corner', 1)],
-    ['OFFSIDES', count('offside', 0), count('offside', 1)],
     ['FOULS', la.fouls, lb.fouls],
     ['YELLOW / RED', `${cardsOf(state, 0, 'yellow')} / ${cardsOf(state, 0, 'red')}`, `${cardsOf(state, 1, 'yellow')} / ${cardsOf(state, 1, 'red')}`, 'text'],
   ];

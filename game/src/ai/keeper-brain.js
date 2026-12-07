@@ -39,15 +39,19 @@ export function keeperMeetsShot(keeper, state) {
   const hold = kick.penalty ? penaltySaveChance(state, keeper, kick) : keeperHoldChance(kick.stitches ?? 0, d) * (0.75 + keeper.skill.reflex * 0.3) + (keeper.trait === 'SWEEPER' ? 0.06 : 0);
   keeper.penaltyGuess = null;
   const roll = state.rng.next();
-  if (roll < hold) return 'held';
-  if (roll < hold + (1 - hold) * 0.45) {
+  // A loaded shot stings the hands: from two stitches up, half the saves are only parried.
+  const stings = !kick.penalty && (kick.stitches ?? 0) >= 2 && state.rng.next() < 0.5;
+  if (roll < hold && !stings) return 'held';
+  if (roll < hold || roll < hold + (1 - hold) * 0.45) {
     const dir = attackGoalX(1 - keeper.side, state.half) === 0 ? 1 : -1;
-    // Half the parries are tipped round the post and behind for a corner; the rest are pushed back out.
-    const tipped = state.rng.next() < 0.5;
-    ball.vx = (tipped ? -dir * state.rng.range(3, 5) : dir * state.rng.range(4, 8));
+    // Two parries in three are tipped round the post and behind for a corner; the rest are pushed back out.
+    const tipped = state.rng.next() < 0.65;
+    ball.vx = (tipped ? -dir * state.rng.range(6.5, 9.5) : dir * state.rng.range(4, 8));
     ball.vy = (ball.y < PITCH.centreSpot.y ? -1 : 1) * state.rng.range(6, 10);
     ball.vz = state.rng.range(1.5, 4);
     keeper.stun = 0.8;
+    // The keeper touched it last: behind his own line it is a corner, not a goal kick.
+    ball.lastKick = { by: keeper, kind: 'parry', t: state.t, shotKick: kick };
     return 'parried';
   }
   keeper.stun = 1.0;

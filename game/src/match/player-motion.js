@@ -2,6 +2,7 @@
 // set by his pace and breath, slowing to arrive. Sprinting spends breath; morale changes the refill.
 import { updateBreath, topSpeed } from '../breath/breath-bank.js';
 import { clampToPitch } from '../pitch/pitch-geometry.js';
+import { tickFeint } from '../control/feint-dodge.js';
 
 const ACCEL = 16;
 
@@ -9,6 +10,7 @@ export function movePlayer(p, dt, frac, human, refill = 1) {
   p.stun = Math.max(0, p.stun - dt);
   p.kickCooldown = Math.max(0, p.kickCooldown - dt);
   p.tackleCooldown = Math.max(0, p.tackleCooldown - dt);
+  tickFeint(p, dt);
   const g = p.goal ?? { x: p.x, y: p.y, sprint: false };
   let dx = g.x - p.x;
   let dy = g.y - p.y;

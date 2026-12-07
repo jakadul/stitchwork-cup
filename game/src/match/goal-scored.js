@@ -13,7 +13,9 @@ export function scoreGoal(state, endX) {
   const side = attackGoalX(0, state.half) === endX ? 0 : 1;
   const team = state.teams[side];
   team.score += 1;
-  const kick = state.ball.lastKick;
+  const touched = state.ball.lastKick;
+  // A shot the keeper parried into his own net still belongs to the striker.
+  const kick = touched && touched.kind === 'parry' ? touched.shotKick : touched;
   const own = !kick || kick.by.side !== side;
   const scorer = own ? `${kick ? kick.by.name : 'UNKNOWN'} (OG)` : kick.by.name;
   if (!own) kick.by.goals += 1;

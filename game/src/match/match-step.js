@@ -57,7 +57,7 @@ export function stepMatch(state, dt, input, actions) {
     if (ball.owner === p) continue;
     p.hasBall = false;
   }
-  if (ball.owner) stepCarriedBall(state);
+  if (ball.owner) stepCarriedBall(state, dt);
   else if (stepLooseBall(state, dt)) return;
   stepAmbience(state, dt);
   const whistle = tickClock(state, dt);

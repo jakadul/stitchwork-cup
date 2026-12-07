@@ -3,6 +3,8 @@
 import { maybeCounter } from '../ai/counter-attack.js';
 import { heldDirection, sprintHeld } from './keyboard-mouse.js';
 import { kickPass, kickShot } from '../match/kick-ball.js';
+import { chipOver } from '../ball/chip-shot.js';
+import { feint } from './feint-dodge.js';
 import { TACKLE_REACH } from '../press/press-tackle.js';
 import { refereedLunge } from '../rules/foul-whistle.js';
 import { snapOnTackle } from '../thread/possession-stitcher.js';
@@ -51,6 +53,12 @@ export function humanTick(state, input, actions) {
       if (mate) startOneTwo(state, p, mate);
     } else if (a === 'shoot' && ball.owner === p) {
       kickShot(state, p, state.aim);
+    } else if (a === 'chip' && ball.owner === p) {
+      const aim = state.aim;
+      kickShot(state, p, aim);
+      chipOver(state, p, aim);
+    } else if (a === 'feint' && ball.owner === p) {
+      feint(state, p);
     } else if (a === 'press' && ball.owner && ball.owner.side !== p.side && p.tackleCooldown <= 0 && p.stun <= 0) {
       const carrier = ball.owner;
       if (Math.hypot(carrier.x - p.x, carrier.y - p.y) <= TACKLE_REACH) {

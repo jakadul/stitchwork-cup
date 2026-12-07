@@ -4,6 +4,7 @@
 import { pickPass } from './pass-picker.js';
 import { wantsToShoot, pickShotAim } from './shot-picker.js';
 import { kickPass, kickShot, kickClear } from '../match/kick-ball.js';
+import { wantsChip, chipOver } from '../ball/chip-shot.js';
 import { attackGoalX, attackDir, PITCH } from '../pitch/pitch-geometry.js';
 import { roomAround } from '../press/pass-lane-shadow.js';
 import { progressOf } from './formation-slide.js';
@@ -40,7 +41,9 @@ export function carrierThink(state, carrier, dt) {
     if (restart && state.restart.kind === 'CORNER' && state.phaseTime > 1.2 && crossFromCorner(state, carrier)) return null;
     if (restart && state.restart.kind === 'CORNER' && state.phaseTime <= 1.2) return { x: 0, y: 0 };
     if (!restart && wantsToShoot(state, carrier)) {
-      kickShot(state, carrier, pickShotAim(state, carrier));
+      const aim = pickShotAim(state, carrier);
+      kickShot(state, carrier, aim);
+      if (wantsChip(state, carrier)) chipOver(state, carrier, aim);
       return null;
     }
     const held = state.t - (carrier.gotBallAt ?? state.t);
