@@ -11,6 +11,11 @@ import { drawFullTime } from '../screens/full-time-screen.js';
 import { clubById } from '../teams/clubs.js';
 import { stadiumById, weatherById } from '../stadiums/stadium-list.js';
 import { distanceToGoal } from '../pitch/pitch-geometry.js';
+import { startSeason, userFixture, playRound } from '../season/league-season.js';
+import { drawLeague } from '../screens/league-screen.js';
+import { drawHowToPlay } from '../screens/how-to-play-screen.js';
+import { drawPause } from '../screens/pause-screen.js';
+import { makeRandom } from '../core/seeded-random.js';
 
 const STEP = 1 / 60;
 
@@ -39,7 +44,28 @@ export function stageShot(params, ctx) {
   if (!shot) return false;
   const seed = Number(params.get('seed') ?? 1);
   const cam = createCamera();
-  if (shot === 'title') {
+  if (shot === 'league') {
+    const season = startSeason('kel', seed);
+    const rng = makeRandom(seed);
+    for (let r = 0; r < 4; r++) {
+      const fx = userFixture(season);
+      const us = rng.int(0, 3);
+      const them = rng.int(0, 2);
+      const longest = [rng.int(3, 6), rng.int(2, 5)];
+      if (fx.userHome) playRound(season, us, them, longest, [44, 31]);
+      else playRound(season, them, us, [longest[1], longest[0]], [31, 44]);
+    }
+    drawLeague(ctx, season);
+  } else if (shot === 'howto') {
+    drawHowToPlay(ctx);
+  } else if (shot === 'pause') {
+    const state = freshMatch(seed, 'clear', 'loom');
+    runUntil(state, cam, (s) => s.t > 30, 40);
+    state.humanSide = 0;
+    settleCamera(cam, state.ball.x);
+    renderMatch(ctx, cam, state, { showAim: false });
+    drawPause(ctx, state);
+  } else if (shot === 'title') {
     const state = freshMatch(seed, 'evening', 'anvil');
     runUntil(state, cam, (s) => s.t > 9, 10);
     settleCamera(cam, 52.5);

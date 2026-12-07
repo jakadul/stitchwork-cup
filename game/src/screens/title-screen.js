@@ -47,8 +47,10 @@ export function titleHitAreas() {
     areas.push({ x: 560, y, w: 34, h: 34, act: 'prev', row: i });
     areas.push({ x: 950, y, w: 34, h: 34, act: 'next', row: i });
   });
-  areas.push({ x: 560, y: 524, w: 205, h: 56, act: 'kickoff' });
-  areas.push({ x: 779, y: 524, w: 205, h: 56, act: 'cup' });
+  areas.push({ x: 560, y: 524, w: 136, h: 56, act: 'kickoff' });
+  areas.push({ x: 704, y: 524, w: 136, h: 56, act: 'cup' });
+  areas.push({ x: 848, y: 524, w: 136, h: 56, act: 'league' });
+  areas.push({ x: 860, y: 20, w: 140, h: 30, act: 'howto' });
   return areas;
 }
 
@@ -122,11 +124,16 @@ export function drawTitle(ctx, menu, t) {
     if (i < 2) text(ctx, clubTactic(CLUBS[i === 0 ? menu.home : menu.away]), 950, y + 17, 10, '#ffd23a', 'right', 900);
   });
   const pulse = 0.85 + 0.15 * Math.sin(t * 4);
-  panel(ctx, 560, 524, 205, 56, `rgba(232,67,46,${pulse})`);
-  text(ctx, 'KICK OFF', 662, 545, 22, '#fff', 'center', 900);
-  text(ctx, 'ENTER · FRIENDLY', 662, 566, 11, '#ffe0d8', 'center', 800);
-  panel(ctx, 779, 524, 205, 56, 'rgba(31,95,209,0.95)');
-  text(ctx, 'THE CUP', 881, 545, 22, '#fff', 'center', 900);
-  text(ctx, 'C · 8 CLUBS, 3 ROUNDS', 881, 566, 11, '#d8e4ff', 'center', 800);
-  text(ctx, '16 CLUBS · 8 GROUNDS · 4 FORMATIONS · 4 SKIES · 6 STITCHES TO A ROCKET', 512, 612, 14, '#ffd23a', 'center', 900);
+  panel(ctx, 560, 524, 136, 56, `rgba(232,67,46,${pulse})`);
+  text(ctx, 'KICK OFF', 628, 545, 20, '#fff', 'center', 900);
+  text(ctx, 'ENTER · FRIENDLY', 628, 566, 10, '#ffe0d8', 'center', 800);
+  panel(ctx, 704, 524, 136, 56, 'rgba(31,95,209,0.95)');
+  text(ctx, 'THE CUP', 772, 545, 20, '#fff', 'center', 900);
+  text(ctx, 'C · 8 CLUBS · 3 ROUNDS', 772, 566, 10, '#d8e4ff', 'center', 800);
+  panel(ctx, 848, 524, 136, 56, 'rgba(47,158,68,0.95)');
+  text(ctx, 'THE LEAGUE', 916, 545, 17, '#fff', 'center', 900);
+  text(ctx, 'L · 8 CLUBS · 7 ROUNDS', 916, 566, 10, '#dcffe4', 'center', 800);
+  panel(ctx, 860, 20, 140, 30, 'rgba(255,255,255,0.12)');
+  text(ctx, 'H · HOW TO PLAY', 930, 35, 12, '#ffffff', 'center', 900);
+  text(ctx, '16 CLUBS · 128 NAMED PLAYERS · 8 GROUNDS · 4 TACTICS · 7 TRAITS · CUP + LEAGUE · 6 STITCHES TO A ROCKET', 512, 612, 13, '#ffd23a', 'center', 900);
 }

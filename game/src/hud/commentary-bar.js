@@ -3,8 +3,9 @@ import { text } from './hud-text.js';
 import { currentLine } from '../commentary/commentator.js';
 
 export function drawCommentary(ctx, state) {
-  const line = currentLine(state);
-  if (!line) return;
+  const raw = currentLine(state);
+  if (!raw) return;
+  const line = raw.toUpperCase();
   const age = state.t - state.commentary.t;
   const alpha = Math.min(1, age * 4, (3.8 - age) * 2);
   ctx.save();

@@ -28,6 +28,12 @@ import { CLUBS, clubById } from '../teams/clubs.js';
 import { STADIUMS, WEATHERS } from '../stadiums/stadium-list.js';
 import { unlockAudio, flushSounds, toggleMute } from '../audio/match-sounds.js';
 import { stageShot } from './shot-staging.js';
+import { startSeason, userFixture, playRound } from '../season/league-season.js';
+import { saveSeason, loadSeason, clearSeason } from '../season/season-save.js';
+import { drawLeague } from '../screens/league-screen.js';
+import { drawHowToPlay } from '../screens/how-to-play-screen.js';
+import { recordMatch } from '../records/club-records.js';
+import { nextTactic } from '../ai/team-tactics.js';
 
 const STEP = 1 / 60;
 export const TITLE_FOCAL = 720;
@@ -65,10 +71,38 @@ export function startApp(canvas) {
     return state;
   }
 
-  function kickOff(cupRound = null, home = null, away = null) {
+  function kickOff(cupRound = null, home = null, away = null, league = null) {
     unlockAudio();
     app.match = newMatch(app, { cupRound, home, away });
+    app.match.league = league;
     app.screen = 'match';
+  }
+
+  function openLeague() {
+    unlockAudio();
+    const saved = loadSeason();
+    app.season = saved && saved.user === CLUBS[app.menu.home].id && !saved.done ? saved : startSeason(CLUBS[app.menu.home].id, (Date.now() % 9973) + 1);
+    saveSeason(app.season);
+    app.screen = 'league';
+  }
+
+  function startLeagueMatch() {
+    const fx = userFixture(app.season);
+    if (!fx) return;
+    const opp = fx.userHome ? fx.away : fx.home;
+    kickOff(`THREAD LEAGUE · ROUND ${app.season.round + 1}`, clubById(app.season.user), clubById(opp), fx);
+  }
+
+  function finishLeagueMatch(m) {
+    const fx = m.league;
+    const [u, o] = [m.teams[0], m.teams[1]];
+    const lu = m.ledger[0];
+    const lo = m.ledger[1];
+    if (fx.userHome) playRound(app.season, u.score, o.score, [lu.longest, lo.longest], [lu.stitches, lo.stitches]);
+    else playRound(app.season, o.score, u.score, [lo.longest, lu.longest], [lo.stitches, lu.stitches]);
+    saveSeason(app.season);
+    if (app.season.done) clearSeason();
+    app.screen = 'league';
   }
 
   function startCupTie() {
@@ -81,6 +115,15 @@ export function startApp(canvas) {
       if (a === 'confirm') return kickOff();
     }
     const h = input.held;
+    if (h.has('KeyL')) {
+      h.delete('KeyL');
+      return openLeague();
+    }
+    if (h.has('KeyH')) {
+      h.delete('KeyH');
+      app.screen = 'howto';
+      return;
+    }
     if (h.has('KeyC')) {
       h.delete('KeyC');
       app.cup = drawCup(CLUBS[app.menu.home].id, (Date.now() % 9973) + 1);
@@ -99,6 +142,11 @@ export function startApp(canvas) {
       for (const area of titleHitAreas()) {
         if (c.x < area.x || c.x > area.x + area.w || c.y < area.y || c.y > area.y + area.h) continue;
         if (area.act === 'kickoff') return kickOff();
+        if (area.act === 'league') return openLeague();
+        if (area.act === 'howto') {
+          app.screen = 'howto';
+          return;
+        }
         if (area.act === 'cup') {
           unlockAudio();
           app.cup = drawCup(CLUBS[app.menu.home].id, (Date.now() % 9973) + 1);
@@ -128,6 +176,17 @@ export function startApp(canvas) {
       if (app.attract.phase === 'halftime' || app.attract.phase === 'fulltime') app.attract = newMatch(app, { attract: true });
       return;
     }
+    if (app.screen === 'howto') {
+      if (draw) drawHowToPlay(ctx);
+      if (actions.includes('pause') || actions.includes('confirm') || clicks.length) app.screen = 'title';
+      return;
+    }
+    if (app.screen === 'league') {
+      if (draw) drawLeague(ctx, app.season);
+      if (actions.includes('pause')) app.screen = 'title';
+      else if ((actions.includes('confirm') || clicks.length) && !app.season.done) startLeagueMatch();
+      return;
+    }
     if (app.screen === 'cup') {
       if (draw) drawCupBracket(ctx, app.cup);
       if (actions.includes('pause')) app.screen = 'title';
@@ -137,8 +196,12 @@ export function startApp(canvas) {
     const m = app.match;
     if (actions.includes('pause') && (m.phase !== 'fulltime')) m.paused = !m.paused;
     if (m.paused) {
+      if (input.held.has('KeyT')) {
+        input.held.delete('KeyT');
+        nextTactic(m.teams[0]);
+      }
       if (draw) renderMatch(ctx, app.cam, m);
-      if (draw) drawPause(ctx);
+      if (draw) drawPause(ctx, m);
       if (actions.includes('confirm')) app.screen = 'title';
       return;
     }
@@ -151,7 +214,9 @@ export function startApp(canvas) {
       if (draw) drawHalfTime(ctx, m);
       if (actions.includes('confirm') || clicks.length) startSecondHalf(m);
     } else if (m.phase === 'fulltime') {
-      const inCup = Boolean(m.cupRound);
+      if (!m.recorded) m.broken = recordMatch(m, 0);
+      m.recorded = true;
+      const inCup = Boolean(m.cupRound) && !m.league;
       const h = input.held;
       for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
         if (!h.has(key)) continue;
@@ -160,9 +225,10 @@ export function startApp(canvas) {
         else m.loomSide = 1 - (m.loomSide ?? Math.max(0, m.humanSide));
       }
       if (clicks.length) m.reportTab = turnTab(m.reportTab ?? 0, 0, clicks);
-      if (draw) drawFullTime(ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : null);
+      if (draw) drawFullTime(ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : m.league ? 'ENTER · BACK TO THE LEAGUE TABLE' : null);
       if (actions.includes('confirm')) {
-        if (inCup) {
+        if (m.league) finishLeagueMatch(m);
+        else if (inCup) {
           advanceCup(app.cup, m.teams[0].score, m.teams[1].score, m.ledger[0].longest, m.ledger[1].longest);
           app.screen = 'cup';
         } else kickOff();
