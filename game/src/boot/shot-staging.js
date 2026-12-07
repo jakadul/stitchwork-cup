@@ -43,8 +43,16 @@ export function stageShot(params, ctx) {
     const state = freshMatch(seed, 'evening', 'anvil');
     runUntil(state, cam, (s) => s.t > 9, 10);
     settleCamera(cam, 52.5);
+    cam.focal = 720;
     renderMatch(ctx, cam, state, { hud: false, showAim: false });
     drawTitle(ctx, createTitleMenu(), 0);
+  } else if (shot === 'lineup') {
+    const state = freshMatch(seed, 'clear', 'loom');
+    state.humanSide = 0;
+    for (let i = 0; i < 70; i++) stepMatch(state, STEP, { held: new Set() }, []);
+    state.selected = state.ball.owner;
+    for (let i = 0; i < 240; i++) followBall(cam, state.ball, 1 / 30, 'intro');
+    renderMatch(ctx, cam, state, { showAim: false });
   } else if (shot === 'cover' || shot === 'play') {
     const want = Number(params.get('stitches') ?? 4);
     let state = null;
@@ -75,7 +83,7 @@ export function stageShot(params, ctx) {
       if (ok) state = s;
     }
     if (!state) state = freshMatch(seed);
-    for (let i = 0; i < 240; i++) followBall(cam, state.ball, 1 / 30, true);
+    for (let i = 0; i < 240; i++) followBall(cam, state.ball, 1 / 30, 'close');
     renderMatch(ctx, cam, state, { showAim: false });
   } else if (shot === 'fulltime') {
     const state = freshMatch(seed, 'drizzle', 'saltyard');

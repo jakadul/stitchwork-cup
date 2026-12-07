@@ -28,6 +28,14 @@ import { unlockAudio, flushSounds, toggleMute } from '../audio/match-sounds.js';
 import { stageShot } from './shot-staging.js';
 
 const STEP = 1 / 60;
+export const TITLE_FOCAL = 720;
+
+/** Which camera the match wants: the wide line-up before the first whistle, close on a goal, else the broadcast shot. */
+function cameraShotFor(m) {
+  if (m.phase === 'goal') return 'close';
+  if (m.phase === 'kickoff' && m.half === 1 && m.goals.length === 0) return 'intro';
+  return 'wide';
+}
 
 export function startApp(canvas) {
   const ctx = canvas.getContext('2d');
@@ -108,6 +116,9 @@ export function startApp(canvas) {
       handleTitle(actions, clicks);
       stepMatch(app.attract, dt, input, []);
       followBall(app.cam, app.attract.ball, dt);
+      // The title holds the whole ground in one wide shot: both goals, both ends, the full stand.
+      app.cam.x = 52.5;
+      app.cam.focal = TITLE_FOCAL;
       if (draw) renderMatch(ctx, app.cam, app.attract, { hud: false, showAim: false });
       if (draw) drawTitle(ctx, app.menu, app.t);
       if (app.attract.phase === 'halftime' || app.attract.phase === 'fulltime') app.attract = newMatch(app, { attract: true });
@@ -129,7 +140,7 @@ export function startApp(canvas) {
     }
     m.aim = unproject(app.cam, input.mouse.x, input.mouse.y);
     stepMatch(m, dt, input, actions);
-    followBall(app.cam, m.ball, dt, m.phase === 'goal');
+    followBall(app.cam, m.ball, dt, cameraShotFor(m));
     flushSounds(m);
     if (draw) renderMatch(ctx, app.cam, m);
     if (m.phase === 'halftime') {

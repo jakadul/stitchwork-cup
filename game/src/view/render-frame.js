@@ -16,6 +16,7 @@ import { drawBreathCard } from '../hud/breath-hud.js';
 import { drawRadar } from '../hud/radar-hud.js';
 import { drawControlsStrip } from '../hud/controls-hud.js';
 import { drawGoalBanner } from '../screens/goal-banner.js';
+import { drawMatchIntro } from '../screens/match-intro-card.js';
 import { PITCH } from '../pitch/pitch-geometry.js';
 
 function netRipple(state, gx) {
@@ -50,15 +51,11 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   if (opts.hud === false) return;
   drawScoreboard(ctx, state);
   drawThreadMeter(ctx, state);
+  if (state.phase === 'kickoff' && state.half === 1 && state.goals.length === 0) return drawMatchIntro(ctx, state);
   drawBreathCard(ctx, state);
   drawRadar(ctx, state);
   drawControlsStrip(ctx);
   if (state.banner) drawGoalBanner(ctx, state);
-}
-
-/** Pitch point under the mouse, for aiming. */
-export function screenToAim(cam, mx, my, unproject) {
-  return unproject(cam, mx, my);
 }
 
 export { project };

@@ -19,6 +19,8 @@ import { tickClock } from './match-clock.js';
 import { matchFraction, matchMinute, pushTicker, playSound } from './match-state.js';
 
 const ACCEL = 16;
+/** The first kick-off waits while the camera shows both sides lined up. */
+export const INTRO_SECONDS = 4;
 
 function movePlayer(p, dt, frac, human) {
   p.stun = Math.max(0, p.stun - dt);
@@ -133,7 +135,8 @@ export function stepMatch(state, dt, input, actions) {
     updateCrowd(state, dt);
     return;
   }
-  if (state.phase === 'kickoff' && state.phaseTime > 1.1) {
+  const lineUpTime = state.half === 1 && state.goals.length === 0 ? INTRO_SECONDS : 1.1;
+  if (state.phase === 'kickoff' && state.phaseTime > lineUpTime) {
     state.phase = 'dead';
     state.phaseTime = 0;
     playSound(state, 'whistle', 1);
