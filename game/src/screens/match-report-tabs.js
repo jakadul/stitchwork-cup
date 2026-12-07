@@ -1,11 +1,11 @@
-// The full-time report has three pages: the SUMMARY (score, verdict, timeline), THE LOOM (who stitched
-// to whom) and the RATINGS. Left and right, or a click on a tab, turn the page.
+// The full-time report has four pages: the SUMMARY (score, verdict, timeline), the STATS (counts, xG,
+// momentum), THE LOOM (who stitched to whom) and the RATINGS. Left and right, or a click on a tab, turn the page.
 import { panel, text } from '../hud/hud-text.js';
 
-export const REPORT_TABS = ['SUMMARY', 'THE LOOM', 'RATINGS'];
+export const REPORT_TABS = ['SUMMARY', 'STATS', 'THE LOOM', 'RATINGS'];
 
 export function tabAreas() {
-  return REPORT_TABS.map((label, i) => ({ x: 312 + i * 136, y: 8, w: 128, h: 30, tab: i, label }));
+  return REPORT_TABS.map((label, i) => ({ x: 244 + i * 136, y: 8, w: 128, h: 30, tab: i, label }));
 }
 
 export function drawTabs(ctx, current) {

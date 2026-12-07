@@ -16,9 +16,9 @@ export function moraleEvent(team, kind, size = 1) {
   return team.morale;
 }
 
-/** Multiplier on a player's breath refill from his side's morale (0.85..1.15). */
+/** Multiplier on a player's breath refill from his side's morale (0.85..1.15), times any training boost. */
 export function moraleRefill(team) {
-  return 0.85 + 0.3 * (team.morale ?? 0.55);
+  return (0.85 + 0.3 * (team.morale ?? 0.55)) * (team.refillBoost ?? 1);
 }
 
 /** A word for the morale bar. */

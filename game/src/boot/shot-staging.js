@@ -8,14 +8,15 @@ import { createCamera, unproject, project, followBall } from '../view/broadcast-
 import { renderMatch } from '../view/render-frame.js';
 import { drawTitle, createTitleMenu } from '../screens/title-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
+import { drawHalfTime } from '../screens/half-time-screen.js';
 import { clubById } from '../teams/clubs.js';
 import { stadiumById, weatherById } from '../stadiums/stadium-list.js';
 import { distanceToGoal } from '../pitch/pitch-geometry.js';
-import { startSeason, userFixture, playRound } from '../season/league-season.js';
+import { stageSeason } from './season-staging.js';
+import { drawPressConference } from '../screens/press-conference-screen.js';
 import { drawLeague } from '../screens/league-screen.js';
 import { drawHowToPlay } from '../screens/how-to-play-screen.js';
 import { drawPause } from '../screens/pause-screen.js';
-import { makeRandom } from '../core/seeded-random.js';
 
 const STEP = 1 / 60;
 
@@ -28,9 +29,9 @@ function freshMatch(seed, weather = 'clear', ground = 'loom') {
 function runUntil(state, cam, test, maxSeconds) {
   for (let i = 0; i < maxSeconds * 60; i++) {
     stepMatch(state, STEP, null, []);
-    if (state.phase === 'halftime') startSecondHalf(state);
     cam.x += (Math.max(31, Math.min(74, state.ball.x)) - cam.x) * 0.05;
     if (test(state)) return true;
+    if (state.phase === 'halftime') startSecondHalf(state);
   }
   return false;
 }
@@ -45,17 +46,19 @@ export function stageShot(params, ctx) {
   const seed = Number(params.get('seed') ?? 1);
   const cam = createCamera();
   if (shot === 'league') {
-    const season = startSeason('kel', seed);
-    const rng = makeRandom(seed);
-    for (let r = 0; r < 4; r++) {
-      const fx = userFixture(season);
-      const us = rng.int(0, 3);
-      const them = rng.int(0, 2);
-      const longest = [rng.int(3, 6), rng.int(2, 5)];
-      if (fx.userHome) playRound(season, us, them, longest, [44, 31]);
-      else playRound(season, them, us, [longest[1], longest[0]], [31, 44]);
-    }
+    const { season } = stageSeason('kel', seed, 4);
     drawLeague(ctx, season);
+  } else if (shot === 'press') {
+    const { season, press } = stageSeason('kel', seed, 2);
+    drawPressConference(ctx, press, clubById(season.user).name);
+  } else if (shot === 'halftime') {
+    const state = freshMatch(seed, 'clear', 'loom');
+    runUntil(state, cam, (m) => m.phase === 'halftime', 400);
+    state.humanSide = 0;
+    state.talkChoice = 0;
+    settleCamera(cam, state.ball.x);
+    renderMatch(ctx, cam, state, { hud: false, showAim: false });
+    drawHalfTime(ctx, state);
   } else if (shot === 'howto') {
     drawHowToPlay(ctx);
   } else if (shot === 'pause') {
@@ -111,11 +114,11 @@ export function stageShot(params, ctx) {
     if (!state) state = freshMatch(seed);
     for (let i = 0; i < 240; i++) followBall(cam, state.ball, 1 / 30, 'close');
     renderMatch(ctx, cam, state, { showAim: false });
-  } else if (shot === 'fulltime' || shot === 'loom' || shot === 'ratings') {
+  } else if (shot === 'fulltime' || shot === 'stats' || shot === 'loom' || shot === 'ratings') {
     const state = freshMatch(seed, 'drizzle', 'saltyard');
     runUntil(state, cam, (m) => m.phase === 'fulltime', 400);
     state.humanSide = 0;
-    state.reportTab = shot === 'loom' ? 1 : shot === 'ratings' ? 2 : 0;
+    state.reportTab = shot === 'stats' ? 1 : shot === 'loom' ? 2 : shot === 'ratings' ? 3 : 0;
     settleCamera(cam, state.ball.x);
     renderMatch(ctx, cam, state, { hud: false, showAim: false });
     drawFullTime(ctx, state, null);

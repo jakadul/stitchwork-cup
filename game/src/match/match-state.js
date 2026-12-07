@@ -1,12 +1,11 @@
 // Everything a match is: two sides of eleven, the ball, the live thread, the ledger, the clock, the
 // crowd and the queues the renderer and the sound read. One plain object, stepped by match-step.js.
-import { buildSquad } from '../teams/squad-build.js';
+import { clubRoster } from '../teams/club-roster.js';
 import { kitsClash, changeKit } from '../teams/clubs.js';
 import { createBall } from '../ball/ball-flight.js';
 import { createThread } from '../thread/pass-thread-loom.js';
 import { createLedger } from '../thread/thread-ledger.js';
 import { makeRandom } from '../core/seeded-random.js';
-import { buildBench } from '../teams/bench.js';
 import { createMorale } from '../teams/morale-swing.js';
 import { pickCaptain } from '../teams/captain-armband.js';
 import { applyDifficulty, levelByIndex } from '../ai/difficulty.js';
@@ -17,12 +16,13 @@ export const HALF_GAME_SECONDS = 45 * 60;
 
 export function createMatchState({ home, away, stadium, weather, seed = 7, halfRealSeconds = 150, humanSide = 0, cupRound = null, level = 1, tactic = null }) {
   const awayKit = kitsClash(home, away) ? changeKit(away) : away;
+  const rosters = [clubRoster(home, 0), clubRoster(away, 1)];
   const teams = [
-    { side: 0, club: home, kit: home, score: 0, players: buildSquad(home, 0, seed * 31 + 1) },
-    { side: 1, club: away, kit: awayKit, score: 0, players: buildSquad(away, 1, seed * 31 + 2) },
+    { side: 0, club: home, kit: home, score: 0, players: rosters[0].players },
+    { side: 1, club: away, kit: awayKit, score: 0, players: rosters[1].players },
   ];
   teams.forEach((team, i) => {
-    team.bench = buildBench(team.club, i, seed * 31 + 11 + i);
+    team.bench = rosters[i].bench;
     team.subsUsed = 0;
     team.morale = createMorale();
     team.tactic = null;

@@ -1,6 +1,12 @@
-// Half time: the score, each side's thread report so far, and one coaching note read from the ledger.
+// Half time: the score, each side's thread report so far, one coaching note read from the ledger, and
+// the team talk: two speeches with their price, 1 or 2 (or a click) to pick one.
 import { panel, text, outlined, kitChip } from '../hud/hud-text.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
+import { talksFor } from '../match/half-time-talk.js';
+
+export function talkAreas() {
+  return [0, 1].map((i) => ({ x: 152 + i * 370, y: 404, w: 350, h: 104, i }));
+}
 
 function coachingNote(state) {
   const me = state.ledger[state.humanSide >= 0 ? state.humanSide : 0];
@@ -28,7 +34,19 @@ export function drawHalfTime(ctx, state) {
     text(ctx, `LONGEST ${l.longest}`, x, 318, 16, '#dfe6f3', 'center', 800);
     text(ctx, `${l.snappedAgainst} SNAPPED`, x, 342, 16, '#dfe6f3', 'center', 800);
   });
-  panel(ctx, 142, 400, 740, 56, 'rgba(255,210,58,0.15)', '#ffd23a');
-  text(ctx, coachingNote(state), 512, 428, 15, '#ffe9a6', 'center', 800);
-  text(ctx, 'CLICK OR ENTER · SECOND HALF', 512, 520, 18, '#ffffff', 'center', 900);
+  panel(ctx, 142, 352, 740, 40, 'rgba(255,210,58,0.15)', '#ffd23a');
+  text(ctx, coachingNote(state), 512, 372, 14, '#ffe9a6', 'center', 800);
+  if (state.humanSide >= 0) {
+    const talks = talksFor(state, state.humanSide);
+    for (const a of talkAreas()) {
+      const t = talks[a.i];
+      const on = state.talkChoice === a.i;
+      panel(ctx, a.x, a.y, a.w, a.h, on ? 'rgba(255,210,58,0.25)' : 'rgba(255,255,255,0.07)', on ? '#ffd23a' : '#3a4566');
+      text(ctx, `${a.i + 1}`, a.x + 20, a.y + 22, 20, '#ffd23a', 'center', 900);
+      text(ctx, `"${t.label}"`, a.x + 40, a.y + 22, 15, '#ffffff', 'left', 900);
+      t.lines.forEach((line, k) => text(ctx, `· ${line}`, a.x + 22, a.y + 50 + k * 19, 12, '#cfe8ff', 'left', 800));
+    }
+    text(ctx, 'TEAM TALK · 1 OR 2', 512, 534, 13, '#ffd23a', 'center', 900);
+  }
+  text(ctx, 'ENTER · SECOND HALF', 512, 566, 18, '#ffffff', 'center', 900);
 }

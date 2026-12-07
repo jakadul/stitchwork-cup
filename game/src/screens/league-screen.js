@@ -1,9 +1,10 @@
-// The Thread League screen: the table with loom points and stitches, the user's next fixture, and the
-// last round's results.
+// The Thread League screen: the table with loom points and stitches, the user's next fixture, the
+// last round's results, squad news and the Golden Boot race.
 import { panel, text, outlined, kitChip } from '../hud/hud-text.js';
 import { clubById } from '../teams/clubs.js';
 import { standings } from '../season/league-table.js';
 import { userFixture } from '../season/league-season.js';
+import { drawSquadNews, drawGoldenBoot } from './league-news-panels.js';
 
 export function drawLeague(ctx, season) {
   ctx.fillStyle = '#0c1226';
@@ -46,5 +47,7 @@ export function drawLeague(ctx, season) {
       text(ctx, `${clubById(m.h).short} ${m.hg}-${m.ag} ${clubById(m.a).short}`, 872, 262 + i * 26, 15, m.h === season.user || m.a === season.user ? '#ffd23a' : '#dfe6f3', 'center', 800);
     });
   }
+  drawSquadNews(ctx, season, 60, 468, 400, 100);
+  drawGoldenBoot(ctx, season, 470, 468, 270, 100);
   text(ctx, season.done ? 'SEASON OVER · ESC · TITLE' : 'ENTER · PLAY THE NEXT MATCH     ESC · TITLE', 512, 600, 16, '#ffffff', 'center', 900);
 }

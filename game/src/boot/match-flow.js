@@ -4,7 +4,7 @@ import { stepMatch, startSecondHalf } from '../match/match-step.js';
 import { replayBall } from '../replay/goal-replay.js';
 import { followBall, unproject } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
-import { drawHalfTime } from '../screens/half-time-screen.js';
+import { drawHalfTime, talkAreas } from '../screens/half-time-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
 import { drawPause } from '../screens/pause-screen.js';
 import { turnTab } from '../screens/match-report-tabs.js';
@@ -14,11 +14,13 @@ import { nextTactic } from '../ai/team-tactics.js';
 import { newMatch, cameraShotFor } from './match-factory.js';
 import { finishCupTie } from './cup-flow.js';
 import { finishLeagueMatch } from './league-flow.js';
+import { prepareLeagueMatch } from './league-matchday.js';
 
 export function kickOff(app, cupRound = null, home = null, away = null, league = null) {
   unlockAudio();
   app.match = newMatch(app, { cupRound, home, away });
   app.match.league = league;
+  if (league && app.season) prepareLeagueMatch(app.match, app.season);
   app.screen = 'match';
 }
 
@@ -63,7 +65,17 @@ export function matchFrame(app, dt, draw, actions, clicks) {
   flushSounds(m);
   if (draw) renderMatch(app.ctx, app.cam, m);
   if (m.phase === 'halftime') {
+    const h = app.input.held;
+    if (h.has('Digit1')) m.talkChoice = 0;
+    if (h.has('Digit2')) m.talkChoice = 1;
+    let onCard = false;
+    for (const c of clicks) for (const a of talkAreas()) if (c.x >= a.x && c.x <= a.x + a.w && c.y >= a.y && c.y <= a.y + a.h) {
+      m.talkChoice = a.i;
+      onCard = true;
+    }
     if (draw) drawHalfTime(app.ctx, m);
-    if (actions.includes('confirm') || clicks.length) startSecondHalf(m);
+    if (actions.includes('confirm') || (clicks.length && !onCard)) {
+      startSecondHalf(m);
+    }
   } else if (m.phase === 'fulltime') fullTimeFrame(app, m, draw, actions, clicks);
 }

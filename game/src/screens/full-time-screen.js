@@ -7,6 +7,7 @@ import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
 import { drawTabs } from './match-report-tabs.js';
 import { drawLoomMap } from './loom-map-screen.js';
 import { drawRatings } from './ratings-screen.js';
+import { drawMatchStats } from './match-stats-screen.js';
 import { manOfTheMatch } from '../stats/man-of-the-match.js';
 
 export function drawFullTime(ctx, state, cupNote) {
@@ -15,11 +16,12 @@ export function drawFullTime(ctx, state, cupNote) {
   const side = state.humanSide >= 0 ? state.humanSide : 0;
   const tab = state.reportTab ?? 0;
   drawTabs(ctx, tab);
-  if (tab === 1 || tab === 2) {
-    outlined(ctx, tab === 1 ? 'THE LOOM' : 'RATINGS', 512, 66, 30, '#ffffff', '#000');
-    if (tab === 1) drawLoomMap(ctx, state, state.loomSide ?? side);
+  if (tab >= 1) {
+    outlined(ctx, ['', 'MATCH STATS', 'THE LOOM', 'RATINGS'][tab], 512, 66, 30, '#ffffff', '#000');
+    if (tab === 1) drawMatchStats(ctx, state);
+    else if (tab === 2) drawLoomMap(ctx, state, state.loomSide ?? side);
     else drawRatings(ctx, state);
-    text(ctx, tab === 1 ? '← → PAGES · UP/DOWN · OTHER SIDE · ENTER · PLAY AGAIN' : '← → PAGES · ENTER · PLAY AGAIN', 512, 604, 14, '#cfd6e6', 'center', 800);
+    text(ctx, tab === 2 ? '← → PAGES · UP/DOWN · OTHER SIDE · ENTER · PLAY AGAIN' : '← → PAGES · ENTER · PLAY AGAIN', 512, 604, 14, '#cfd6e6', 'center', 800);
     return;
   }
   const [a, b] = state.teams;

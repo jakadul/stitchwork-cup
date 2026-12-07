@@ -4,6 +4,7 @@ import { pickLeagueClubs, roundRobin } from './league-fixtures.js';
 import { createTable, recordResult, standings } from './league-table.js';
 import { simulateLeagueMatch } from './league-sim.js';
 import { makeRandom } from '../core/seeded-random.js';
+import { fileSimScorers } from './golden-boot.js';
 
 export function startSeason(userClubId, seed) {
   const ids = pickLeagueClubs(userClubId, seed);
@@ -25,7 +26,11 @@ export function playRound(season, hg, ag, longest, woven) {
   for (const [h, a] of season.rounds[season.round]) {
     let r;
     if (h === season.user || a === season.user) r = { hg, ag, longest, woven };
-    else r = simulateLeagueMatch(h, a, rng);
+    else {
+      r = simulateLeagueMatch(h, a, rng);
+      fileSimScorers(season, h, r.hg, rng);
+      fileSimScorers(season, a, r.ag, rng);
+    }
     recordResult(season.table, h, a, r.hg, r.ag, r.longest, r.woven);
     results.push({ h, a, ...r });
   }

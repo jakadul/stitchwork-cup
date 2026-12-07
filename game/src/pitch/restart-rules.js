@@ -41,6 +41,7 @@ export function restartFor(state) {
 
 import { clearTheBox } from '../set-pieces/penalty-kick.js';
 import { buildWall } from '../set-pieces/free-kick-wall.js';
+import { emit } from '../match/match-events.js';
 
 /** Puts the ball and the taker in place for a restart. */
 export function placeRestart(state, restart) {
@@ -69,6 +70,7 @@ export function placeRestart(state, restart) {
   }
   if (restart.kind === 'PENALTY') clearTheBox(state, restart);
   if (restart.kind === 'FREE KICK') restart.wall = buildWall(state, restart);
+  if (restart.kind === 'CORNER') emit(state, 'corner', { side: restart.side });
 }
 
 /** Lines both sides up in their own halves with `side` on the centre spot. */

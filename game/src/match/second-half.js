@@ -1,8 +1,11 @@
-// Half time over: ends swap, the other side kicks off, and legs get some breath back.
+// Half time over: the team talks take effect, ends swap, the other side kicks off, and legs get some
+// breath back.
 import { lineUpForKickoff } from '../pitch/restart-rules.js';
+import { settleTalks } from './half-time-talk.js';
 
 /** Starts the second half: ends swap, the other side kicks off, legs get a little breath back. */
 export function startSecondHalf(state) {
+  settleTalks(state);
   state.half = 2;
   state.clock = 0;
   state.stoppage = 0;

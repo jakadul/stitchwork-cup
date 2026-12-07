@@ -33,7 +33,7 @@ import { stageShot } from './shot-staging.js';
 import { newMatch } from './match-factory.js';
 import { titleFrame, TITLE_FOCAL } from './title-flow.js';
 import { cupFrame } from './cup-flow.js';
-import { leagueFrame } from './league-flow.js';
+import { leagueFrame, pressFrame } from './league-flow.js';
 import { matchFrame } from './match-flow.js';
 import { runLoop } from './frame-loop.js';
 
@@ -59,6 +59,7 @@ export function startApp(canvas) {
       return;
     }
     if (app.screen === 'league') return leagueFrame(app, draw, actions, clicks);
+    if (app.screen === 'press') return pressFrame(app, draw, actions, clicks);
     if (app.screen === 'cup') return cupFrame(app, draw, actions, clicks);
     return matchFrame(app, dt, draw, actions, clicks);
   }
