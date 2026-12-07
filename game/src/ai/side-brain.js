@@ -8,6 +8,7 @@ import { carrierThink } from './carrier-brain.js';
 import { pickPass } from './pass-picker.js';
 import { pickPressers, shouldSprintPress } from '../press/press-trap-picker.js';
 import { cornerRunSpot } from '../set-pieces/corner-cross.js';
+import { tacticFor } from './team-tactics.js';
 
 function nearestTo(players, pt, skip) {
   let best = null;
@@ -33,9 +34,17 @@ export function thinkSide(state, side, human, dt) {
   const chaser = !owner && !dead ? nearestTo(team.players, ahead, null) : null;
   let presser = null;
   let cutter = null;
+  let secondPresser = null;
   if (owner && owner.side !== side && !dead) {
     const lane = pickPass(state, owner);
     ({ presser, cutter } = pickPressers(team.players, owner, lane ? lane.mate : null));
+    const plan = tacticFor(state, side);
+    // A low block only goes to the carrier once he is close; a high press sends the lane-cutter too.
+    if (presser && Math.hypot(presser.x - owner.x, presser.y - owner.y) > plan.pressReach) presser = null;
+    if (plan.secondPresser && cutter && cutter.breath > 0.5 && Math.hypot(cutter.x - owner.x, cutter.y - owner.y) < 12) {
+      secondPresser = cutter;
+      cutter = null;
+    }
   }
   for (const p of team.players) {
     if (p === human) continue;
@@ -68,6 +77,10 @@ export function thinkSide(state, side, human, dt) {
     }
     if (p === chaser && (side !== state.humanSide || !human)) {
       p.goal = { x: ahead.x, y: ahead.y, sprint: Math.hypot(ahead.x - p.x, ahead.y - p.y) < 22 && p.breath > 0.25 };
+      continue;
+    }
+    if (p === secondPresser) {
+      p.goal = { x: owner.x - (owner.x - p.x) * 0.3, y: owner.y - (owner.y - p.y) * 0.3, sprint: p.breath > 0.45 };
       continue;
     }
     if (p === presser) {

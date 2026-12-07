@@ -6,15 +6,31 @@ import { createBall } from '../ball/ball-flight.js';
 import { createThread } from '../thread/pass-thread-loom.js';
 import { createLedger } from '../thread/thread-ledger.js';
 import { makeRandom } from '../core/seeded-random.js';
+import { buildBench } from '../teams/bench.js';
+import { createMorale } from '../teams/morale-swing.js';
+import { pickCaptain } from '../teams/captain-armband.js';
+import { applyDifficulty, levelByIndex } from '../ai/difficulty.js';
 
 export const HALF_GAME_SECONDS = 45 * 60;
 
-export function createMatchState({ home, away, stadium, weather, seed = 7, halfRealSeconds = 150, humanSide = 0, cupRound = null }) {
+export function createMatchState({ home, away, stadium, weather, seed = 7, halfRealSeconds = 150, humanSide = 0, cupRound = null, level = 1, tactic = null }) {
   const awayKit = kitsClash(home, away) ? changeKit(away) : away;
   const teams = [
     { side: 0, club: home, kit: home, score: 0, players: buildSquad(home, 0, seed * 31 + 1) },
     { side: 1, club: away, kit: awayKit, score: 0, players: buildSquad(away, 1, seed * 31 + 2) },
   ];
+  teams.forEach((team, i) => {
+    team.bench = buildBench(team.club, i, seed * 31 + 11 + i);
+    team.subsUsed = 0;
+    team.morale = createMorale();
+    team.tactic = null;
+    team.thinkScale = 1;
+    pickCaptain(team);
+  });
+  if (humanSide >= 0) {
+    applyDifficulty(teams[1 - humanSide], levelByIndex(level));
+    if (tactic) teams[humanSide].tactic = tactic;
+  }
   return {
     rng: makeRandom(seed),
     seed,

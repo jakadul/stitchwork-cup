@@ -9,7 +9,8 @@ export function frayWhileHeld(thread, carrier, simTime) {
     thread.heldSince = simTime;
     return false;
   }
-  if (simTime - thread.heldSince < FRAY_EVERY) return false;
+  const every = carrier.trait === 'LOOM' ? FRAY_EVERY * 1.5 : FRAY_EVERY;
+  if (simTime - thread.heldSince < every) return false;
   thread.heldSince = simTime;
   thread.stitches -= 1;
   if (thread.nodes.length > 1) thread.nodes.shift();

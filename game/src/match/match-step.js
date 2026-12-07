@@ -22,13 +22,16 @@ import { tickClock } from './match-clock.js';
 import { matchFraction, matchMinute, pushTicker, playSound } from './match-state.js';
 import { emit } from './match-events.js';
 import { addStoppage } from './added-time.js';
+import { considerSubs } from '../breath/tired-substitution.js';
+import { moraleEvent, moraleRefill } from '../teams/morale-swing.js';
+import { captainRally } from '../teams/captain-armband.js';
 import { cutThread } from '../thread/pass-thread-loom.js';
 
 const ACCEL = 16;
 /** The first kick-off waits while the camera shows both sides lined up. */
 export const INTRO_SECONDS = 4;
 
-function movePlayer(p, dt, frac, human) {
+function movePlayer(p, dt, frac, human, refill = 1) {
   p.stun = Math.max(0, p.stun - dt);
   p.kickCooldown = Math.max(0, p.kickCooldown - dt);
   p.tackleCooldown = Math.max(0, p.tackleCooldown - dt);
@@ -53,7 +56,7 @@ function movePlayer(p, dt, frac, human) {
   if (sp > 0.4 && !p.hasBall) p.facing = Math.atan2(p.vy, p.vx);
   else if (sp > 0.4 && p.hasBall && !human) p.facing = Math.atan2(p.vy, p.vx);
   p.stride = (p.stride ?? 0) + sp * dt * 1.6;
-  updateBreath(p, p.sprinting, dt, frac);
+  updateBreath(p, p.sprinting, dt, frac, refill);
   if (p.sprinting) p.sprintTime = (p.sprintTime ?? 0) + dt;
 }
 
@@ -85,11 +88,15 @@ function onPossession(state, receiver) {
     ledgerStitch(state.ledger, receiver.side, ev.stitches);
     playSound(state, 'stitch', ev.stitches);
     if (ev.stitches >= 3) pushTicker(state, `${ev.stitches} STITCHES · SHOT LOADED`, receiver.side);
+    if (ev.stitches >= 3) moraleEvent(state.teams[receiver.side], 'stitchRun', ev.stitches);
+    if (ev.stitches >= 4) emit(state, 'thread', { side: receiver.side, stitches: ev.stitches, name: receiver.name });
   } else if (ev.kind === 'snap' && ev.snapped && ev.snapped.stitches > 0) {
     state.snaps.push(ev.snapped);
     ledgerSnap(state.ledger, ev.snapped, progressOf(receiver, ev.snapped.side, state.half) < 0.5);
     pushTicker(state, `${receiver.name} CUTS IN · ${ev.snapped.stitches}-STITCH THREAD SNAPPED`, receiver.side);
     crowdGroan(state, ev.snapped.stitches);
+    moraleEvent(state.teams[ev.snapped.side], 'snapped', ev.snapped.stitches);
+    emit(state, 'snap', { side: receiver.side, name: receiver.name, stitches: ev.snapped.stitches, x: receiver.x, y: receiver.y });
     playSound(state, 'snap', 0.7);
   }
   if (kick && kick.kind === 'shot') state.shotThread = null;
@@ -118,7 +125,7 @@ function scoreGoal(state, endX) {
   const stitches = kick && kick.kind === 'shot' && !own ? kick.stitches : 0;
   const minute = Math.min(matchMinute(state) + 1, state.half === 1 ? 45 : 90);
   state.goals.push({ side, minute, scorer, stitches, score: [state.teams[0].score, state.teams[1].score] });
-  ledgerGoal(state.ledger, side, stitches, minute, scorer);
+  ledgerGoal(state.ledger, side, stitches, minute, scorer, { penalty: !!(kick && kick.penalty && !own), header: !!(kick && kick.header && !own), freeKick: !!(kick && kick.freeKick && !own) });
   crowdGoal(state, side);
   state.fx.push({ kind: 'net', x: endX, y: state.ball.y, z: state.ball.z, t: state.t });
   state.banner = { kind: 'goal', side, scorer, stitches, minute, t: state.t };
@@ -126,6 +133,9 @@ function scoreGoal(state, endX) {
   state.phaseTime = 0;
   state.kickoffSide = 1 - side;
   addStoppage(state, 'goal');
+  moraleEvent(team, 'goal');
+  moraleEvent(state.teams[1 - side], 'conceded');
+  state.rallyDue = 1 - side;
   emit(state, 'goal', { side, name: scorer, stitches, own, penalty: !!(kick && kick.penalty), freeKick: !!(kick && kick.freeKick), header: !!(kick && kick.header) });
   playSound(state, 'goal', 1);
   pushTicker(state, `GOAL ${team.club.short} · ${scorer} ${minute}' · ${stitches}-STITCH THREAD`, side);
@@ -151,6 +161,8 @@ export function stepMatch(state, dt, input, actions) {
     for (const p of state.players) movePlayer(p, dt, frac, false);
     if (state.phaseTime > 3.4) {
       lineUpForKickoff(state, state.kickoffSide);
+      if (state.rallyDue != null) captainRally(state, state.rallyDue);
+      state.rallyDue = null;
       state.phase = 'kickoff';
       state.phaseTime = 0;
       state.banner = null;
@@ -175,7 +187,12 @@ export function stepMatch(state, dt, input, actions) {
     human.think = 0;
     thinkSide(state, human.side, null, dt);
   }
-  for (const p of state.players) movePlayer(p, dt, frac, p === human);
+  const refill = [moraleRefill(state.teams[0]), moraleRefill(state.teams[1])];
+  for (const p of state.players) movePlayer(p, dt, frac, p === human, refill[p.side]);
+  if (state.phase === 'dead' && state.phaseTime < dt * 1.5) {
+    considerSubs(state, 0);
+    considerSubs(state, 1);
+  }
   if (state.phase === 'play') {
     aiTackles(state, t0.presser, dt);
     aiTackles(state, t1.presser, dt);

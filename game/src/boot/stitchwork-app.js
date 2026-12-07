@@ -56,6 +56,7 @@ export function startApp(canvas) {
       halfRealSeconds: HALF_LENGTHS[m.length] * 60,
       humanSide: attract ? -1 : 0,
       cupRound,
+      level: m.level ?? 1,
     });
     lineUpForKickoff(state, 0);
     return state;

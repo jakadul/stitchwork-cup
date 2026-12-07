@@ -16,7 +16,8 @@ export function foulChance(presser, carrier, result, half = 1) {
   const tired = presser.breath < 0.2 ? 0.15 : 0;
   // Defenders stay on their feet in their own box: a foul there costs a penalty.
   const care = inAttackingBox(carrier.x, carrier.y, carrier.side, half) ? 0.3 : 1;
-  return (result === 'won' ? behind * 0.5 : behind + tired) * care;
+  const temper = presser.trait === 'HOTHEAD' ? 1.5 : 1;
+  return (result === 'won' ? behind * 0.5 : behind + tired) * care * temper;
 }
 
 /**

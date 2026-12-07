@@ -6,6 +6,7 @@ import { stitchOnReceive } from '../thread/possession-stitcher.js';
 import { kickShot, kickClear } from '../match/kick-ball.js';
 import { attackDir } from '../pitch/pitch-geometry.js';
 import { pushTicker } from '../match/match-state.js';
+import { hasTrait } from '../teams/player-traits.js';
 
 const HEAD_LOW = 1.25;
 const HEAD_HIGH = 2.55;
@@ -17,11 +18,11 @@ export function tryHeader(state) {
   const kick = ball.lastKick;
   if (ball.owner || !kick || !kick.lofted || ball.z < HEAD_LOW || ball.z > HEAD_HIGH || ball.vz > 2) return false;
   let header = null;
-  let bd = HEAD_REACH;
+  let bd = Infinity;
   for (const p of state.players) {
     if (p.isKeeper || p.sentOff || p.stun > 0 || p === kick.by) continue;
-    const d = Math.hypot(p.x - ball.x, p.y - ball.y);
-    if (d < bd) {
+    const d = Math.hypot(p.x - ball.x, p.y - ball.y) - (hasTrait(p, 'AERIAL') ? 0.45 : 0);
+    if (d < HEAD_REACH && d < bd) {
       bd = d;
       header = p;
     }

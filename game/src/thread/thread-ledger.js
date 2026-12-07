@@ -19,8 +19,8 @@ export function ledgerSnap(ledger, snapped, ownHalf) {
   if (ownHalf) ledger[snapped.side].snappedInOwnHalf += 1;
 }
 
-export function ledgerGoal(ledger, side, stitches, minute, scorer) {
-  ledger[side].goalsByThread.push({ stitches, minute, scorer });
+export function ledgerGoal(ledger, side, stitches, minute, scorer, how = {}) {
+  ledger[side].goalsByThread.push({ stitches, minute, scorer, ...how });
 }
 
 /** Share of possession for side 0, 0..1. */

@@ -11,7 +11,7 @@ export function bookPlayer(state, p, fromBehind) {
   p.yellows = (p.yellows ?? 0) + 1;
   addStoppage(state, 'card');
   state.ledger[p.side].cards = (state.ledger[p.side].cards ?? 0) + 1;
-  emit(state, 'card', { side: p.side, name: p.name, kind: p.yellows >= 2 ? 'red' : 'yellow' });
+  emit(state, 'card', { side: p.side, name: p.name, colour: p.yellows >= 2 ? 'red' : 'yellow' });
   state.cards = state.cards ?? [];
   if (p.yellows >= 2) {
     sendOff(state, p);

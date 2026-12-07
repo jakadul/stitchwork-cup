@@ -36,7 +36,7 @@ export function keeperMeetsShot(keeper, state) {
   const ball = state.ball;
   const kick = ball.lastKick;
   const d = Math.hypot(kick.by.x - keeper.x, kick.by.y - keeper.y);
-  const hold = kick.penalty ? penaltySaveChance(state, keeper, kick) : keeperHoldChance(kick.stitches ?? 0, d) * (0.75 + keeper.skill.reflex * 0.3);
+  const hold = kick.penalty ? penaltySaveChance(state, keeper, kick) : keeperHoldChance(kick.stitches ?? 0, d) * (0.75 + keeper.skill.reflex * 0.3) + (keeper.trait === 'SWEEPER' ? 0.06 : 0);
   keeper.penaltyGuess = null;
   const roll = state.rng.next();
   if (roll < hold) return 'held';

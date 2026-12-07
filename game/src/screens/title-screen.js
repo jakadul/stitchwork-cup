@@ -4,21 +4,24 @@ import { panel, text, outlined, kitChip } from '../hud/hud-text.js';
 import { CLUBS } from '../teams/clubs.js';
 import { STADIUMS, WEATHERS } from '../stadiums/stadium-list.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
+import { LEVELS } from '../ai/difficulty.js';
+import { clubTactic } from '../ai/team-tactics.js';
 
 export const HALF_LENGTHS = [1, 2, 3, 5];
 
 export function createTitleMenu() {
-  return { home: 0, away: 8, ground: 0, weather: 1, length: 1, row: 0 };
+  return { home: 0, away: 8, ground: 0, weather: 1, length: 1, level: 1, row: 0 };
 }
 
-const ROWS = ['YOUR CLUB', 'OPPONENT', 'GROUND', 'WEATHER', 'HALF LENGTH'];
+const ROWS = ['YOUR CLUB', 'OPPONENT', 'GROUND', 'WEATHER', 'HALF LENGTH', 'DIFFICULTY'];
 
 function rowValue(menu, i) {
   if (i === 0) return CLUBS[menu.home].name;
   if (i === 1) return CLUBS[menu.away].name;
   if (i === 2) return `${STADIUMS[menu.ground].name}, ${STADIUMS[menu.ground].town}`;
   if (i === 3) return WEATHERS[menu.weather].label;
-  return `${HALF_LENGTHS[menu.length]} MIN A HALF`;
+  if (i === 4) return `${HALF_LENGTHS[menu.length]} MIN A HALF`;
+  return LEVELS[menu.level].name;
 }
 
 export function changeRow(menu, row, delta) {
@@ -31,19 +34,20 @@ export function changeRow(menu, row, delta) {
     if (menu.home === menu.away) menu.away = wrap(menu.away, CLUBS.length);
   } else if (row === 2) menu.ground = wrap(menu.ground, STADIUMS.length);
   else if (row === 3) menu.weather = wrap(menu.weather, WEATHERS.length);
-  else menu.length = wrap(menu.length, HALF_LENGTHS.length);
+  else if (row === 4) menu.length = wrap(menu.length, HALF_LENGTHS.length);
+  else menu.level = wrap(menu.level, LEVELS.length);
 }
 
 /** Clickable areas: arrows on each row and the two big buttons. */
 export function titleHitAreas() {
   const areas = [];
   ROWS.forEach((_, i) => {
-    const y = 300 + i * 42;
+    const y = 292 + i * 38;
     areas.push({ x: 560, y, w: 34, h: 34, act: 'prev', row: i });
     areas.push({ x: 950, y, w: 34, h: 34, act: 'next', row: i });
   });
-  areas.push({ x: 560, y: 520, w: 205, h: 56, act: 'kickoff' });
-  areas.push({ x: 779, y: 520, w: 205, h: 56, act: 'cup' });
+  areas.push({ x: 560, y: 524, w: 205, h: 56, act: 'kickoff' });
+  areas.push({ x: 779, y: 524, w: 205, h: 56, act: 'cup' });
   return areas;
 }
 
@@ -104,9 +108,9 @@ export function drawTitle(ctx, menu, t) {
     text(ctx, b, 66, 438 + i * 38, 13, '#cfd6e6', 'left', 800);
   });
   // Match setup.
-  text(ctx, 'MATCH SETUP', 560, 278, 15, '#9fb0cc', 'left', 900);
+  text(ctx, 'MATCH SETUP', 560, 274, 15, '#9fb0cc', 'left', 900);
   ROWS.forEach((label, i) => {
-    const y = 300 + i * 42;
+    const y = 292 + i * 38;
     const on = menu.row === i;
     panel(ctx, 560, y, 424, 34, on ? 'rgba(255,210,58,0.22)' : 'rgba(255,255,255,0.08)', on ? '#ffd23a' : null);
     text(ctx, '<', 577, y + 17, 18, '#ffd23a', 'center', 900);
@@ -114,13 +118,14 @@ export function drawTitle(ctx, menu, t) {
     text(ctx, label, 600, y + 17, 12, '#9fb0cc', 'left', 900);
     if (i < 2) kitChip(ctx, 704, y + 7, 10, 20, CLUBS[i === 0 ? menu.home : menu.away]);
     text(ctx, rowValue(menu, i).toUpperCase(), i < 2 ? 722 : 704, y + 17, 15, '#ffffff', 'left', 800);
+    if (i < 2) text(ctx, clubTactic(CLUBS[i === 0 ? menu.home : menu.away]), 950, y + 17, 10, '#ffd23a', 'right', 900);
   });
   const pulse = 0.85 + 0.15 * Math.sin(t * 4);
-  panel(ctx, 560, 520, 205, 56, `rgba(232,67,46,${pulse})`);
-  text(ctx, 'KICK OFF', 662, 541, 22, '#fff', 'center', 900);
-  text(ctx, 'ENTER · FRIENDLY', 662, 562, 11, '#ffe0d8', 'center', 800);
-  panel(ctx, 779, 520, 205, 56, 'rgba(31,95,209,0.95)');
-  text(ctx, 'THE CUP', 881, 541, 22, '#fff', 'center', 900);
-  text(ctx, 'C · 8 CLUBS, 3 ROUNDS', 881, 562, 11, '#d8e4ff', 'center', 800);
+  panel(ctx, 560, 524, 205, 56, `rgba(232,67,46,${pulse})`);
+  text(ctx, 'KICK OFF', 662, 545, 22, '#fff', 'center', 900);
+  text(ctx, 'ENTER · FRIENDLY', 662, 566, 11, '#ffe0d8', 'center', 800);
+  panel(ctx, 779, 524, 205, 56, 'rgba(31,95,209,0.95)');
+  text(ctx, 'THE CUP', 881, 545, 22, '#fff', 'center', 900);
+  text(ctx, 'C · 8 CLUBS, 3 ROUNDS', 881, 566, 11, '#d8e4ff', 'center', 800);
   text(ctx, '16 CLUBS · 8 GROUNDS · 4 FORMATIONS · 4 SKIES · 6 STITCHES TO A ROCKET', 512, 612, 14, '#ffd23a', 'center', 900);
 }

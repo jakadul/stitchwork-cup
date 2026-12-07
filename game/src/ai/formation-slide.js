@@ -1,6 +1,7 @@
 // Shape: each player's formation anchor slides with the ball, up the pitch when his side has it and
 // back toward his own goal when it does not, and squeezes toward the ball's touchline.
 import { PITCH, attackGoalX } from '../pitch/pitch-geometry.js';
+import { tacticFor } from './team-tactics.js';
 
 /** u (0 own goal .. 1 opponent goal) of a point for a side in this half. */
 export function progressOf(point, side, half) {
@@ -30,6 +31,7 @@ export function shapeSpot(p, state) {
   let u = p.slot.u + (ballU - 0.45) * 0.5;
   if (inPossession) u += p.role === 'FW' ? 0.12 : p.role === 'MF' ? 0.08 : 0.05;
   else u -= p.role === 'FW' ? 0.02 : 0.06;
+  u += tacticFor(state, p.side).lineShift;
   const maxU = p.role === 'DF' ? 0.66 : p.role === 'MF' ? 0.84 : 0.9;
   u = Math.max(0.06, Math.min(maxU, u));
   // Squeeze toward the ball's side of the pitch, less for wide players so the width stays.

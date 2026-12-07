@@ -3,13 +3,14 @@
 import { formationSlots } from './formations.js';
 import { makePlayerName, SKIN_TONES, HAIR_TONES } from './squad-names.js';
 import { makeRandom } from '../core/seeded-random.js';
+import { assignTraits } from './player-traits.js';
 
 const NUMBERS = [1, 2, 5, 6, 3, 8, 4, 10, 7, 9, 11];
 
 export function buildSquad(club, side, seed) {
   const rng = makeRandom(seed);
   const slots = formationSlots(club.formation);
-  return slots.map((slot, i) => {
+  const squad = slots.map((slot, i) => {
     const r = club.rating;
     const s = (bias) => Math.max(0.2, Math.min(1, r + bias + rng.range(-0.12, 0.12)));
     return {
@@ -46,4 +47,5 @@ export function buildSquad(club, side, seed) {
       goals: 0,
     };
   });
+  return assignTraits(squad, rng);
 }
