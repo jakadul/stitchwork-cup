@@ -1,12 +1,19 @@
 // STITCHWORK CUP — every pass loads the shot.
 // The rule's modules load first: the pass thread, what its stitches buy a shot, how possession stitches
-// or snaps it, how a held ball frays it; then pressing, breath and the bench; the referee and set pieces;
-// the computer's football brain; the match itself; replays, commentary and the league; then the view.
+// or snaps it, how a held ball frays it, and what the thread is worth in the report (thread xG, the
+// momentum wave, the season's verdict, the press room, the badges); then pressing, breath and the
+// bench; the referee and set pieces; the computer's football brain; the match itself; replays,
+// commentary and the league; then the view.
 import '../thread/pass-thread-loom.js';
 import '../thread/stitch-shot-charge.js';
 import '../thread/possession-stitcher.js';
 import '../thread/fray-on-hold.js';
 import '../thread/thread-ledger.js';
+import '../stats/expected-goals.js';
+import '../stats/momentum-wave.js';
+import '../season/season-review.js';
+import '../season/press-questions.js';
+import '../records/stitch-badges.js';
 import '../press/press-tackle.js';
 import '../press/press-trap-picker.js';
 import '../press/pass-lane-shadow.js';
