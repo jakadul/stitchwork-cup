@@ -109,8 +109,8 @@ function scoreGoal(state, endX) {
 function aiTackles(state, presser, dt) {
   const owner = state.ball.owner;
   if (!presser || !owner || presser.tackleCooldown > 0 || presser.stun > 0) return;
-  if (Math.hypot(owner.x - presser.x, owner.y - presser.y) > TACKLE_REACH * 0.85) return;
-  if (state.rng.next() > dt * 2.4) return;
+  if (Math.hypot(owner.x - presser.x, owner.y - presser.y) > TACKLE_REACH) return;
+  if (state.rng.next() > dt * 4.5) return;
   const result = lungeTackle(presser, owner, state.rng);
   if (result === 'won') winByTackle(state, presser, owner);
   else state.ledger[presser.side].tacklesMissed += 1;

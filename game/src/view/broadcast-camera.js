@@ -6,7 +6,7 @@ export const VIEW_W = 1024;
 export const VIEW_H = 640;
 
 export function createCamera() {
-  const cam = { x: 52.5, y: -44, z: 30, lookY: 34, focal: 1180, cy: 318 };
+  const cam = { x: 52.5, y: -44, z: 30, lookY: 34, focal: 1320, cy: 330 };
   aimCamera(cam);
   return cam;
 }
@@ -18,11 +18,20 @@ function aimCamera(cam) {
 }
 
 /** Pans toward the ball (with a lead in the direction it travels), kept inside the pitch's ends. */
-export function followBall(cam, ball, dt) {
+export function followBall(cam, ball, dt, celebrating = false) {
   const lead = Math.max(-8, Math.min(8, ball.vx * 0.35));
-  const target = Math.max(31, Math.min(PITCH.length - 31, ball.x + lead));
+  const edge = celebrating ? 18 : 31;
+  const target = Math.max(edge, Math.min(PITCH.length - edge, ball.x + lead));
   cam.x += (target - cam.x) * Math.min(1, dt * 2.6);
+  // A goal pulls the camera in on the net; open play eases back out to the wide shot.
+  const wantFocal = celebrating ? CLOSE_FOCAL : WIDE_FOCAL;
+  cam.focal += (wantFocal - cam.focal) * Math.min(1, dt * 1.5);
+  cam.lookY = celebrating ? 30 : 34;
+  aimCamera(cam);
 }
+
+export const WIDE_FOCAL = 1320;
+export const CLOSE_FOCAL = 1900;
 
 /** Pitch point to canvas: {x, y, s} where s is pixels per metre at that depth. */
 export function project(cam, x, y, z = 0) {

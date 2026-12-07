@@ -10,7 +10,7 @@ export function drawGoalBanner(ctx, state) {
   const slide = Math.min(1, age * 3);
   const color = THREAD_COLOURS[b.side];
   const club = state.teams[b.side].club;
-  const y = 150;
+  const y = 440;
   ctx.save();
   ctx.globalAlpha = Math.min(1, slide * 1.2);
   ctx.fillStyle = 'rgba(10,14,30,0.88)';

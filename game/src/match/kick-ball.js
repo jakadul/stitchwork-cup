@@ -46,6 +46,7 @@ export function kickShot(state, kicker, aimPoint) {
   state.shotThread = { ...spent, side: kicker.side, t: state.t };
   ball.lastKick = { by: kicker, kind: 'shot', t: state.t, stitches, aim };
   state.ledger[kicker.side].shots += 1;
+  if (stitches < 2) state.ledger[kicker.side].unloadedShots += 1;
   kicker.facing = Math.atan2(aim.y - kicker.y, aim.x - kicker.x);
   const load = shotLoad(stitches);
   playSound(state, 'shot', 0.6 + stitches * 0.08);

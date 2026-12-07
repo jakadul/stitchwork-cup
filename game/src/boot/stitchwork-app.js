@@ -13,7 +13,7 @@ import '../breath/breath-bank.js';
 import { stepMatch, startSecondHalf } from '../match/match-step.js';
 import { createMatchState } from '../match/match-state.js';
 import { lineUpForKickoff } from '../pitch/restart-rules.js';
-import { createCamera, followBall, unproject } from '../view/broadcast-camera.js';
+import { createCamera, followBall, unproject, project } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
 import { createInput, takeActions, takeClicks } from '../control/keyboard-mouse.js';
 import { createTitleMenu, drawTitle, titleHitAreas, changeRow, HALF_LENGTHS } from '../screens/title-screen.js';
@@ -34,6 +34,8 @@ export function startApp(canvas) {
   const input = createInput(canvas);
   const app = { screen: 'title', menu: createTitleMenu(), match: null, cam: createCamera(), cup: null, attract: null, t: 0 };
   app.attract = newMatch(app, { attract: true });
+  window.__stitchwork = app; // read by tools/playtest.py to check the match from outside
+  app.screenOf = (x, y) => project(app.cam, x, y, 0);
 
   function newMatch(a, { attract = false, cupRound = null, home = null, away = null } = {}) {
     const m = a.menu;
@@ -97,7 +99,7 @@ export function startApp(canvas) {
     }
   }
 
-  function frame(dt) {
+  function frame(dt, draw) {
     app.t += dt;
     const actions = takeActions(input);
     const clicks = takeClicks(input);
@@ -106,13 +108,13 @@ export function startApp(canvas) {
       handleTitle(actions, clicks);
       stepMatch(app.attract, dt, input, []);
       followBall(app.cam, app.attract.ball, dt);
-      renderMatch(ctx, app.cam, app.attract, { hud: false, showAim: false });
-      drawTitle(ctx, app.menu, app.t);
+      if (draw) renderMatch(ctx, app.cam, app.attract, { hud: false, showAim: false });
+      if (draw) drawTitle(ctx, app.menu, app.t);
       if (app.attract.phase === 'halftime' || app.attract.phase === 'fulltime') app.attract = newMatch(app, { attract: true });
       return;
     }
     if (app.screen === 'cup') {
-      drawCupBracket(ctx, app.cup);
+      if (draw) drawCupBracket(ctx, app.cup);
       if (actions.includes('pause')) app.screen = 'title';
       else if ((actions.includes('confirm') || clicks.length) && !app.cup.out && !app.cup.champion) startCupTie();
       return;
@@ -120,22 +122,22 @@ export function startApp(canvas) {
     const m = app.match;
     if (actions.includes('pause') && (m.phase !== 'fulltime')) m.paused = !m.paused;
     if (m.paused) {
-      renderMatch(ctx, app.cam, m);
-      drawPause(ctx);
+      if (draw) renderMatch(ctx, app.cam, m);
+      if (draw) drawPause(ctx);
       if (actions.includes('confirm')) app.screen = 'title';
       return;
     }
     m.aim = unproject(app.cam, input.mouse.x, input.mouse.y);
     stepMatch(m, dt, input, actions);
-    followBall(app.cam, m.ball, dt);
+    followBall(app.cam, m.ball, dt, m.phase === 'goal');
     flushSounds(m);
-    renderMatch(ctx, app.cam, m);
+    if (draw) renderMatch(ctx, app.cam, m);
     if (m.phase === 'halftime') {
-      drawHalfTime(ctx, m);
+      if (draw) drawHalfTime(ctx, m);
       if (actions.includes('confirm') || clicks.length) startSecondHalf(m);
     } else if (m.phase === 'fulltime') {
       const inCup = Boolean(m.cupRound);
-      drawFullTime(ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : null);
+      if (draw) drawFullTime(ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : null);
       if (actions.includes('confirm')) {
         if (inCup) {
           advanceCup(app.cup, m.teams[0].score, m.teams[1].score, m.ledger[0].longest, m.ledger[1].longest);
@@ -152,11 +154,12 @@ export function startApp(canvas) {
   function loop(now) {
     acc += Math.min(0.1, (now - last) / 1000);
     last = now;
-    while (acc >= STEP) {
-      frame(STEP);
-      acc -= STEP;
-    }
+    const steps = Math.floor(acc / STEP);
+    for (let i = 0; i < steps; i++) frame(STEP, i === steps - 1);
+    acc -= steps * STEP;
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 }
+
+startApp(document.getElementById('pitch-canvas'));

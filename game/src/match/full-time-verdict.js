@@ -22,6 +22,10 @@ export function fullTimeVerdict(state, side) {
       return `${word} ${score} · ${me.shots} SHOTS, NONE LOADED PAST ${me.longest} STITCH${me.longest === 1 ? '' : 'ES'} — PASS BEFORE YOU SHOOT`;
     }
     if (me.frayed >= 3) return `${word} ${score} · ${me.frayed} THREADS FRAYED ON THE DRIBBLE — THE BALL WAS HELD TOO LONG`;
+    if (me.stitches >= them.stitches && me.unloadedShots > 0) {
+      return `${word} ${score} · YOU WOVE MORE (${me.stitches} v ${them.stitches}) BUT SHOT ${me.unloadedShots} TIME${me.unloadedShots === 1 ? "" : "S"} UNLOADED — WAIT FOR 3 STITCHES`;
+    }
+    if (me.stitches >= them.stitches) return `${word} ${score} · YOU WOVE MORE (${me.stitches} v ${them.stitches}) BUT THEY SNAPPED ${me.snappedAgainst} — PASS BEFORE THE PRESS ARRIVES`;
     return `${word} ${score} · THEY WOVE ${them.stitches} STITCHES TO YOUR ${me.stitches} — PRESS THEIR PASSERS EARLIER`;
   }
   if (word === 'WON') {

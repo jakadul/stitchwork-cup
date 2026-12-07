@@ -4,7 +4,7 @@
 import { createMatchState } from '../match/match-state.js';
 import { stepMatch, startSecondHalf } from '../match/match-step.js';
 import { lineUpForKickoff } from '../pitch/restart-rules.js';
-import { createCamera, unproject, project } from '../view/broadcast-camera.js';
+import { createCamera, unproject, project, followBall } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
 import { drawTitle, createTitleMenu } from '../screens/title-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
@@ -75,7 +75,7 @@ export function stageShot(params, ctx) {
       if (ok) state = s;
     }
     if (!state) state = freshMatch(seed);
-    settleCamera(cam, state.ball.x);
+    for (let i = 0; i < 240; i++) followBall(cam, state.ball, 1 / 30, true);
     renderMatch(ctx, cam, state, { showAim: false });
   } else if (shot === 'fulltime') {
     const state = freshMatch(seed, 'drizzle', 'saltyard');

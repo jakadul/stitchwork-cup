@@ -20,7 +20,7 @@ export function tackleChance(presser, carrier) {
   const legs = 0.45 + 0.55 * presser.breath;
   const skill = presser.skill.tackle - carrier.skill.dribble * 0.5 + 0.5;
   const reach = 1 - d / (TACKLE_REACH + 0.4);
-  return Math.max(0.05, Math.min(0.9, (0.2 + 0.55 * front) * legs * skill * (0.6 + 0.5 * reach)));
+  return Math.max(0.05, Math.min(0.9, (0.3 + 0.55 * front) * legs * skill * (0.6 + 0.5 * reach)));
 }
 
 /** Resolves a lunge. Returns 'won' or 'missed' and sets cooldowns and stuns. */
