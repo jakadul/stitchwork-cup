@@ -39,13 +39,30 @@ const LINES = {
   ],
   offside: [(e) => `${e.name} WAS TOO EAGER — OFFSIDE, AND THE STITCH IS UNPICKED`],
   sub: [(e) => `FRESH LEGS: ${e.on} REPLACES A SPENT ${e.off}`],
+  saveHeld: [
+    (e) => `${e.name} GATHERS IT — NOT ENOUGH ON THAT SHOT TO TROUBLE HIM`,
+    (e) => `SAFE HANDS FROM ${e.name}`,
+  ],
+  saveParried: [
+    (e) => `${e.name} CAN ONLY PARRY — THAT ONE STUNG HIS GLOVES`,
+    (e) => `PUSHED AWAY BY ${e.name}! THE LOAD ON THAT SHOT WAS TOO MUCH TO HOLD`,
+  ],
+  chip: [(e) => `${e.name} SEES THE KEEPER OFF HIS LINE AND LIFTS IT OVER`],
+  goalChip: [(e) => `${e.name} CHIPS IT OVER THE KEEPER — WHAT A FINISH`],
+  feint: [(e) => `A DROP OF THE SHOULDER FROM ${e.name} AND HIS MARKER BUYS IT`],
+  corner: [(e) => `CORNER — AND THE BOX FILLS UP`],
+  injury: [(e) => `${e.name} IS DOWN AND HOLDING HIS ANKLE — HE WILL PLAY ON LIMPING, OR COME OFF`],
+  weather: [(e) => (e.to === 'downpour' ? 'HERE COMES THE DOWNPOUR — WATCH THE GROUND PASSES DIE IN THE PUDDLES' : 'THE RAIN ARRIVES AND THE GRASS QUICKENS')],
+  counter: [(e) => `${e.name} WINS IT AND THEY BREAK — NUMBERS FORWARD`],
 };
 
 /** The commentator's line for an event, or null when it is not worth a word. */
 export function lineFor(ev, n = 0) {
   let kind = ev.kind;
+  if (kind === 'save') kind = ev.outcome === 'parried' ? 'saveParried' : 'saveHeld';
   if (kind === 'goal') {
-    if (ev.penalty) kind = 'goalPenalty';
+    if (ev.chip) kind = 'goalChip';
+    else if (ev.penalty) kind = 'goalPenalty';
     else if (ev.freeKick) kind = 'goalFreeKick';
     else if (ev.header) kind = 'goalHeader';
     else if (ev.stitches < 2) kind = 'goalUnloaded';

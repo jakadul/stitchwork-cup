@@ -8,6 +8,7 @@ import { carrierThink } from './carrier-brain.js';
 import { pickPass } from './pass-picker.js';
 import { pickPressers, shouldSprintPress } from '../press/press-trap-picker.js';
 import { cornerRunSpot } from '../set-pieces/corner-cross.js';
+import { zonalSpot } from './zonal-marking.js';
 import { tacticFor } from './team-tactics.js';
 import { onCounter, counterRunSpot } from './counter-attack.js';
 import { lineSpot } from './defensive-line.js';
@@ -75,7 +76,7 @@ export function thinkSide(state, side, human, dt) {
     }
     if (p.isKeeper && owner !== p) {
       const k = keeperSpot(p, state);
-      p.goal = { x: k.x, y: k.y, sprint: k.dive };
+      p.goal = { x: k.x, y: k.y, sprint: k.dive || !!k.sprint };
       continue;
     }
     if (owner === p) {
@@ -112,6 +113,11 @@ export function thinkSide(state, side, human, dt) {
     if (state.restart && state.restart.kind === 'CORNER' && state.restart.side === side && (p.role === 'FW' || p.role === 'MF' || p.idx === 2 || p.idx === 3)) {
       const spot = cornerRunSpot(p, state);
       p.goal = { ...spot, sprint: false };
+      continue;
+    }
+    const zonal = zonalSpot(p, state);
+    if (zonal) {
+      p.goal = { ...zonal, sprint: false };
       continue;
     }
     const zone = shapeSpot(p, state);

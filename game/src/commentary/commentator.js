@@ -2,7 +2,7 @@
 // beats a penalty beats a long thread beats a snap beats a shot) and holds the line for a few seconds.
 import { lineFor } from './commentary-lines.js';
 
-const PRIORITY = { goal: 9, card: 7, foul: 4, thread: 5, snap: 5, offside: 4, advantage: 4, shot: 3, sub: 2 };
+const PRIORITY = { goal: 9, card: 7, weather: 6, injury: 5, chip: 6, save: 4, foul: 4, thread: 5, snap: 5, offside: 4, advantage: 4, corner: 3, shot: 3, counter: 2, feint: 2, sub: 2 };
 const HOLD = 3.8;
 
 export function createCommentary() {

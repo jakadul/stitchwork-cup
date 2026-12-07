@@ -33,7 +33,7 @@ export function scoreGoal(state, endX) {
   moraleEvent(team, 'goal');
   moraleEvent(state.teams[1 - side], 'conceded');
   state.rallyDue = 1 - side;
-  emit(state, 'goal', { side, name: scorer, stitches, own, penalty: !!(kick && kick.penalty), freeKick: !!(kick && kick.freeKick), header: !!(kick && kick.header) });
+  emit(state, 'goal', { side, name: scorer, stitches, own, penalty: !!(kick && kick.penalty), freeKick: !!(kick && kick.freeKick), header: !!(kick && kick.header), chip: !!(kick && kick.chip && !own) });
   playSound(state, 'goal', 1);
   celebrateGoal(state);
   pushTicker(state, `GOAL ${team.club.short} · ${scorer} ${minute}' · ${stitches}-STITCH THREAD`, side);

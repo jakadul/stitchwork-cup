@@ -1,8 +1,9 @@
 // Keepers: stand on the line between the ball and the middle of the goal, come off it as the ball comes
-// closer, dive across for a shot, and roll the ball out to a full-back once it is safe in the gloves.
+// closer, rush out at a man clean through, dive across for a shot, and roll the ball out to a full-back once it is safe in the gloves.
 import { attackGoalX, PITCH, GOAL_LOW_Y, GOAL_HIGH_Y } from '../pitch/pitch-geometry.js';
 import { keeperHoldChance } from '../thread/stitch-shot-charge.js';
 import { penaltySaveChance } from '../set-pieces/penalty-kick.js';
+import { rushSpot } from './keeper-rush.js';
 
 /** The spot a keeper wants this tick, and whether he is diving. */
 export function keeperSpot(keeper, state) {
@@ -21,6 +22,9 @@ export function keeperSpot(keeper, state) {
     const y = ball.y + ball.vy * Math.max(0, t);
     return { x: lineX, y: Math.max(GOAL_LOW_Y - 0.6, Math.min(GOAL_HIGH_Y + 0.6, y)), dive: true };
   }
+  const rush = rushSpot(keeper, state);
+  if (rush) return rush;
+  keeper.rushing = false;
   const dBall = Math.hypot(ball.x - gx, ball.y - PITCH.centreSpot.y);
   const off = Math.max(0.8, Math.min(7, (40 - dBall) * 0.2));
   const ang = Math.atan2(ball.y - PITCH.centreSpot.y, (ball.x - gx) * dir);

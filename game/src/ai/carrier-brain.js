@@ -5,6 +5,7 @@ import { pickPass } from './pass-picker.js';
 import { wantsToShoot, pickShotAim } from './shot-picker.js';
 import { kickPass, kickShot, kickClear } from '../match/kick-ball.js';
 import { wantsChip, chipOver } from '../ball/chip-shot.js';
+import { crossTarget, whipCross } from './wide-cross.js';
 import { attackGoalX, attackDir, PITCH } from '../pitch/pitch-geometry.js';
 import { roomAround } from '../press/pass-lane-shadow.js';
 import { progressOf } from './formation-slide.js';
@@ -47,6 +48,11 @@ export function carrierThink(state, carrier, dt) {
       return null;
     }
     const held = state.t - (carrier.gotBallAt ?? state.t);
+    const crossTo = restart ? null : crossTarget(state, carrier);
+    if (crossTo && (held > 0.5 || pressure < 2.5)) {
+      whipCross(state, carrier, crossTo);
+      return null;
+    }
     const option = pickPass(state, carrier);
     const urge = restart ? 1 : (pressure < 3 ? 0.9 : 0.2) + held * 0.35 + tacticFor(state, carrier.side).urge + (onCounter(state, carrier.side) ? 0.3 : 0);
     if (option && (option.score > 0.9 - urge || restart)) {
