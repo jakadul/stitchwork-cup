@@ -8,6 +8,8 @@ import { attackGoalX, attackDir, PITCH } from '../pitch/pitch-geometry.js';
 import { roomAround } from '../press/pass-lane-shadow.js';
 import { progressOf } from './formation-slide.js';
 import { crossFromCorner } from '../set-pieces/corner-cross.js';
+import { penaltyAim } from '../set-pieces/penalty-kick.js';
+import { wantsDirectFreeKick, strikeFreeKick } from '../set-pieces/free-kick-strike.js';
 
 /** Runs the decision; returns the dribble direction {x, y} when it keeps the ball. */
 export function carrierThink(state, carrier, dt) {
@@ -17,6 +19,15 @@ export function carrierThink(state, carrier, dt) {
   const restart = state.restart && state.restart.taker === carrier;
   if (carrier.think <= 0 || pressure < 1.6) {
     carrier.think = restart ? 0.9 : state.rng.range(0.3, 0.6);
+    if (restart && state.restart.kind === 'PENALTY') {
+      if (state.phaseTime < 1.8) return { x: 0, y: 0 };
+      kickShot(state, carrier, penaltyAim(state, carrier));
+      return null;
+    }
+    if (restart && state.phaseTime > 1.4 && wantsDirectFreeKick(state, carrier) && state.rng.next() < 0.6) {
+      strikeFreeKick(state, carrier);
+      return null;
+    }
     if (restart && state.restart.kind === 'CORNER' && state.phaseTime > 1.2 && crossFromCorner(state, carrier)) return null;
     if (restart && state.restart.kind === 'CORNER' && state.phaseTime <= 1.2) return { x: 0, y: 0 };
     if (!restart && wantsToShoot(state, carrier)) {

@@ -2,6 +2,7 @@
 // closer, dive across for a shot, and roll the ball out to a full-back once it is safe in the gloves.
 import { attackGoalX, PITCH, GOAL_LOW_Y, GOAL_HIGH_Y } from '../pitch/pitch-geometry.js';
 import { keeperHoldChance } from '../thread/stitch-shot-charge.js';
+import { penaltySaveChance } from '../set-pieces/penalty-kick.js';
 
 /** The spot a keeper wants this tick, and whether he is diving. */
 export function keeperSpot(keeper, state) {
@@ -9,6 +10,10 @@ export function keeperSpot(keeper, state) {
   const gx = attackGoalX(1 - keeper.side, state.half);
   const dir = gx === 0 ? 1 : -1;
   const kick = ball.lastKick;
+  if (state.restart && state.restart.kind === 'PENALTY' && state.restart.side !== keeper.side) {
+    keeper.penaltyGuess = keeper.penaltyGuess ?? (state.rng.next() < 0.5 ? -1 : 1);
+    return { x: gx + dir * 0.4, y: PITCH.centreSpot.y, dive: false };
+  }
   if (!ball.owner && kick && kick.kind === 'shot' && kick.by.side !== keeper.side && ball.vx * dir < 0) {
     // Predict where the shot crosses the keeper's line and dive for it.
     const lineX = gx + dir * 0.9;
@@ -31,7 +36,8 @@ export function keeperMeetsShot(keeper, state) {
   const ball = state.ball;
   const kick = ball.lastKick;
   const d = Math.hypot(kick.by.x - keeper.x, kick.by.y - keeper.y);
-  const hold = keeperHoldChance(kick.stitches ?? 0, d) * (0.75 + keeper.skill.reflex * 0.3);
+  const hold = kick.penalty ? penaltySaveChance(state, keeper, kick) : keeperHoldChance(kick.stitches ?? 0, d) * (0.75 + keeper.skill.reflex * 0.3);
+  keeper.penaltyGuess = null;
   const roll = state.rng.next();
   if (roll < hold) return 'held';
   if (roll < hold + (1 - hold) * 0.45) {

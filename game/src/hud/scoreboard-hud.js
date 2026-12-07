@@ -2,6 +2,7 @@
 // clock and the half, and the last thing that happened underneath.
 import { panel, text, kitChip } from './hud-text.js';
 import { clockText } from '../match/match-clock.js';
+import { boardUp, boardMinutes } from '../match/added-time.js';
 
 export function drawScoreboard(ctx, state) {
   const [a, b] = state.teams;
@@ -19,6 +20,11 @@ export function drawScoreboard(ctx, state) {
   ctx.fillRect(x + 256, y, 74, 44);
   text(ctx, clockText(state).split(' ')[0], x + 293, y + 17, 19, '#fff', 'center', 900);
   text(ctx, state.half === 1 ? '1ST HALF' : '2ND HALF', x + 293, y + 35, 11, '#fff', 'center', 800);
+  if (boardUp(state)) {
+    // The fourth official's board: added minutes in green on black.
+    panel(ctx, x + 334, y, 44, 44, '#111');
+    text(ctx, `+${boardMinutes(state)}`, x + 356, y + 23, 22, '#5dff7a', 'center', 900);
+  }
   const last = state.ticker[0];
   if (last && state.t - last.t < 6) {
     panel(ctx, x, y + 48, 330, 26, 'rgba(12,16,32,0.78)');

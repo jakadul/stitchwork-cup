@@ -2,6 +2,7 @@
 // good, an opponent standing in the lane is bad, and a ball that would snap the thread is worst.
 import { laneShadow, roomAround } from '../press/pass-lane-shadow.js';
 import { progressOf } from './formation-slide.js';
+import { isOffsidePass } from '../rules/offside-flag.js';
 
 /** Scores every teammate as a pass target; returns {mate, score} for the best one. */
 export function pickPass(state, carrier) {
@@ -11,14 +12,15 @@ export function pickPass(state, carrier) {
   let best = null;
   let bestScore = -Infinity;
   for (const m of mates) {
-    if (m === carrier || m.stun > 0) continue;
+    if (m === carrier || m.stun > 0 || m.sentOff) continue;
     const d = Math.hypot(m.x - carrier.x, m.y - carrier.y);
     if (d < 6 || d > 42) continue;
     if (m.isKeeper && myU > 0.3) continue;
     const progress = (progressOf(m, carrier.side, state.half) - myU) * 105;
     const room = Math.min(9, roomAround(m, opponents));
     const shadow = laneShadow(carrier, m, opponents);
-    const score = progress * 0.07 + room * 0.16 - shadow * 2.6 - (d > 28 ? 0.5 : 0) - (m.isKeeper ? 1 : 0);
+    const flagged = progress > 0 && isOffsidePass(state, carrier, m) ? 0.45 : 0;
+    const score = -flagged + progress * 0.07 + room * 0.16 - shadow * 2.6 - (d > 28 ? 0.5 : 0) - (m.isKeeper ? 1 : 0);
     if (score > bestScore) {
       bestScore = score;
       best = m;

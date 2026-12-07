@@ -20,6 +20,9 @@ import { progressOf } from '../ai/formation-slide.js';
 import { updateCrowd, crowdGoal, crowdGroan } from '../crowd/crowd-roar.js';
 import { tickClock } from './match-clock.js';
 import { matchFraction, matchMinute, pushTicker, playSound } from './match-state.js';
+import { emit } from './match-events.js';
+import { addStoppage } from './added-time.js';
+import { cutThread } from '../thread/pass-thread-loom.js';
 
 const ACCEL = 16;
 /** The first kick-off waits while the camera shows both sides lined up. */
@@ -70,6 +73,10 @@ function onPossession(state, receiver) {
       return;
     }
   }
+  if (kick && kick.kind === 'pass' && kick.offside && receiver === kick.target) {
+    flagOffside(state, receiver);
+    return;
+  }
   ball.owner = receiver;
   receiver.hasBall = true;
   receiver.gotBallAt = state.t;
@@ -86,6 +93,18 @@ function onPossession(state, receiver) {
     playSound(state, 'snap', 0.7);
   }
   if (kick && kick.kind === 'shot') state.shotThread = null;
+}
+
+function flagOffside(state, receiver) {
+  const spent = cutThread(state.thread, 'offside', receiver, state.t);
+  if (spent && spent.stitches > 0) state.snaps.push({ ...spent, side: receiver.side, reason: 'offside', t: state.t });
+  state.ledger[receiver.side].offsides = (state.ledger[receiver.side].offsides ?? 0) + 1;
+  emit(state, 'offside', { side: receiver.side, name: receiver.name, stitches: spent ? spent.stitches : 0 });
+  playSound(state, 'whistle', 0.8);
+  pushTicker(state, `OFFSIDE · ${receiver.name} · THE STITCH IS UNPICKED`, 1 - receiver.side);
+  placeRestart(state, { kind: 'FREE KICK', side: 1 - receiver.side, spot: { x: receiver.x, y: receiver.y } });
+  state.phase = 'dead';
+  state.phaseTime = 0;
 }
 
 function scoreGoal(state, endX) {
@@ -106,7 +125,8 @@ function scoreGoal(state, endX) {
   state.phase = 'goal';
   state.phaseTime = 0;
   state.kickoffSide = 1 - side;
-  state.stoppage = (state.stoppage ?? 0) + 0.5;
+  addStoppage(state, 'goal');
+  emit(state, 'goal', { side, name: scorer, stitches, own, penalty: !!(kick && kick.penalty), freeKick: !!(kick && kick.freeKick), header: !!(kick && kick.header) });
   playSound(state, 'goal', 1);
   pushTicker(state, `GOAL ${team.club.short} · ${scorer} ${minute}' · ${stitches}-STITCH THREAD`, side);
 }

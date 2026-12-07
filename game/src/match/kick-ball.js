@@ -5,18 +5,23 @@ import { shotVelocity, aimInsideGoal } from '../ball/shot-rise.js';
 import { stitchesFor, cutThread } from '../thread/pass-thread-loom.js';
 import { shotLoad } from '../thread/stitch-shot-charge.js';
 import { playSound, pushTicker } from './match-state.js';
+import { isOffsidePass } from '../rules/offside-flag.js';
+import { breakWall } from '../set-pieces/free-kick-wall.js';
+import { emit } from './match-events.js';
 
 function release(state, kicker) {
   const ball = state.ball;
   ball.owner = null;
   kicker.hasBall = false;
   kicker.kickCooldown = 0.32;
+  if (state.restart && state.restart.wall) breakWall(state);
   state.restart = null;
   if (state.phase === 'dead') state.phase = 'play';
 }
 
 /** A pass to a teammate, led onto his run. */
 export function kickPass(state, kicker, mate) {
+  const offside = isOffsidePass(state, kicker, mate);
   const to = leadTarget(kicker, mate);
   const v = passVelocity(kicker, to, state.weather, kicker.skill.pass);
   release(state, kicker);
@@ -25,7 +30,7 @@ export function kickPass(state, kicker, mate) {
   ball.vy = v.vy;
   ball.vz = v.vz;
   ball.spin = 0;
-  ball.lastKick = { by: kicker, kind: 'pass', t: state.t, target: mate, lofted: v.lofted };
+  ball.lastKick = { by: kicker, kind: 'pass', t: state.t, target: mate, lofted: v.lofted, offside };
   state.ledger[kicker.side].passes += 1;
   kicker.facing = Math.atan2(to.y - kicker.y, to.x - kicker.x);
   playSound(state, 'kick', v.lofted ? 0.8 : 0.5);
@@ -36,6 +41,7 @@ export function kickShot(state, kicker, aimPoint) {
   const stitches = stitchesFor(state.thread, kicker.side);
   const aim = aimInsideGoal(aimPoint, kicker.side, state.half);
   const v = shotVelocity(kicker, aim, stitches, state.rng);
+  const setPiece = state.restart ? state.restart.kind : null;
   release(state, kicker);
   const ball = state.ball;
   ball.vx = v.vx;
@@ -44,7 +50,8 @@ export function kickShot(state, kicker, aimPoint) {
   ball.spin = v.spin;
   const spent = cutThread(state.thread, 'shot', kicker, state.t);
   state.shotThread = { ...spent, side: kicker.side, t: state.t };
-  ball.lastKick = { by: kicker, kind: 'shot', t: state.t, stitches, aim };
+  ball.lastKick = { by: kicker, kind: 'shot', t: state.t, stitches, aim, penalty: setPiece === 'PENALTY', freeKick: setPiece === 'FREE KICK' };
+  emit(state, 'shot', { side: kicker.side, name: kicker.name, stitches, x: kicker.x, y: kicker.y, setPiece });
   state.ledger[kicker.side].shots += 1;
   if (stitches < 2) state.ledger[kicker.side].unloadedShots += 1;
   kicker.facing = Math.atan2(aim.y - kicker.y, aim.x - kicker.x);

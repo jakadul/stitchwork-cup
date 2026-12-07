@@ -43,6 +43,14 @@ export function thinkSide(state, side, human, dt) {
       p.goal = { x: p.x, y: p.y, sprint: false };
       continue;
     }
+    if (p.wallSpot && state.restart) {
+      p.goal = { x: p.wallSpot.x, y: p.wallSpot.y, sprint: false };
+      continue;
+    }
+    if (state.restart && state.restart.kind === 'PENALTY' && !p.isKeeper && owner !== p) {
+      p.goal = { x: p.x, y: p.y, sprint: false };
+      continue;
+    }
     if (p.isKeeper && owner !== p) {
       const k = keeperSpot(p, state);
       p.goal = { x: k.x, y: k.y, sprint: k.dive };

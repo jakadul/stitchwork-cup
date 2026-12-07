@@ -1,12 +1,17 @@
 // The referee's notebook: a cynical foul from behind may earn a yellow card, a third foul always does; a second yellow
 // sends the player off, and his side plays on a man short.
 import { pushTicker } from '../match/match-state.js';
+import { emit } from '../match/match-events.js';
+import { addStoppage } from '../match/added-time.js';
 
 /** Books a player if this foul deserves it. Returns 'YELLOW CARD', 'SENT OFF' or null. */
 export function bookPlayer(state, p, fromBehind) {
   const deserves = (fromBehind && state.rng.next() < 0.45) || (p.fouls ?? 0) >= 3;
   if (!deserves) return null;
   p.yellows = (p.yellows ?? 0) + 1;
+  addStoppage(state, 'card');
+  state.ledger[p.side].cards = (state.ledger[p.side].cards ?? 0) + 1;
+  emit(state, 'card', { side: p.side, name: p.name, kind: p.yellows >= 2 ? 'red' : 'yellow' });
   state.cards = state.cards ?? [];
   if (p.yellows >= 2) {
     sendOff(state, p);
