@@ -1,0 +1,32 @@
+// The full-time verdict: one line that says why the match went the way it did, read from the thread
+// ledger. A loss names the avoidable cause; a win names what made it.
+
+export function resultWord(state, side) {
+  const a = state.teams[side].score;
+  const b = state.teams[1 - side].score;
+  return a > b ? 'WON' : a < b ? 'LOST' : 'DREW';
+}
+
+export function fullTimeVerdict(state, side) {
+  const me = state.ledger[side];
+  const them = state.ledger[1 - side];
+  const word = resultWord(state, side);
+  const score = `${state.teams[side].score}-${state.teams[1 - side].score}`;
+  const loadedGoals = me.goalsByThread.filter((g) => g.stitches >= 3).length;
+  const theirLoaded = them.goalsByThread.filter((g) => g.stitches >= 3);
+  if (word === 'LOST') {
+    if (me.snappedInOwnHalf >= 3 && theirLoaded.length) {
+      return `${word} ${score} · ${me.snappedInOwnHalf} THREADS SNAPPED IN YOUR OWN HALF — THEIR ${theirLoaded[0].minute}' GOAL CAME FROM THE PRESS`;
+    }
+    if (me.shots > 0 && me.goalsByThread.length === 0 && me.longest < 3) {
+      return `${word} ${score} · ${me.shots} SHOTS, NONE LOADED PAST ${me.longest} STITCH${me.longest === 1 ? '' : 'ES'} — PASS BEFORE YOU SHOOT`;
+    }
+    if (me.frayed >= 3) return `${word} ${score} · ${me.frayed} THREADS FRAYED ON THE DRIBBLE — THE BALL WAS HELD TOO LONG`;
+    return `${word} ${score} · THEY WOVE ${them.stitches} STITCHES TO YOUR ${me.stitches} — PRESS THEIR PASSERS EARLIER`;
+  }
+  if (word === 'WON') {
+    if (loadedGoals > 0) return `${word} ${score} · ${loadedGoals} OF ${me.goalsByThread.length} GOALS FROM LOADED THREADS · LONGEST ${me.longest} STITCHES`;
+    return `${word} ${score} · SNAPPED ${them.snappedAgainst} OF THEIR THREADS — THE PRESS WON IT`;
+  }
+  return `${word} ${score} · LONGEST THREAD ${me.longest} v ${them.longest} — ONE MORE STITCH WOULD HAVE WON IT`;
+}

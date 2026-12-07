@@ -1,0 +1,162 @@
+// STITCHWORK CUP — every pass loads the shot.
+// The rule's modules load first: the pass thread, what its stitches buy a shot, how possession stitches
+// or snaps it, how a held ball frays it; then pressing and breath; then the ball, the match and the view.
+import '../thread/pass-thread-loom.js';
+import '../thread/stitch-shot-charge.js';
+import '../thread/possession-stitcher.js';
+import '../thread/fray-on-hold.js';
+import '../thread/thread-ledger.js';
+import '../press/press-tackle.js';
+import '../press/press-trap-picker.js';
+import '../press/pass-lane-shadow.js';
+import '../breath/breath-bank.js';
+import { stepMatch, startSecondHalf } from '../match/match-step.js';
+import { createMatchState } from '../match/match-state.js';
+import { lineUpForKickoff } from '../pitch/restart-rules.js';
+import { createCamera, followBall, unproject } from '../view/broadcast-camera.js';
+import { renderMatch } from '../view/render-frame.js';
+import { createInput, takeActions, takeClicks } from '../control/keyboard-mouse.js';
+import { createTitleMenu, drawTitle, titleHitAreas, changeRow, HALF_LENGTHS } from '../screens/title-screen.js';
+import { drawHalfTime } from '../screens/half-time-screen.js';
+import { drawFullTime } from '../screens/full-time-screen.js';
+import { drawCupBracket } from '../screens/cup-bracket-screen.js';
+import { drawPause } from '../screens/pause-screen.js';
+import { drawCup, userOpponent, advanceCup, ROUND_NAMES } from '../cup/cup-draw.js';
+import { CLUBS, clubById } from '../teams/clubs.js';
+import { STADIUMS, WEATHERS } from '../stadiums/stadium-list.js';
+import { unlockAudio, flushSounds, toggleMute } from '../audio/match-sounds.js';
+import { stageShot } from './shot-staging.js';
+
+const STEP = 1 / 60;
+
+export function startApp(canvas) {
+  const ctx = canvas.getContext('2d');
+  const input = createInput(canvas);
+  const app = { screen: 'title', menu: createTitleMenu(), match: null, cam: createCamera(), cup: null, attract: null, t: 0 };
+  app.attract = newMatch(app, { attract: true });
+
+  function newMatch(a, { attract = false, cupRound = null, home = null, away = null } = {}) {
+    const m = a.menu;
+    const state = createMatchState({
+      home: home ?? CLUBS[m.home],
+      away: away ?? CLUBS[m.away],
+      stadium: STADIUMS[m.ground],
+      weather: WEATHERS[m.weather],
+      seed: (Date.now() % 100000) + 1,
+      halfRealSeconds: HALF_LENGTHS[m.length] * 60,
+      humanSide: attract ? -1 : 0,
+      cupRound,
+    });
+    lineUpForKickoff(state, 0);
+    return state;
+  }
+
+  function kickOff(cupRound = null, home = null, away = null) {
+    unlockAudio();
+    app.match = newMatch(app, { cupRound, home, away });
+    app.screen = 'match';
+  }
+
+  function startCupTie() {
+    const opp = userOpponent(app.cup);
+    kickOff(ROUND_NAMES[app.cup.round], clubById(app.cup.user), clubById(opp));
+  }
+
+  function handleTitle(actions, clicks) {
+    for (const a of actions) {
+      if (a === 'confirm') return kickOff();
+    }
+    const h = input.held;
+    if (h.has('KeyC')) {
+      h.delete('KeyC');
+      app.cup = drawCup(CLUBS[app.menu.home].id, (Date.now() % 9973) + 1);
+      app.screen = 'cup';
+      return;
+    }
+    for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
+      if (!h.has(key)) continue;
+      h.delete(key);
+      if (key === 'ArrowUp') app.menu.row = (app.menu.row + 4) % 5;
+      if (key === 'ArrowDown') app.menu.row = (app.menu.row + 1) % 5;
+      if (key === 'ArrowLeft') changeRow(app.menu, app.menu.row, -1);
+      if (key === 'ArrowRight') changeRow(app.menu, app.menu.row, 1);
+    }
+    for (const c of clicks) {
+      for (const area of titleHitAreas()) {
+        if (c.x < area.x || c.x > area.x + area.w || c.y < area.y || c.y > area.y + area.h) continue;
+        if (area.act === 'kickoff') return kickOff();
+        if (area.act === 'cup') {
+          unlockAudio();
+          app.cup = drawCup(CLUBS[app.menu.home].id, (Date.now() % 9973) + 1);
+          app.screen = 'cup';
+          return;
+        }
+        app.menu.row = area.row;
+        changeRow(app.menu, area.row, area.act === 'prev' ? -1 : 1);
+      }
+    }
+  }
+
+  function frame(dt) {
+    app.t += dt;
+    const actions = takeActions(input);
+    const clicks = takeClicks(input);
+    if (actions.includes('mute')) toggleMute();
+    if (app.screen === 'title') {
+      handleTitle(actions, clicks);
+      stepMatch(app.attract, dt, input, []);
+      followBall(app.cam, app.attract.ball, dt);
+      renderMatch(ctx, app.cam, app.attract, { hud: false, showAim: false });
+      drawTitle(ctx, app.menu, app.t);
+      if (app.attract.phase === 'halftime' || app.attract.phase === 'fulltime') app.attract = newMatch(app, { attract: true });
+      return;
+    }
+    if (app.screen === 'cup') {
+      drawCupBracket(ctx, app.cup);
+      if (actions.includes('pause')) app.screen = 'title';
+      else if ((actions.includes('confirm') || clicks.length) && !app.cup.out && !app.cup.champion) startCupTie();
+      return;
+    }
+    const m = app.match;
+    if (actions.includes('pause') && (m.phase !== 'fulltime')) m.paused = !m.paused;
+    if (m.paused) {
+      renderMatch(ctx, app.cam, m);
+      drawPause(ctx);
+      if (actions.includes('confirm')) app.screen = 'title';
+      return;
+    }
+    m.aim = unproject(app.cam, input.mouse.x, input.mouse.y);
+    stepMatch(m, dt, input, actions);
+    followBall(app.cam, m.ball, dt);
+    flushSounds(m);
+    renderMatch(ctx, app.cam, m);
+    if (m.phase === 'halftime') {
+      drawHalfTime(ctx, m);
+      if (actions.includes('confirm') || clicks.length) startSecondHalf(m);
+    } else if (m.phase === 'fulltime') {
+      const inCup = Boolean(m.cupRound);
+      drawFullTime(ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : null);
+      if (actions.includes('confirm')) {
+        if (inCup) {
+          advanceCup(app.cup, m.teams[0].score, m.teams[1].score, m.ledger[0].longest, m.ledger[1].longest);
+          app.screen = 'cup';
+        } else kickOff();
+      } else if (actions.includes('pause')) app.screen = 'title';
+    }
+  }
+
+  const staged = stageShot(new URLSearchParams(location.search), ctx);
+  if (staged) return;
+  let last = performance.now();
+  let acc = 0;
+  function loop(now) {
+    acc += Math.min(0.1, (now - last) / 1000);
+    last = now;
+    while (acc >= STEP) {
+      frame(STEP);
+      acc -= STEP;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}

@@ -1,0 +1,64 @@
+// Draws one broadcast frame, back to front: sky, stands and crowd, boards, grass and lines, the far goal,
+// the thread on the grass, players and ball sorted by depth, the near goal, weather, then the graphics.
+import { project } from './broadcast-camera.js';
+import { drawSky, drawMainStand, drawBoards, drawEndStands } from './sky-and-stands.js';
+import { drawCrowd } from '../crowd/crowd-draw.js';
+import { drawGrass, drawMarkings } from './pitch-draw.js';
+import { drawGoal } from './goal-frame-draw.js';
+import { drawPlayer } from './player-figure-draw.js';
+import { drawBall } from './ball-draw.js';
+import { drawThread, THREAD_COLOURS } from '../thread/thread-glow-draw.js';
+import { drawAim, drawSelectedRing } from './aim-reticle-draw.js';
+import { drawRain, drawDuskTint } from './weather-draw.js';
+import { drawScoreboard } from '../hud/scoreboard-hud.js';
+import { drawThreadMeter } from '../hud/thread-meter-hud.js';
+import { drawBreathCard } from '../hud/breath-hud.js';
+import { drawRadar } from '../hud/radar-hud.js';
+import { drawControlsStrip } from '../hud/controls-hud.js';
+import { drawGoalBanner } from '../screens/goal-banner.js';
+import { PITCH } from '../pitch/pitch-geometry.js';
+
+function netRipple(state, gx) {
+  const fx = state.fx.filter((f) => f.kind === 'net' && f.x === gx).pop();
+  return fx ? { y: fx.y, z: Math.min(2.2, fx.z + 0.4), age: state.t - fx.t } : null;
+}
+
+export function renderMatch(ctx, cam, state, opts = {}) {
+  drawSky(ctx, state.stadium, state.weather);
+  drawMainStand(ctx, cam, state.stadium, state.t);
+  drawEndStands(ctx, cam, state.stadium);
+  drawCrowd(ctx, cam, state);
+  drawGrass(ctx, cam, state.weather);
+  drawBoards(ctx, cam, state.teams[0].club);
+  drawMarkings(ctx, cam);
+  // The goal further from the camera's centre is drawn first so players overlap it naturally.
+  const goals = [0, PITCH.length].sort((a, b) => Math.abs(b - cam.x) - Math.abs(a - cam.x));
+  drawGoal(ctx, cam, goals[0], netRipple(state, goals[0]));
+  drawThread(ctx, cam, state);
+  if (opts.showAim !== false && state.humanSide >= 0) drawAim(ctx, cam, state);
+  const sel = state.selected;
+  if (sel) drawSelectedRing(ctx, cam, sel, THREAD_COLOURS[sel.side]);
+  const sprites = state.players.map((p) => ({ y: p.y, p })).concat([{ y: state.ball.y - 0.01, ball: true }]);
+  sprites.sort((a, b) => b.y - a.y);
+  for (const s of sprites) {
+    if (s.ball) drawBall(ctx, cam, state.ball, state.t);
+    else drawPlayer(ctx, cam, s.p, state.teams[s.p.side].kit, { label: s.p === sel || s.p.tag, labelColor: THREAD_COLOURS[s.p.side] });
+  }
+  drawGoal(ctx, cam, goals[1], netRipple(state, goals[1]));
+  drawRain(ctx, state.weather, state.t);
+  drawDuskTint(ctx, state.weather);
+  if (opts.hud === false) return;
+  drawScoreboard(ctx, state);
+  drawThreadMeter(ctx, state);
+  drawBreathCard(ctx, state);
+  drawRadar(ctx, state);
+  drawControlsStrip(ctx);
+  if (state.banner) drawGoalBanner(ctx, state);
+}
+
+/** Pitch point under the mouse, for aiming. */
+export function screenToAim(cam, mx, my, unproject) {
+  return unproject(cam, mx, my);
+}
+
+export { project };

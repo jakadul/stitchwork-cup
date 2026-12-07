@@ -1,0 +1,28 @@
+// Choosing the pass that keeps the thread alive: forward progress is good, room around the receiver is
+// good, an opponent standing in the lane is bad, and a ball that would snap the thread is worst.
+import { laneShadow, roomAround } from '../press/pass-lane-shadow.js';
+import { progressOf } from './formation-slide.js';
+
+/** Scores every teammate as a pass target; returns {mate, score} for the best one. */
+export function pickPass(state, carrier) {
+  const mates = state.teams[carrier.side].players;
+  const opponents = state.teams[1 - carrier.side].players;
+  const myU = progressOf(carrier, carrier.side, state.half);
+  let best = null;
+  let bestScore = -Infinity;
+  for (const m of mates) {
+    if (m === carrier || m.stun > 0) continue;
+    const d = Math.hypot(m.x - carrier.x, m.y - carrier.y);
+    if (d < 6 || d > 42) continue;
+    if (m.isKeeper && myU > 0.3) continue;
+    const progress = (progressOf(m, carrier.side, state.half) - myU) * 105;
+    const room = Math.min(9, roomAround(m, opponents));
+    const shadow = laneShadow(carrier, m, opponents);
+    const score = progress * 0.07 + room * 0.16 - shadow * 2.6 - (d > 28 ? 0.5 : 0) - (m.isKeeper ? 1 : 0);
+    if (score > bestScore) {
+      bestScore = score;
+      best = m;
+    }
+  }
+  return best ? { mate: best, score: bestScore } : null;
+}

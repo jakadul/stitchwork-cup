@@ -1,0 +1,4 @@
+/* The canvas is drawn at 1024x640 and scaled to fit the window, keeping its shape. */
+html, body { margin: 0; height: 100%; background: #070a14; overflow: hidden; }
+#stage { display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh; }
+#pitch-canvas { width: min(100vw, 160vh); height: auto; aspect-ratio: 1024 / 640; image-rendering: auto; cursor: crosshair; }

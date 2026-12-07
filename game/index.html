@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STITCHWORK CUP — every pass loads the shot</title>
+<link rel="stylesheet" href="src/stitchwork.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="pitch-canvas" width="1024" height="640" aria-label="Stitchwork Cup soccer match"></canvas>
+</main>
+<script type="module">
+  import { startApp } from './src/boot/stitchwork-app.js';
+  startApp(document.getElementById('pitch-canvas'));
+</script>
+</body>
+</html>
