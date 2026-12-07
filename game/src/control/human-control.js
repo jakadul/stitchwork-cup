@@ -86,6 +86,8 @@ export function winByTackle(state, winner, loser) {
   const snapped = snapOnTackle(state, winner);
   if (snapped && snapped.stitches > 0) {
     state.snaps.push(snapped);
+    winner.snapsMade = (winner.snapsMade ?? 0) + 1;
+    loser.snappedOn = (loser.snappedOn ?? 0) + 1;
     ledgerSnap(state.ledger, snapped, progressOf(winner, loser.side, state.half) < 0.5);
     pushTicker(state, `${winner.name} SNAPS A ${snapped.stitches}-STITCH THREAD`, winner.side);
   } else pushTicker(state, `${winner.name} WINS IT`, winner.side);
@@ -94,5 +96,6 @@ export function winByTackle(state, winner, loser) {
   state.thread.stitches = 0;
   state.thread.heldSince = state.t;
   state.ledger[winner.side].tackles += 1;
+  winner.tacklesWon = (winner.tacklesWon ?? 0) + 1;
   playSound(state, 'tackle', 0.8);
 }

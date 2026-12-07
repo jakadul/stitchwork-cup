@@ -32,6 +32,8 @@ import { celebrateGoal, endCelebration } from '../celebrate/goal-celebration.js'
 import { updateChant } from '../crowd/crowd-chant.js';
 import { updateCommentary } from '../commentary/commentator.js';
 import { wearPitch } from '../pitch/pitch-wear.js';
+import { countStitch } from '../stats/pass-network.js';
+import { samplePositions } from '../stats/position-sampler.js';
 import { cutThread } from '../thread/pass-thread-loom.js';
 
 const ACCEL = 16;
@@ -74,6 +76,7 @@ function onPossession(state, receiver) {
     const outcome = keeperMeetsShot(receiver, state);
     if (outcome === 'beaten') return;
     state.ledger[kick.by.side].onTarget += 1;
+    receiver.saves = (receiver.saves ?? 0) + 1;
     pushTicker(state, outcome === 'held' ? `SAVED · ${receiver.name} HOLDS IT` : `PARRIED BY ${receiver.name}`, receiver.side);
     playSound(state, 'save', 0.8);
     state.crowd.groan = 0.5;
@@ -93,12 +96,15 @@ function onPossession(state, receiver) {
   const ev = stitchOnReceive(state, receiver, kick);
   if (ev.kind === 'stitch') {
     ledgerStitch(state.ledger, receiver.side, ev.stitches);
+    if (kick && kick.by && kick.by.side === receiver.side) countStitch(state, kick.by, receiver);
     playSound(state, 'stitch', ev.stitches);
     if (ev.stitches >= 3) pushTicker(state, `${ev.stitches} STITCHES · SHOT LOADED`, receiver.side);
     if (ev.stitches >= 3) moraleEvent(state.teams[receiver.side], 'stitchRun', ev.stitches);
     if (ev.stitches >= 4) emit(state, 'thread', { side: receiver.side, stitches: ev.stitches, name: receiver.name });
   } else if (ev.kind === 'snap' && ev.snapped && ev.snapped.stitches > 0) {
     state.snaps.push(ev.snapped);
+    receiver.snapsMade = (receiver.snapsMade ?? 0) + 1;
+    if (kick && kick.by && kick.by.side !== receiver.side) kick.by.snappedOn = (kick.by.snappedOn ?? 0) + 1;
     ledgerSnap(state.ledger, ev.snapped, progressOf(receiver, ev.snapped.side, state.half) < 0.5);
     pushTicker(state, `${receiver.name} CUTS IN · ${ev.snapped.stitches}-STITCH THREAD SNAPPED`, receiver.side);
     crowdGroan(state, ev.snapped.stitches);
@@ -269,6 +275,7 @@ export function stepMatch(state, dt, input, actions) {
   state.snaps = state.snaps.filter((s) => state.t - s.t < 2.2);
   if (state.phase === 'play' || state.phase === 'dead') recordFrame(state);
   wearPitch(state, dt);
+  if (state.phase === 'play') samplePositions(state, dt);
   updateCrowd(state, dt);
   updateChant(state, dt);
   updateCommentary(state);

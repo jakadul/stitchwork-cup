@@ -4,15 +4,29 @@ import { panel, text, outlined, kitChip } from '../hud/hud-text.js';
 import { fullTimeVerdict, resultWord } from '../match/full-time-verdict.js';
 import { possessionShare } from '../thread/thread-ledger.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
+import { drawTabs } from './match-report-tabs.js';
+import { drawLoomMap } from './loom-map-screen.js';
+import { drawRatings } from './ratings-screen.js';
+import { manOfTheMatch } from '../stats/man-of-the-match.js';
 
 export function drawFullTime(ctx, state, cupNote) {
   ctx.fillStyle = 'rgba(8,12,26,0.82)';
   ctx.fillRect(0, 0, 1024, 640);
   const side = state.humanSide >= 0 ? state.humanSide : 0;
+  const tab = state.reportTab ?? 0;
+  drawTabs(ctx, tab);
+  if (tab === 1 || tab === 2) {
+    outlined(ctx, tab === 1 ? 'THE LOOM' : 'RATINGS', 512, 66, 30, '#ffffff', '#000');
+    if (tab === 1) drawLoomMap(ctx, state, state.loomSide ?? side);
+    else drawRatings(ctx, state);
+    text(ctx, tab === 1 ? '← → PAGES · UP/DOWN · OTHER SIDE · ENTER · PLAY AGAIN' : '← → PAGES · ENTER · PLAY AGAIN', 512, 604, 14, '#cfd6e6', 'center', 800);
+    return;
+  }
   const [a, b] = state.teams;
   const word = resultWord(state, side);
-  outlined(ctx, 'FULL TIME', 512, 56, 44, '#ffffff', '#000');
-  text(ctx, `${state.stadium.name.toUpperCase()} · ${state.weather.label}${state.cupRound ? ` · ${state.cupRound}` : ''}`, 512, 92, 15, '#9fb0cc', 'center', 800);
+  outlined(ctx, 'FULL TIME', 512, 66, 40, '#ffffff', '#000');
+  const motm = manOfTheMatch(state);
+  text(ctx, `${state.stadium.name.toUpperCase()} · ${state.weather.label}${state.cupRound ? ` · ${state.cupRound}` : ''}${motm ? ` · PLAYER OF THE MATCH ${motm.p.name} ${motm.rating.toFixed(1)}` : ''}`, 512, 96, 15, '#9fb0cc', 'center', 800);
   // Score line.
   panel(ctx, 132, 112, 760, 92, 'rgba(255,255,255,0.06)');
   kitChip(ctx, 150, 130, 22, 56, a.kit);

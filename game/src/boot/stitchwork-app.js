@@ -13,6 +13,7 @@ import '../breath/breath-bank.js';
 import { stepMatch, startSecondHalf } from '../match/match-step.js';
 import { createMatchState } from '../match/match-state.js';
 import { replayBall } from '../replay/goal-replay.js';
+import { turnTab } from '../screens/match-report-tabs.js';
 import { lineUpForKickoff } from '../pitch/restart-rules.js';
 import { createCamera, followBall, unproject, project } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
@@ -151,6 +152,14 @@ export function startApp(canvas) {
       if (actions.includes('confirm') || clicks.length) startSecondHalf(m);
     } else if (m.phase === 'fulltime') {
       const inCup = Boolean(m.cupRound);
+      const h = input.held;
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+        if (!h.has(key)) continue;
+        h.delete(key);
+        if (key === 'ArrowLeft' || key === 'ArrowRight') m.reportTab = turnTab(m.reportTab ?? 0, key === 'ArrowLeft' ? -1 : 1);
+        else m.loomSide = 1 - (m.loomSide ?? Math.max(0, m.humanSide));
+      }
+      if (clicks.length) m.reportTab = turnTab(m.reportTab ?? 0, 0, clicks);
       if (draw) drawFullTime(ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : null);
       if (actions.includes('confirm')) {
         if (inCup) {

@@ -85,10 +85,11 @@ export function stageShot(params, ctx) {
     if (!state) state = freshMatch(seed);
     for (let i = 0; i < 240; i++) followBall(cam, state.ball, 1 / 30, 'close');
     renderMatch(ctx, cam, state, { showAim: false });
-  } else if (shot === 'fulltime') {
+  } else if (shot === 'fulltime' || shot === 'loom' || shot === 'ratings') {
     const state = freshMatch(seed, 'drizzle', 'saltyard');
     runUntil(state, cam, (m) => m.phase === 'fulltime', 400);
     state.humanSide = 0;
+    state.reportTab = shot === 'loom' ? 1 : shot === 'ratings' ? 2 : 0;
     settleCamera(cam, state.ball.x);
     renderMatch(ctx, cam, state, { hud: false, showAim: false });
     drawFullTime(ctx, state, null);
