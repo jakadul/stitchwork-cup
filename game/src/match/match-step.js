@@ -5,11 +5,14 @@ import { keeperMeetsShot } from '../ai/keeper-brain.js';
 import { updateSelection, humanTick, winByTackle } from '../control/human-control.js';
 import { stepBall } from '../ball/ball-flight.js';
 import { dribbleBall, findReceiver } from '../ball/ball-control.js';
+import { tryHeader } from '../ball/header-strike.js';
+import { tryBlock } from '../ball/shot-block.js';
 import { updateBreath, topSpeed } from '../breath/breath-bank.js';
 import { stitchOnReceive } from '../thread/possession-stitcher.js';
 import { frayWhileHeld } from '../thread/fray-on-hold.js';
 import { ledgerStitch, ledgerSnap, ledgerGoal } from '../thread/thread-ledger.js';
-import { lungeTackle, TACKLE_REACH } from '../press/press-tackle.js';
+import { TACKLE_REACH } from '../press/press-tackle.js';
+import { refereedLunge } from '../rules/foul-whistle.js';
 import { goalScored, frameRebound } from '../pitch/goal-line-check.js';
 import { restartFor, placeRestart, lineUpForKickoff } from '../pitch/restart-rules.js';
 import { attackGoalX, clampToPitch, PITCH } from '../pitch/pitch-geometry.js';
@@ -113,9 +116,9 @@ function aiTackles(state, presser, dt) {
   if (!presser || !owner || presser.tackleCooldown > 0 || presser.stun > 0) return;
   if (Math.hypot(owner.x - presser.x, owner.y - presser.y) > TACKLE_REACH) return;
   if (state.rng.next() > dt * 4.5) return;
-  const result = lungeTackle(presser, owner, state.rng);
+  const result = refereedLunge(state, presser, owner);
   if (result === 'won') winByTackle(state, presser, owner);
-  else state.ledger[presser.side].tacklesMissed += 1;
+  else if (result === 'missed') state.ledger[presser.side].tacklesMissed += 1;
 }
 
 /** Advances the match by dt; `input` and `actions` come from the player. */
@@ -177,6 +180,7 @@ export function stepMatch(state, dt, input, actions) {
   } else {
     const prevX = ball.x;
     const bounce = stepBall(ball, dt, state.weather);
+    tryBlock(state);
     if (bounce) playSound(state, 'bounce', 0.3);
     const frame = frameRebound(ball);
     if (frame) {
@@ -202,8 +206,10 @@ export function stepMatch(state, dt, input, actions) {
       playSound(state, 'whistle', 0.5);
       pushTicker(state, `${restart.kind} · ${state.teams[restart.side].club.short}`, restart.side);
     } else if (state.phase === 'play' || state.phase === 'dead') {
-      const r = findReceiver(ball, state.players, state.half);
-      if (r) onPossession(state, r);
+      if (!tryHeader(state)) {
+        const r = findReceiver(ball, state.players, state.half);
+        if (r) onPossession(state, r);
+      }
     }
   }
   state.snaps = state.snaps.filter((s) => state.t - s.t < 2.2);

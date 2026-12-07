@@ -2,7 +2,7 @@
 // and the thread each goal came from. The full-time sheet reads its verdict from this ledger.
 
 export function createLedger() {
-  const side = () => ({ stitches: 0, longest: 0, snappedAgainst: 0, snappedInOwnHalf: 0, frayed: 0, goalsByThread: [], shots: 0, unloadedShots: 0, onTarget: 0, tackles: 0, tacklesMissed: 0, possessionTicks: 0, sprintSeconds: 0, passes: 0, passesCompleted: 0 });
+  const side = () => ({ stitches: 0, longest: 0, snappedAgainst: 0, snappedInOwnHalf: 0, frayed: 0, goalsByThread: [], shots: 0, unloadedShots: 0, onTarget: 0, tackles: 0, tacklesMissed: 0, possessionTicks: 0, sprintSeconds: 0, passes: 0, passesCompleted: 0, fouls: 0, cards: 0, blocks: 0 });
   return [side(), side()];
 }
 

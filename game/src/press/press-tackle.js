@@ -7,16 +7,20 @@ export const TACKLE_REACH = 2.1;
 export const TACKLE_COOLDOWN = 0.9;
 export const MISS_STUN = 0.7;
 
+/** 1 when the presser comes from straight in front of the carrier, 0 from right behind. */
+export function approachFront(presser, carrier) {
+  const d = dist(presser, carrier) || 1;
+  const tx = (presser.x - carrier.x) / d;
+  const ty = (presser.y - carrier.y) / d;
+  return (Math.cos(carrier.facing) * tx + Math.sin(carrier.facing) * ty + 1) / 2;
+}
+
 /** Chance (0..1) that `presser` wins the ball from `carrier` right now. */
 export function tackleChance(presser, carrier) {
   const d = dist(presser, carrier);
   if (d > TACKLE_REACH) return 0;
   // From in front of the carrier (against its facing) is best; from behind is a foul-free gamble.
-  const fx = Math.cos(carrier.facing);
-  const fy = Math.sin(carrier.facing);
-  const tx = (presser.x - carrier.x) / (d || 1);
-  const ty = (presser.y - carrier.y) / (d || 1);
-  const front = (fx * tx + fy * ty + 1) / 2; // 1 = straight in front, 0 = right behind
+  const front = approachFront(presser, carrier);
   const legs = 0.45 + 0.55 * presser.breath;
   const skill = presser.skill.tackle - carrier.skill.dribble * 0.5 + 0.5;
   const reach = 1 - d / (TACKLE_REACH + 0.4);

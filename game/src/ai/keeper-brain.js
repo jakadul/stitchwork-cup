@@ -36,7 +36,9 @@ export function keeperMeetsShot(keeper, state) {
   if (roll < hold) return 'held';
   if (roll < hold + (1 - hold) * 0.45) {
     const dir = attackGoalX(1 - keeper.side, state.half) === 0 ? 1 : -1;
-    ball.vx = dir * state.rng.range(4, 8);
+    // Half the parries are tipped round the post and behind for a corner; the rest are pushed back out.
+    const tipped = state.rng.next() < 0.5;
+    ball.vx = (tipped ? -dir * state.rng.range(3, 5) : dir * state.rng.range(4, 8));
     ball.vy = (ball.y < PITCH.centreSpot.y ? -1 : 1) * state.rng.range(6, 10);
     ball.vz = state.rng.range(1.5, 4);
     keeper.stun = 0.8;

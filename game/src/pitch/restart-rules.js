@@ -7,7 +7,7 @@ function nearest(players, spot) {
   let best = null;
   let bd = Infinity;
   for (const p of players) {
-    if (p.isKeeper) continue;
+    if (p.isKeeper || p.sentOff) continue;
     const d = Math.hypot(p.x - spot.x, p.y - spot.y);
     if (d < bd) {
       bd = d;
@@ -70,6 +70,7 @@ export function placeRestart(state, restart) {
 export function lineUpForKickoff(state, side) {
   for (const team of state.teams) {
     for (const p of team.players) {
+      if (p.sentOff) continue;
       const a = anchorFor(p, state.half, 0.0);
       const ownGoal = attackGoalX(1 - p.side, state.half);
       const dir = ownGoal === 0 ? 1 : -1;
@@ -82,7 +83,7 @@ export function lineUpForKickoff(state, side) {
     }
   }
   const team = state.teams[side];
-  const striker = team.players[team.players.length - 1];
+  const striker = team.players.filter((p) => !p.sentOff).slice(-1)[0];
   striker.x = PITCH.centreSpot.x - (attackGoalX(side, state.half) === 0 ? -0.6 : 0.6);
   striker.y = PITCH.centreSpot.y;
   const ball = state.ball;

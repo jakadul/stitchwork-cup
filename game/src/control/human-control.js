@@ -2,7 +2,8 @@
 // mouse, shoots at the mouse (with every stitch of the thread behind it) and lunges to press with E.
 import { heldDirection, sprintHeld } from './keyboard-mouse.js';
 import { kickPass, kickShot } from '../match/kick-ball.js';
-import { lungeTackle, TACKLE_REACH } from '../press/press-tackle.js';
+import { TACKLE_REACH } from '../press/press-tackle.js';
+import { refereedLunge } from '../rules/foul-whistle.js';
 import { snapOnTackle } from '../thread/possession-stitcher.js';
 import { ledgerSnap } from '../thread/thread-ledger.js';
 import { pushTicker, playSound } from '../match/match-state.js';
@@ -16,7 +17,7 @@ export function updateSelection(state, switchAsked) {
     state.selected = owner;
     return;
   }
-  const team = state.teams[side].players.filter((p) => !p.isKeeper);
+  const team = state.teams[side].players.filter((p) => !p.isKeeper && !p.sentOff);
   const sel = state.selected;
   const ball = state.ball;
   const dOf = (p) => Math.hypot(p.x - ball.x, p.y - ball.y);
@@ -48,9 +49,9 @@ export function humanTick(state, input, actions) {
     } else if (a === 'press' && ball.owner && ball.owner.side !== p.side && p.tackleCooldown <= 0 && p.stun <= 0) {
       const carrier = ball.owner;
       if (Math.hypot(carrier.x - p.x, carrier.y - p.y) <= TACKLE_REACH) {
-        const result = lungeTackle(p, carrier, state.rng);
+        const result = refereedLunge(state, p, carrier);
         if (result === 'won') winByTackle(state, p, carrier);
-        else {
+        else if (result === 'missed') {
           state.ledger[p.side].tacklesMissed += 1;
           pushTicker(state, `${p.name} LUNGES · MISSED`, p.side);
         }
@@ -64,7 +65,7 @@ export function mateNearestAim(state, p) {
   let best = null;
   let bd = Infinity;
   for (const m of state.teams[p.side].players) {
-    if (m === p) continue;
+    if (m === p || m.sentOff) continue;
     const d = Math.hypot(m.x - state.aim.x, m.y - state.aim.y);
     if (d < bd) {
       bd = d;
