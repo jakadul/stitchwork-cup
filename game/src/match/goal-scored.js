@@ -5,6 +5,7 @@ import { attackGoalX } from '../pitch/pitch-geometry.js';
 import { crowdGoal } from '../crowd/crowd-roar.js';
 import { moraleEvent } from '../teams/morale-swing.js';
 import { celebrateGoal } from '../celebrate/goal-celebration.js';
+import { spawnGoalConfetti } from '../celebrate/goal-confetti.js';
 import { matchMinute, pushTicker, playSound } from './match-state.js';
 import { emit } from './match-events.js';
 import { addStoppage } from './added-time.js';
@@ -24,6 +25,7 @@ export function scoreGoal(state, endX) {
   state.goals.push({ side, minute, scorer, stitches, score: [state.teams[0].score, state.teams[1].score] });
   ledgerGoal(state.ledger, side, stitches, minute, scorer, { penalty: !!(kick && kick.penalty && !own), header: !!(kick && kick.header && !own), freeKick: !!(kick && kick.freeKick && !own) });
   crowdGoal(state, side);
+  spawnGoalConfetti(state, endX, side);
   state.fx.push({ kind: 'net', x: endX, y: state.ball.y, z: state.ball.z, t: state.t });
   state.banner = { kind: 'goal', side, scorer, stitches, minute, t: state.t };
   state.phase = 'goal';

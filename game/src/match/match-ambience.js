@@ -8,6 +8,7 @@ import { updateChant } from '../crowd/crowd-chant.js';
 import { updateCommentary } from '../commentary/commentator.js';
 import { updateOfficials } from '../rules/referee-position.js';
 import { stepFront } from '../stadiums/weather-front.js';
+import { stepGoalConfetti } from '../celebrate/goal-confetti.js';
 
 export function stepAmbience(state, dt) {
   updateOfficials(state, dt);
@@ -17,6 +18,7 @@ export function stepAmbience(state, dt) {
   wearPitch(state, dt);
   if (state.phase === 'play') samplePositions(state, dt);
   updateCrowd(state, dt);
+  stepGoalConfetti(state, dt);
   updateChant(state, dt);
   updateCommentary(state);
 }

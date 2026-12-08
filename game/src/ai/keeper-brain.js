@@ -53,11 +53,15 @@ export function keeperMeetsShot(keeper, state) {
     ball.vx = (tipped ? -dir * state.rng.range(6.5, 9.5) : dir * state.rng.range(4, 8));
     ball.vy = (ball.y < PITCH.centreSpot.y ? -1 : 1) * state.rng.range(6, 10);
     ball.vz = state.rng.range(1.5, 4);
+    keeper.dive = 0.85;
+    keeper.diveDir = ball.y >= keeper.y ? 1 : -1;
     keeper.stun = 0.8;
     // The keeper touched it last: behind his own line it is a corner, not a goal kick.
     ball.lastKick = { by: keeper, kind: 'parry', t: state.t, shotKick: kick };
     return 'parried';
   }
+  keeper.dive = 1.1;
+  keeper.diveDir = ball.y >= keeper.y ? 1 : -1;
   keeper.stun = 1.0;
   keeper.kickCooldown = 0.6;
   return 'beaten';

@@ -11,8 +11,10 @@ import { drawMatchStats } from './match-stats-screen.js';
 import { manOfTheMatch } from '../stats/man-of-the-match.js';
 import { sideXg } from '../stats/expected-goals.js';
 import { eventsOf } from '../match/match-events.js';
+import { derbyTag } from '../season/club-rivalries.js';
+import { drawCupLadderStrip } from '../season/cup-storylines.js';
 
-export function drawFullTime(ctx, state, cupNote) {
+export function drawFullTime(ctx, state, cupNote, cup = null) {
   ctx.fillStyle = 'rgba(8,12,26,0.82)';
   ctx.fillRect(0, 0, 1024, 640);
   const side = state.humanSide >= 0 ? state.humanSide : 0;
@@ -30,7 +32,14 @@ export function drawFullTime(ctx, state, cupNote) {
   const word = resultWord(state, side);
   outlined(ctx, 'FULL TIME', 512, 66, 40, '#ffffff', '#000');
   const motm = manOfTheMatch(state);
-  text(ctx, `${state.stadium.name.toUpperCase()} · ${state.weather.label}${state.cupRound ? ` · ${state.cupRound}` : ''}${motm ? ` · PLAYER OF THE MATCH ${motm.p.name} ${motm.rating.toFixed(1)}` : ''}`, 512, 96, 15, '#9fb0cc', 'center', 800);
+  const derby = derbyTag(state);
+  const meta = [
+    state.stadium.name.toUpperCase(),
+    state.weather.label,
+    state.cupRound ? `STITCHWORK CUP ${state.cupRound}` : derby,
+    motm ? `PLAYER OF THE MATCH ${motm.p.name} ${motm.rating.toFixed(1)}` : null,
+  ].filter(Boolean).join(' · ');
+  text(ctx, meta, 512, 96, 14, '#9fb0cc', 'center', 800);
   // Score line.
   panel(ctx, 132, 112, 760, 92, 'rgba(255,255,255,0.06)');
   kitChip(ctx, 150, 130, 22, 56, a.kit);
@@ -50,6 +59,8 @@ export function drawFullTime(ctx, state, cupNote) {
     const line = `★ NEW BADGE · ${state.newBadges.map((b) => b.name).join(' · ')}`;
     panel(ctx, 312, 254, 400, 26, 'rgba(255,210,58,0.9)');
     text(ctx, line, 512, 267, 13, '#2a1c00', 'center', 900);
+  } else if (state.cupRound) {
+    drawCupLadderStrip(ctx, state, cup, 254);
   }
   // Comparison table.
   const pos = possessionShare(state.ledger);

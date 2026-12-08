@@ -24,20 +24,21 @@ export function updateChant(state, dt) {
   return c;
 }
 
-/** Draws the chant as big faint words across the stand. */
+/** Draws the chant across the stand during goal celebrations so open play stays visually clean. */
 export function drawChant(ctx, state) {
   const c = state.chant;
   if (!c || c.level <= 0.05 || c.side < 0) return;
+  if (state.phase !== 'goal' && state.crowd.joy[0] < 0.5 && state.crowd.joy[1] < 0.5) return;
   ctx.save();
-  ctx.globalAlpha = c.level * 0.55;
-  ctx.font = 'italic 900 30px "Trebuchet MS", sans-serif';
+  ctx.globalAlpha = c.level * 0.62;
+  ctx.font = 'italic 900 28px "Trebuchet MS", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
-  const x = c.side === 0 ? 560 : 880;
-  ctx.strokeText(c.text, x, 120);
+  ctx.lineWidth = 4.5;
+  ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+  const x = c.side === 0 ? 520 : 780;
+  ctx.strokeText(c.text, x, 122);
   ctx.fillStyle = c.side === 0 ? '#ffd23a' : '#7ee8ff';
-  ctx.fillText(c.text, x, 120);
+  ctx.fillText(c.text, x, 122);
   ctx.restore();
 }

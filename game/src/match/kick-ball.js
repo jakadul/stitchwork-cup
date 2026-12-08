@@ -50,7 +50,7 @@ export function kickShot(state, kicker, aimPoint) {
   ball.spin = v.spin;
   const spent = cutThread(state.thread, 'shot', kicker, state.t);
   state.shotThread = { ...spent, side: kicker.side, t: state.t };
-  ball.lastKick = { by: kicker, kind: 'shot', t: state.t, stitches, aim, penalty: setPiece === 'PENALTY', freeKick: setPiece === 'FREE KICK' };
+  ball.lastKick = { by: kicker, kind: 'shot', t: state.t, stitches, aim, fromX: kicker.x, fromY: kicker.y, penalty: setPiece === 'PENALTY', freeKick: setPiece === 'FREE KICK' };
   emit(state, 'shot', { side: kicker.side, name: kicker.name, stitches, x: kicker.x, y: kicker.y, setPiece });
   state.ledger[kicker.side].shots += 1;
   if (stitches < 2) state.ledger[kicker.side].unloadedShots += 1;

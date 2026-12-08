@@ -1,6 +1,6 @@
-// The commentary caption: one line in quotes behind a LIVE tag, low and centred, fading out after a
-// few seconds.
-import { text } from './hud-text.js';
+// The live commentary broadcast bar: one vivid line behind a red LIVE badge, docked cleanly
+// directly above the bottom control bar so it never collides with the breath card or radar.
+import { panel, text } from './hud-text.js';
 import { currentLine, SHOW } from '../commentary/commentator.js';
 
 export function drawCommentary(ctx, state) {
@@ -11,13 +11,19 @@ export function drawCommentary(ctx, state) {
   const alpha = Math.min(1, age * 4, (SHOW - age) * 1.5);
   ctx.save();
   ctx.globalAlpha = Math.max(0, alpha);
-  ctx.font = 'italic 800 16px "Trebuchet MS", sans-serif';
-  const w = Math.min(640, ctx.measureText(line).width + 40);
-  ctx.fillStyle = 'rgba(10,14,26,0.72)';
-  ctx.fillRect(512 - w / 2, 554, w, 28);
+  const x = 256;
+  const y = 552;
+  const w = 572;
+  const h = 26;
+  panel(ctx, x, y, w, h, 'rgba(10,15,30,0.9)', 'rgba(255,255,255,0.16)');
   ctx.fillStyle = '#e8432e';
-  ctx.fillRect(512 - w / 2 - 40, 554, 40, 28);
-  text(ctx, 'LIVE', 512 - w / 2 - 20, 568, 12, '#ffffff', 'center', 900);
-  text(ctx, `“${line}”`, 512, 568, 16, '#ffffff', 'center', 800);
+  ctx.beginPath();
+  ctx.roundRect(x + 2, y + 2, 44, h - 4, 3);
+  ctx.fill();
+  text(ctx, 'LIVE', x + 24, y + h / 2, 11, '#ffffff', 'center', 900);
+  let size = 12.5;
+  ctx.font = `800 ${size}px "Trebuchet MS", sans-serif`;
+  if (ctx.measureText(line).width > w - 66) size = 11;
+  text(ctx, line, x + 56, y + h / 2, size, '#f4f7ff', 'left', 800);
   ctx.restore();
 }

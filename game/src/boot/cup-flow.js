@@ -6,6 +6,7 @@ import { drawTrophyLift } from '../screens/trophy-lift-screen.js';
 import { unlockAudio } from '../audio/match-sounds.js';
 import { CLUBS, clubById } from '../teams/clubs.js';
 import { kickOff } from './match-flow.js';
+import { openShootout } from './shootout-flow.js';
 
 export function openCup(app) {
   unlockAudio();
@@ -19,6 +20,9 @@ export function startCupTie(app) {
 }
 
 export function finishCupTie(app, m) {
+  if (m.teams[0].score === m.teams[1].score) {
+    return openShootout(app, m.teams[0].club, m.teams[1].club, m);
+  }
   if (app.cup.round === ROUND_NAMES.length - 1) {
     const [u, o] = m.teams;
     app.cup.final = {

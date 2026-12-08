@@ -8,6 +8,7 @@ import { newMatch } from './match-factory.js';
 import { kickOff } from './match-flow.js';
 import { openCup } from './cup-flow.js';
 import { openLeague } from './league-flow.js';
+import { openShootout } from './shootout-flow.js';
 
 export const TITLE_FOCAL = 720;
 
@@ -19,6 +20,8 @@ function handleTitle(app, actions, clicks) {
   if (once('KeyH')) return void (app.screen = 'howto');
   if (once('KeyB')) return void (app.screen = 'badges');
   if (once('KeyC')) return openCup(app);
+  if (once('KeyS')) return openShootout(app);
+  if (once('KeyD')) return kickOff(app, null, null, null, null, true);
   for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']) {
     if (!once(key)) continue;
     if (key === 'ArrowUp') app.menu.row = (app.menu.row + TITLE_ROWS - 1) % TITLE_ROWS;
@@ -34,6 +37,8 @@ function handleTitle(app, actions, clicks) {
       if (area.act === 'cup') return openCup(app);
       if (area.act === 'howto') return void (app.screen = 'howto');
       if (area.act === 'badges') return void (app.screen = 'badges');
+      if (area.act === 'shootout') return openShootout(app);
+      if (area.act === 'drills') return kickOff(app, null, null, null, null, true);
       app.menu.row = area.row;
       changeRow(app.menu, area.row, area.act === 'prev' ? -1 : 1);
     }

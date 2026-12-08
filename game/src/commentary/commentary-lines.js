@@ -50,6 +50,10 @@ const LINES = {
   chip: [(e) => `${e.name} SEES THE KEEPER OFF HIS LINE AND LIFTS IT OVER`],
   goalChip: [(e) => `${e.name} CHIPS IT OVER THE KEEPER — WHAT A FINISH`],
   feint: [(e) => `A DROP OF THE SHOULDER FROM ${e.name} AND HIS MARKER BUYS IT`],
+  slide: [
+    (e) => (e.outcome === 'won' ? `CRUNCHING SLIDE FROM ${e.by} — TAKES BALL AND SNAPS THE MOVE` : e.outcome === 'foul' ? `LATE SLIDE BY ${e.by} ON ${e.on} — STRAIGHT INTO THE BOOK` : `${e.by} COMMITS TO THE SLIDE AND COMES UP EMPTY`),
+  ],
+  tactic: [(e) => `TOUCHLINE CALL: SWITCHING TO ${e.formation} ${e.tactic}`],
   corner: [(e) => `CORNER — AND THE BOX FILLS UP`],
   injury: [(e) => `${e.name} IS DOWN AND HOLDING HIS ANKLE — HE WILL PLAY ON LIMPING, OR COME OFF`],
   weather: [(e) => (e.to === 'downpour' ? 'HERE COMES THE DOWNPOUR — WATCH THE GROUND PASSES DIE IN THE PUDDLES' : 'THE RAIN ARRIVES AND THE GRASS QUICKENS')],

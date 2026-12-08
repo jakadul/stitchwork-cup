@@ -53,6 +53,8 @@ export function titleHitAreas() {
   areas.push({ x: 848, y: 524, w: 136, h: 56, act: 'league' });
   areas.push({ x: 860, y: 20, w: 140, h: 30, act: 'howto' });
   areas.push({ x: 860, y: 56, w: 140, h: 30, act: 'badges' });
+  areas.push({ x: 860, y: 92, w: 140, h: 30, act: 'shootout' });
+  areas.push({ x: 860, y: 128, w: 140, h: 30, act: 'drills' });
   return areas;
 }
 
@@ -93,5 +95,9 @@ export function drawTitle(ctx, menu, t) {
   text(ctx, 'H · HOW TO PLAY', 930, 35, 12, '#ffffff', 'center', 900);
   panel(ctx, 860, 56, 140, 30, 'rgba(255,210,58,0.2)', '#ffd23a');
   text(ctx, `B · BADGES ${badgeTally()}`, 930, 71, 12, '#ffd23a', 'center', 900);
-  text(ctx, '16 CLUBS · 256 NAMED PLAYERS · 8 GROUNDS · 4 TACTICS · 7 TRAITS · 16 BADGES · 6 STITCHES TO A ROCKET', 512, 612, 13, '#ffd23a', 'center', 900);
+  panel(ctx, 860, 92, 140, 30, 'rgba(232,67,46,0.24)', '#ff8d7a');
+  text(ctx, 'S · SHOOTOUT', 930, 107, 12, '#ffd8cf', 'center', 900);
+  panel(ctx, 860, 128, 140, 30, 'rgba(95,224,122,0.2)', '#5fe07a');
+  text(ctx, 'D · DRILLS', 930, 143, 12, '#c8ffd4', 'center', 900);
+  text(ctx, '16 CLUBS · 256 NAMED PLAYERS · 8 GROUNDS · 8 DERBIES · 4 FORMATIONS · 4 TACTICS · 16 BADGES · CUP + LEAGUE + SHOOTOUT + DRILLS', 512, 612, 11.5, '#ffd23a', 'center', 900);
 }

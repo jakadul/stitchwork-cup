@@ -62,6 +62,6 @@ export function drawHowToPlay(ctx) {
     c.draw(ctx, x + 40, y + 96);
     c.lines.forEach((l, k) => text(ctx, l.toUpperCase(), x + 20, y + 152 + k * 22, 14, '#dfe6f3', 'left', 800));
   });
-  text(ctx, 'X FEINT · C CHIP THE KEEPER · R ONE-TWO · E PRESS · 1 / 2 TEAM TALK AT HALF TIME · P PAUSE, T TACTIC', 512, 584, 13, '#ffd23a', 'center', 900);
+  text(ctx, 'E PRESS · V SLIDE TACKLE · X FEINT · C CHIP · R ONE-TWO · B SUB · T TACTICS · 1 / 2 HALF-TIME TALK · P PAUSE', 512, 584, 12.5, '#ffd23a', 'center', 900);
   text(ctx, 'ESC OR ENTER · BACK', 512, 612, 15, '#ffffff', 'center', 900);
 }

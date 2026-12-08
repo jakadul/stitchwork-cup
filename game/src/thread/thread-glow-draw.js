@@ -15,19 +15,19 @@ function strokePath(ctx, pts, width, color) {
 }
 
 function knot(ctx, p, num, color, big) {
-  const r = Math.max(7, p.s * (big ? 0.75 : 0.6));
-  ctx.fillStyle = 'rgba(10,14,30,0.85)';
+  const r = Math.max(5.5, p.s * (big ? 0.56 : 0.44));
+  ctx.fillStyle = 'rgba(10,14,30,0.82)';
   ctx.beginPath();
-  ctx.ellipse(p.x, p.y, r, r * 0.8, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x, p.y, r, r * 0.78, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = color;
   ctx.font = `800 ${Math.round(r * 1.15)}px "Trebuchet MS", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(num), p.x, p.y + 1);
+  ctx.fillText(String(num), p.x, p.y + 0.5);
 }
 
 /** The live thread, plus the shot thread while a loaded shot is in the air. */
@@ -42,17 +42,18 @@ export function drawThread(ctx, cam, state) {
   const flicker = fray > 0.6 ? 0.5 + 0.5 * Math.sin(state.t * 30) : 1;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.globalAlpha = 0.35 * flicker;
-  strokePath(ctx, pts, 12, color);
-  ctx.globalAlpha = 0.9 * flicker;
-  strokePath(ctx, pts, 4, color);
-  ctx.globalAlpha = 1;
-  ctx.setLineDash([5, 6]);
-  strokePath(ctx, pts, 1.5, '#ffffff');
+  ctx.globalAlpha = 0.24 * flicker;
+  strokePath(ctx, pts, 9, color);
+  ctx.globalAlpha = 0.8 * flicker;
+  strokePath(ctx, pts, 3, color);
+  ctx.globalAlpha = 0.9;
+  ctx.setLineDash([4, 6]);
+  strokePath(ctx, pts, 1.2, '#ffffff');
   ctx.setLineDash([]);
   th.nodes.forEach((n, i) => {
     if (n.num > 0) knot(ctx, pts[i], n.num, color, i === th.nodes.length - 1);
   });
+  ctx.globalAlpha = 1;
   ctx.lineCap = 'butt';
   drawSnaps(ctx, cam, state);
 }

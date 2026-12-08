@@ -1,44 +1,61 @@
-// The ball: a shadow on the grass that shrinks as it rises (so a lofted pass and a rising shot read at a
-// glance), a white leather ball with dark panels, and a speed streak when it is struck hard.
+// The ball: a shadow on the grass that shrinks and offsets as it rises (so a lofted pass and a
+// rising shot read at a glance), a high-contrast leather ball with a soft halo, and a crisp speed
+// streak & rising arc trail so it stays readable at speed even at thumbnail scale.
 import { project } from './broadcast-camera.js';
 
 export function drawBall(ctx, cam, ball, t) {
   const sh = project(cam, ball.x, ball.y, 0);
-  const lift = Math.min(1, ball.z / 6);
-  ctx.fillStyle = `rgba(0,0,0,${0.38 - lift * 0.22})`;
+  const lift = Math.min(1, ball.z / 5.5);
+  ctx.fillStyle = `rgba(0,0,0,${0.44 - lift * 0.24})`;
   ctx.beginPath();
-  ctx.ellipse(sh.x, sh.y, sh.s * (0.2 + lift * 0.18), sh.s * (0.08 + lift * 0.06), 0, 0, Math.PI * 2);
+  ctx.ellipse(sh.x, sh.y, sh.s * (0.25 + lift * 0.2), sh.s * (0.1 + lift * 0.07), 0, 0, Math.PI * 2);
   ctx.fill();
   const speed = Math.hypot(ball.vx, ball.vy, ball.vz);
-  if (speed > 12 && ball.trail.length > 2) {
+  if (speed > 9 && ball.trail.length > 2) {
+    ctx.save();
     ctx.lineCap = 'round';
     for (let i = 1; i < ball.trail.length; i++) {
-      const a = project(cam, ball.trail[i - 1].x, ball.trail[i - 1].y, ball.trail[i - 1].z + 0.11);
-      const b = project(cam, ball.trail[i].x, ball.trail[i].y, ball.trail[i].z + 0.11);
-      ctx.strokeStyle = `rgba(255,255,255,${(i / ball.trail.length) * 0.55})`;
-      ctx.lineWidth = Math.max(1.5, b.s * 0.2 * (i / ball.trail.length));
+      const a = project(cam, ball.trail[i - 1].x, ball.trail[i - 1].y, ball.trail[i - 1].z + 0.12);
+      const b = project(cam, ball.trail[i].x, ball.trail[i].y, ball.trail[i].z + 0.12);
+      const f = i / ball.trail.length;
+      ctx.strokeStyle = `rgba(255,255,255,${f * 0.72})`;
+      ctx.lineWidth = Math.max(1.8, b.s * 0.24 * f);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.stroke();
+      // Rising height dots along a lifted pass or shot so arc elevation reads instantly.
+      if (ball.trail[i].z > 0.35 && i % 2 === 0) {
+        ctx.fillStyle = `rgba(255,235,160,${f * 0.75})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, Math.max(1.8, b.s * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
-    ctx.lineCap = 'butt';
+    ctx.restore();
   }
-  const p = project(cam, ball.x, ball.y, ball.z + 0.11);
-  const r = Math.max(3.2, p.s * 0.17);
+  const p = project(cam, ball.x, ball.y, ball.z + 0.12);
+  const r = Math.max(4.0, p.s * (0.21 + lift * 0.04));
+  // Subtle halo so the ball reads crisply against both bright grass and dark stands.
+  ctx.save();
+  ctx.fillStyle = speed > 10 ? 'rgba(255,244,185,0.34)' : 'rgba(255,255,255,0.22)';
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, r * 1.65, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#1c1c22';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#111622';
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   const spin = (ball.x + ball.y) * 1.7 + t;
-  ctx.fillStyle = '#1c1c22';
+  ctx.fillStyle = '#181e2c';
   for (let i = 0; i < 3; i++) {
     const a = spin + (i * Math.PI * 2) / 3;
     ctx.beginPath();
-    ctx.arc(p.x + Math.cos(a) * r * 0.5, p.y + Math.sin(a) * r * 0.5, r * 0.26, 0, Math.PI * 2);
+    ctx.arc(p.x + Math.cos(a) * r * 0.48, p.y + Math.sin(a) * r * 0.48, r * 0.27, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.restore();
 }

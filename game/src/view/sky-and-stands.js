@@ -58,21 +58,26 @@ export function drawMainStand(ctx, cam, stadium, t) {
   }
 }
 
-/** The boards along the far touchline with sponsor names and the cup's own name. */
+/** The boards along the far touchline in refined dark stadium tones so kits and thread pop cleanly. */
 export function drawBoards(ctx, cam, homeClub) {
   const n = 18;
   const span = (PITCH.length + 30) / n;
   for (let i = 0; i < n; i++) {
     const xa = -15 + i * span;
     const xb = xa + span - 0.3;
-    const fill = i % 2 === 0 ? '#14213d' : homeClub.shirt;
+    const fill = i % 2 === 0 ? '#111a2e' : '#1d2b44';
     quad(ctx, cam, [[xa, 71, 0], [xb, 71, 0], [xb, 71, 1], [xa, 71, 1]], fill);
-    const c = project(cam, (xa + xb) / 2, 71, 0.5);
-    ctx.fillStyle = i % 2 === 0 ? '#ffd23a' : '#ffffff';
-    ctx.font = `700 ${Math.max(7, c.s * 0.7)}px "Trebuchet MS", sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(BOARDS[i % BOARDS.length], c.x, c.y);
+    const accent = i % 3 === 0 ? homeClub.shirt : '#ffd23a';
+    quad(ctx, cam, [[xa, 71, 0.9], [xb, 71, 0.9], [xb, 71, 1.02], [xa, 71, 1.02]], accent);
+    const c = project(cam, (xa + xb) / 2, 71, 0.48);
+    const fs = c.s * 0.62;
+    if (fs >= 5.2) {
+      ctx.fillStyle = i % 2 === 0 ? '#f0d88b' : '#d6e1f2';
+      ctx.font = `700 ${fs.toFixed(1)}px "Trebuchet MS", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(BOARDS[i % BOARDS.length], c.x, c.y);
+    }
   }
 }
 

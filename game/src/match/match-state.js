@@ -12,6 +12,7 @@ import { applyDifficulty, levelByIndex } from '../ai/difficulty.js';
 import { createWind } from '../stadiums/wind-drift.js';
 import { layPuddles } from '../pitch/puddles.js';
 import { planFront } from '../stadiums/weather-front.js';
+import { rivalryBetween } from '../season/club-rivalries.js';
 
 export const HALF_GAME_SECONDS = 45 * 60;
 
@@ -34,6 +35,7 @@ export function createMatchState({ home, away, stadium, weather, seed = 7, halfR
     applyDifficulty(teams[1 - humanSide], levelByIndex(level));
     if (tactic) teams[humanSide].tactic = tactic;
   }
+  const derby = rivalryBetween(home, away);
   return {
     rng: makeRandom(seed),
     seed,
@@ -49,6 +51,7 @@ export function createMatchState({ home, away, stadium, weather, seed = 7, halfR
     wind: createWind(stadium, weather, makeRandom(seed * 7 + 3)),
     puddles: layPuddles(weather, seed),
     cupRound,
+    derby,
     half: 1,
     clock: 0, // match seconds within the half's 45 minutes, plus stoppage
     t: 0, // simulated real seconds since kick-off
@@ -59,7 +62,9 @@ export function createMatchState({ home, away, stadium, weather, seed = 7, halfR
     restart: null,
     humanSide,
     selected: null,
-    crowd: { roar: 0.25, joy: [0, 0], wave: 0, groan: 0 },
+    crowd: { roar: derby ? 0.42 : 0.25, joy: [0, 0], wave: 0, groan: 0 },
+    confetti: [],
+    subToast: null,
     ticker: [],
     goals: [],
     fx: [],

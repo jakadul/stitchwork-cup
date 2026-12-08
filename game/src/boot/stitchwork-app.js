@@ -1,29 +1,43 @@
 // STITCHWORK CUP — every pass loads the shot.
-// The rule's modules load first: the pass thread, what its stitches buy a shot, how possession stitches
-// or snaps it, how a held ball frays it, and what the thread is worth in the report (thread xG, the
-// momentum wave, the season's verdict, the press room, the badges); then pressing, breath and the
-// bench; the referee and set pieces; the computer's football brain; the match itself; replays,
-// commentary and the league; then the view.
+// Signature rule modules load first in depth-first outline order: pass-thread weaving, shot charge,
+// possession stitching, hold fray, thread ledger, tactical doctrines, live formations, expected goals,
+// momentum wave, rivalries, cup storylines, badges, penalty shootout, training drills, manual subs,
+// slide tackles, goal confetti, stadium lights, diving keeper, then match flow and view.
 import '../thread/pass-thread-loom.js';
 import '../thread/stitch-shot-charge.js';
 import '../thread/possession-stitcher.js';
 import '../thread/fray-on-hold.js';
 import '../thread/thread-ledger.js';
+import '../tactics/thread-doctrine.js';
+import '../tactics/tactics-presets.js';
+import '../tactics/tactics-overlay.js';
 import '../stats/expected-goals.js';
 import '../stats/momentum-wave.js';
+import '../season/club-rivalries.js';
+import '../season/cup-storylines.js';
 import '../season/season-review.js';
 import '../season/press-questions.js';
 import '../records/stitch-badges.js';
+import '../training/weave-drills.js';
+import '../set-pieces/penalty-shootout.js';
+import '../breath/manual-sub.js';
+import '../breath/tired-substitution.js';
+import '../breath/breath-bank.js';
+import '../press/slide-tackle.js';
 import '../press/press-tackle.js';
 import '../press/press-trap-picker.js';
 import '../press/pass-lane-shadow.js';
-import '../breath/breath-bank.js';
-import '../breath/tired-substitution.js';
+import '../celebrate/goal-confetti.js';
+import '../view/stadium-lights-draw.js';
+import '../view/keeper-dive-draw.js';
+import '../view/pitch-texture-draw.js';
 import '../rules/foul-whistle.js';
 import '../rules/offside-flag.js';
 import '../set-pieces/corner-cross.js';
+import '../set-pieces/throw-in.js';
 import '../set-pieces/free-kick-strike.js';
 import '../ball/header-strike.js';
+import '../ai/pressing-line.js';
 import '../ai/counter-attack.js';
 import '../ai/through-ball-runs.js';
 import '../ai/carrier-brain.js';
@@ -42,6 +56,7 @@ import { newMatch } from './match-factory.js';
 import { titleFrame, TITLE_FOCAL } from './title-flow.js';
 import { cupFrame } from './cup-flow.js';
 import { leagueFrame, pressFrame, squadFrame } from './league-flow.js';
+import { shootoutFrame } from './shootout-flow.js';
 import { matchFrame } from './match-flow.js';
 import { runLoop } from './frame-loop.js';
 
@@ -50,7 +65,7 @@ export { TITLE_FOCAL };
 export function startApp(canvas) {
   const ctx = canvas.getContext('2d');
   const input = createInput(canvas);
-  const app = { ctx, input, screen: 'title', menu: createTitleMenu(), match: null, cam: createCamera(), cup: null, season: null, attract: null, t: 0 };
+  const app = { ctx, input, screen: 'title', menu: createTitleMenu(), match: null, cam: createCamera(), cup: null, season: null, shootout: null, training: null, attract: null, t: 0 };
   app.attract = newMatch(app, { attract: true });
   window.__stitchwork = app; // read by tools/playtest.py to check the match from outside
   app.screenOf = (x, y) => project(app.cam, x, y, 0);
@@ -71,6 +86,7 @@ export function startApp(canvas) {
       if (actions.includes('pause') || actions.includes('confirm') || clicks.length) app.screen = 'title';
       return;
     }
+    if (app.screen === 'shootout') return shootoutFrame(app, dt, draw, actions, clicks);
     if (app.screen === 'league') return leagueFrame(app, draw, actions, clicks);
     if (app.screen === 'press') return pressFrame(app, draw, actions, clicks);
     if (app.screen === 'squad') return squadFrame(app, draw, actions, clicks);

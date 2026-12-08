@@ -15,6 +15,8 @@ import { lineSpot } from './defensive-line.js';
 import { pickRunner, runInBehindSpot, isRunner } from './through-ball-runs.js';
 import { overlapper, overlapSpot } from './overlap-runs.js';
 import { pressTrigger } from '../press/pressing-triggers.js';
+import { inPressZone } from './pressing-line.js';
+import { throwInSpot } from '../set-pieces/throw-in.js';
 
 function nearestTo(players, pt, skip) {
   let best = null;
@@ -45,8 +47,9 @@ export function thinkSide(state, side, human, dt) {
     const lane = pickPass(state, owner);
     ({ presser, cutter } = pickPressers(team.players, owner, lane ? lane.mate : null));
     const plan = tacticFor(state, side);
-    // A low block only goes to the carrier once he is close; a high press sends the lane-cutter too.
-    if (presser && Math.hypot(presser.x - owner.x, presser.y - owner.y) > plan.pressReach) presser = null;
+    const inZone = inPressZone(state, side, progressOf(owner, 1 - side, state.half));
+    // A low block only goes to the carrier once he enters its pressing zone; high press traps early.
+    if (presser && !inZone && Math.hypot(presser.x - owner.x, presser.y - owner.y) > plan.pressReach) presser = null;
     const trigger = pressTrigger(state, owner);
     if (trigger && cutter && cutter.breath > 0.3 && Math.hypot(cutter.x - owner.x, cutter.y - owner.y) < 14) {
       secondPresser = cutter;
@@ -76,6 +79,10 @@ export function thinkSide(state, side, human, dt) {
     }
     if (p.isKeeper && owner !== p) {
       const k = keeperSpot(p, state);
+      if (k.dive) {
+        p.dive = Math.max(p.dive ?? 0, 0.45);
+        p.diveDir = k.y >= p.y ? 1 : -1;
+      }
       p.goal = { x: k.x, y: k.y, sprint: k.dive || !!k.sprint };
       continue;
     }
@@ -113,6 +120,11 @@ export function thinkSide(state, side, human, dt) {
     if (state.restart && state.restart.kind === 'CORNER' && state.restart.side === side && (p.role === 'FW' || p.role === 'MF' || p.idx === 2 || p.idx === 3)) {
       const spot = cornerRunSpot(p, state);
       p.goal = { ...spot, sprint: false };
+      continue;
+    }
+    const throwPocket = throwInSpot(p, state);
+    if (throwPocket) {
+      p.goal = { ...throwPocket, sprint: false };
       continue;
     }
     const zonal = zonalSpot(p, state);

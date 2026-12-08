@@ -49,7 +49,8 @@ export function makeSub(state, team, off, on) {
 /** Called now and then during play; makes at most one change for a side. */
 export function considerSubs(state, side) {
   const team = state.teams[side];
-  if (!team.bench || (team.subsUsed ?? 0) >= MAX_SUBS) return null;
+  const autoCap = matchMinute(state) < 82 ? MAX_SUBS - 1 : MAX_SUBS;
+  if (!team.bench || (team.subsUsed ?? 0) >= autoCap) return null;
   if (state.phase !== 'dead' && state.phase !== 'kickoff') return null;
   const hurt = team.players.find((p) => p.injured && !p.sentOff && p !== state.ball.owner && !p.isKeeper);
   if (!hurt && matchMinute(state) < 58) return null;

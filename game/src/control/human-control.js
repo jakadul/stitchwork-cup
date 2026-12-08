@@ -6,6 +6,8 @@ import { kickPass, kickShot } from '../match/kick-ball.js';
 import { chipOver } from '../ball/chip-shot.js';
 import { feint } from './feint-dodge.js';
 import { TACKLE_REACH } from '../press/press-tackle.js';
+import { SLIDE_REACH, refereedSlide } from '../press/slide-tackle.js';
+import { triggerManualSub } from '../breath/manual-sub.js';
 import { refereedLunge } from '../rules/foul-whistle.js';
 import { snapOnTackle } from '../thread/possession-stitcher.js';
 import { ledgerSnap } from '../thread/thread-ledger.js';
@@ -69,6 +71,15 @@ export function humanTick(state, input, actions) {
           pushTicker(state, `${p.name} LUNGES · MISSED`, p.side);
         }
       }
+    } else if (a === 'slide' && ball.owner && ball.owner.side !== p.side && p.tackleCooldown <= 0 && p.stun <= 0) {
+      const carrier = ball.owner;
+      if (!carrier.isKeeper && Math.hypot(carrier.x - p.x, carrier.y - p.y) <= SLIDE_REACH) {
+        const result = refereedSlide(state, p, carrier);
+        if (result === 'won') winByTackle(state, p, carrier);
+        else if (result === 'missed') pushTicker(state, `${p.name} SLIDES · MISSED`, p.side);
+      }
+    } else if (a === 'sub') {
+      triggerManualSub(state, p.side);
     }
   }
 }

@@ -8,6 +8,7 @@ import { captainRally } from '../teams/captain-armband.js';
 import { updateCrowd } from '../crowd/crowd-roar.js';
 import { updateChant } from '../crowd/crowd-chant.js';
 import { updateCommentary } from '../commentary/commentator.js';
+import { stepGoalConfetti } from '../celebrate/goal-confetti.js';
 
 /** One tick of the goal phase. */
 export function stepGoalPhase(state, dt, actions, frac) {
@@ -27,6 +28,7 @@ export function stepGoalPhase(state, dt, actions, frac) {
     state.banner = null;
   }
   updateCrowd(state, dt);
+  stepGoalConfetti(state, dt);
   updateChant(state, dt);
   updateCommentary(state);
 }
