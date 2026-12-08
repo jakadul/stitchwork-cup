@@ -32,6 +32,8 @@ import { shotLoad } from '../thread/stitch-shot-charge.js';
 import { STEP, freshMatch, runUntil, settleCamera, playToFullTime } from './staging-helpers.js';
 import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
 import { scenarioMatch } from './scenario-flow.js';
+import { stitchWeight } from '../thread/counter-stitch.js';
+import { MAX_STITCHES } from '../thread/pass-thread-loom.js';
 
 function simulateSeasonPreview(userId, seed, rounds = 13, lastUserGoals = [3, 1], lastLongest = [6, 3], lastWoven = [42, 24]) {
   const season = startSeason(userId, seed);
@@ -189,6 +191,17 @@ export function stageShot(params, ctx) {
       }
       seenLinks.add(n.link.id);
     });
+    // Re-tie the knots under the counter-stitch rule so the knot count, the x2 tags and the dock agree.
+    let tied = 0;
+    state.thread.nodes.forEach((n, idx) => {
+      if (idx === 0) return;
+      const w = stitchWeight(state, n.link, 0);
+      n.counter = w > 1;
+      tied = Math.min(MAX_STITCHES, tied + w);
+      n.num = tied;
+    });
+    state.thread.stitches = tied;
+    if (state.ledger && state.ledger[0]) state.ledger[0].counters = Math.max(state.ledger[0].counters ?? 0, state.thread.nodes.filter((n) => n.counter).length);
     // Pick the clearest OPEN attacking teammate (real laneShadow < 0.32) so the gold pass arrow shines!
     const gx = attackGoalX(0, state.half);
     const carrier = state.selected;

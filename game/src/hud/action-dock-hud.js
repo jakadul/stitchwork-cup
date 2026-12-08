@@ -8,6 +8,7 @@ import { STADIUMS } from '../stadiums/stadium-list.js';
 import { BADGES } from '../records/stitch-badges.js';
 import { stitchesFor, MAX_STITCHES } from '../thread/pass-thread-loom.js';
 import { previewStitchLink } from '../thread/stitch-links.js';
+import { stitchWeight } from '../thread/counter-stitch.js';
 import { analyzePressTrap } from '../press/press-trap.js';
 import { mateNearestAim } from '../control/human-control.js';
 import { PITCH } from '../pitch/pitch-geometry.js';
@@ -97,8 +98,9 @@ export function drawActionDock(ctx, state) {
   keyCap(ctx, x2 + 10, y + 8, 'LMB');
   text(ctx, 'PASS', x2 + 10, y + 36, 15.5, '#ffffff', 'left', 900);
   const mate = sel && state.ball.owner === sel ? mateNearestAim(state, sel) : null;
-  const linkName = mate ? previewStitchLink(state, sel, mate).label.toLowerCase() : 'open lane';
-  const passSub = linkName === 'open lane' ? 'open lane · +1 stitch' : `${linkName} · +1 stitch`;
+  const preview = mate ? previewStitchLink(state, sel, mate) : null;
+  const sew = preview ? stitchWeight(state, preview, human) : 1;
+  const passSub = preview ? `${preview.label.toLowerCase()} · +${sew} stitch${sew > 1 ? 'es' : ''}` : 'open lane · +1 stitch';
   text(ctx, passSub, x2 + 10, y + 54, 11.5, '#ffd23a', 'left', 800);
 
   // Slot 3: E PRESS (turnovers won back / live press state)
@@ -115,7 +117,8 @@ export function drawActionDock(ctx, state) {
   panel(ctx, x4, y, 168, h, 'rgba(10,16,28,0.95)', s >= 4 ? '#ffd23a' : 'rgba(255,255,255,0.18)');
   const kw4 = keyCap(ctx, x4 + 10, y + 12, 'RMB');
   text(ctx, 'SHOOT', x4 + 16 + kw4, y + 20.5, 15.5, '#ffffff', 'left', 900);
-  const shootSub = s > 0 ? `x${load.mult.toFixed(1)} power · ${s} passes` : 'x1.0 · pass first';
+  const passes = activeThread.side === human ? Math.max(0, activeThread.nodes.length - 1) : 0;
+  const shootSub = s > 0 ? `x${load.mult.toFixed(1)} power · ${passes} passes` : 'x1.0 · pass first';
   text(ctx, shootSub, x4 + 10, y + 44, 12.5, s >= 3 ? gold : '#cfd9eb', 'left', 900);
   const hold = Math.round(keeperHoldChance(s, 22) * 100);
   const plain = Math.round(keeperHoldChance(0, 22) * 100);

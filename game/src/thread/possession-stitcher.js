@@ -3,6 +3,7 @@
 // tackling snaps it.
 import { addStitch, cutThread } from './pass-thread-loom.js';
 import { classifyStitchLink } from './stitch-links.js';
+import { stitchWeight } from './counter-stitch.js';
 import { detectNamedMove, recordNamedMove } from './named-moves.js';
 
 /**
@@ -14,14 +15,17 @@ export function stitchOnReceive(state, receiver, kick) {
   const clock = state.t;
   if (kick && kick.kind === 'pass' && kick.by && kick.by.side === receiver.side && kick.by !== receiver) {
     const link = classifyStitchLink(state, kick.by, receiver, kick);
-    const n = addStitch(thread, kick.by, receiver, clock, link);
+    const weight = stitchWeight(state, link, receiver.side);
+    const n = addStitch(thread, kick.by, receiver, clock, link, weight);
     if (state.ledger && state.ledger[receiver.side]) {
-      const links = state.ledger[receiver.side].links ?? (state.ledger[receiver.side].links = {});
+      const led = state.ledger[receiver.side];
+      const links = led.links ?? (led.links = {});
       links[link.id] = (links[link.id] ?? 0) + 1;
+      if (weight > 1) led.counters = (led.counters ?? 0) + 1;
     }
     const move = detectNamedMove(state, kick.by, receiver, link);
     if (move) recordNamedMove(state, receiver.side, move);
-    return { kind: 'stitch', stitches: n, link, move };
+    return { kind: 'stitch', stitches: n, link, move, counter: weight > 1 };
   }
   if (thread.side !== -1 && thread.side !== receiver.side) {
     const snapped = cutThread(thread, kick && kick.kind === 'pass' ? 'intercepted' : 'won back', receiver, clock);

@@ -44,26 +44,28 @@ function bead(ctx, p, color, alpha) {
   ctx.restore();
 }
 
-function drawLinkPill(ctx, a, b, link) {
+function drawLinkPill(ctx, a, b, link, counter = false) {
   if (!link || !link.label) return;
+  const label = counter ? `${link.label} ×2` : link.label;
   const dist = Math.hypot(b.x - a.x, b.y - a.y);
   if (dist < 42) return;
   const mx = (a.x + b.x) / 2;
   const my = (a.y + b.y) / 2;
   ctx.font = '900 9.5px "Trebuchet MS", sans-serif';
-  const w = ctx.measureText(link.label).width + 10;
+  const w = ctx.measureText(label).width + 10;
   const h = 15;
   ctx.fillStyle = link.bg ?? '#2f9e44';
   ctx.beginPath();
   ctx.roundRect(mx - w / 2, my - h / 2, w, h, 3);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(10,14,28,0.85)';
-  ctx.lineWidth = 1.2;
+  // A counter-stitch (the link that unpicks their plan) is sewn twice: gold edge and a x2 tag.
+  ctx.strokeStyle = counter ? '#ffd23a' : 'rgba(10,14,28,0.85)';
+  ctx.lineWidth = counter ? 2 : 1.2;
   ctx.stroke();
   ctx.fillStyle = link.fg ?? '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(link.label, mx, my + 0.5);
+  ctx.fillText(label, mx, my + 0.5);
 }
 
 /** The live thread, plus the shot thread while a loaded shot is in the air. */
@@ -99,7 +101,8 @@ export function drawThread(ctx, cam, state) {
   // Collision-free link pills: show at most 2 well-spaced tags clear of players so play stays crisp.
   const placed = [];
   const playerPts = state.players.filter((p) => !p.sentOff).map((p) => project(cam, p.x, p.y, 1.1));
-  for (let i = 1; i < th.nodes.length; i++) {
+  const order = th.nodes.map((n, i) => i).filter((i) => i > 0).sort((i, j) => (th.nodes[j].counter ? 1 : 0) - (th.nodes[i].counter ? 1 : 0));
+  for (const i of order) {
     const n = th.nodes[i];
     if (!n.link || n.link.id === 'PASS' || placed.length >= 2) continue;
     const a = pts[i - 1];
@@ -109,7 +112,7 @@ export function drawThread(ctx, cam, state) {
     const my = (a.y + b.y) / 2;
     if (placed.some((p) => Math.hypot(p.x - mx, p.y - my) < 92)) continue;
     if (playerPts.some((pp) => Math.hypot(pp.x - mx, pp.y - my) < 28)) continue;
-    drawLinkPill(ctx, a, b, n.link);
+    drawLinkPill(ctx, a, b, n.link, n.counter);
     placed.push({ x: mx, y: my });
   }
   // Only the newest knot carries its number; earlier knots are small sewn beads.

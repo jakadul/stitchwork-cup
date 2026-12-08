@@ -23,6 +23,7 @@ import { drawActionDock } from '../hud/action-dock-hud.js';
 import { drawSubToast } from '../hud/sub-toast-hud.js';
 import { drawCommentary } from '../hud/commentary-bar.js';
 import { drawScenarioCard } from '../hud/scenario-card.js';
+import { drawLoomRules, drawPlanGap } from '../hud/plan-gap-hud.js';
 import { drawPressOverlay } from '../press/press-trap.js';
 import { drawRisingShotArc } from '../ball/shot-telemetry.js';
 import { drawGoalBanner } from '../screens/goal-banner.js';
@@ -72,6 +73,10 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   if (opts.hud === false) return;
   drawScoreboard(ctx, state);
   if (state.phase === 'kickoff' && state.half === 1 && state.goals.length === 0) return drawMatchIntro(ctx, state);
+  if (opts.ruleCards !== false) {
+    drawLoomRules(ctx, state);
+    drawPlanGap(ctx, state);
+  }
   drawSubToast(ctx, state);
   drawScenarioCard(ctx, state);
   if (state.banner) drawGoalBanner(ctx, state);

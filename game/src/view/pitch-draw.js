@@ -51,7 +51,7 @@ export function drawGrass(ctx, cam, weather) {
 function line(ctx, cam, a, b) {
   const pa = project(cam, a[0], a[1], 0);
   const pb = project(cam, b[0], b[1], 0);
-  ctx.lineWidth = Math.max(1.55, ((pa.s + pb.s) / 2) * 0.14);
+  ctx.lineWidth = Math.max(2.1, ((pa.s + pb.s) / 2) * 0.17);
   ctx.beginPath();
   ctx.moveTo(pa.x, pa.y);
   ctx.lineTo(pb.x, pb.y);
@@ -66,7 +66,7 @@ function arc(ctx, cam, cx, cy, r, a0, a1) {
     const p = project(cam, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 0);
     if (i === 0) ctx.moveTo(p.x, p.y);
     else ctx.lineTo(p.x, p.y);
-    ctx.lineWidth = Math.max(1.5, p.s * 0.14);
+    ctx.lineWidth = Math.max(2.1, p.s * 0.17);
   }
   ctx.stroke();
 }

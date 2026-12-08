@@ -36,7 +36,7 @@ function threadDrawing(ctx, x, y, n, c, cut = false) {
 }
 
 const CARDS = [
-  { title: 'PASS · ADD A STITCH', lines: ['Every pass a teammate controls', 'knots one stitch onto the thread.', 'Click a man or press Space.'], draw: (ctx, x, y) => threadDrawing(ctx, x, y, 4, THREAD_COLOURS[0]) },
+  { title: 'PASS · ADD A STITCH', lines: ['Every pass knots one stitch;', 'a link through their plan\'s gap', 'knots two. Click a man or Space.'], draw: (ctx, x, y) => threadDrawing(ctx, x, y, 4, THREAD_COLOURS[0]) },
   { title: 'SHOOT · SPEND THE THREAD', lines: ['A shot carries every stitch:', '3 = x1.6 · 6 = x2.2 ROCKET.', 'Unloaded shots are easy saves.'], draw: (ctx, x, y) => {
     threadDrawing(ctx, x, y, 3, THREAD_COLOURS[0]);
     outlined(ctx, 'x1.6', x + 170, y - 8, 22, THREAD_COLOURS[0], '#000');

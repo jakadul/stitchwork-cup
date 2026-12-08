@@ -95,7 +95,7 @@ export function drawRisingShotArc(ctx, cam, state) {
   const riseM = Math.max(0.8, s.peakHeightM).toFixed(1);
   const stCount = Math.max(s.stitches ?? 0, state.banner?.stitches ?? 0, state.shotThread?.stitches ?? 0);
   const tag = stCount > 0
-    ? `SHOT RISES ${riseM} m · ${s.speedKmh} km/h · ${stCount}-PASS MOVE`
+    ? `SHOT RISES ${riseM} m · ${s.speedKmh} km/h · ${stCount}-STITCH LOAD`
     : `SHOT RISES ${riseM} m · ${s.speedKmh} km/h`;
   ctx.globalAlpha = 1;
   ctx.font = '900 12px "Trebuchet MS", sans-serif';
