@@ -13,11 +13,11 @@ export function drawScoreboard(ctx, state) {
   const gHome = (state.goals ?? []).filter((g) => g.side === 0).slice(-2).map((g) => `${g.scorer.split(' ').pop()} ${g.minute}'`).join(' · ');
   const gAway = (state.goals ?? []).filter((g) => g.side === 1).slice(-2).map((g) => `${g.scorer.split(' ').pop()} ${g.minute}'`).join(' · ');
   const hasScorers = !!(gHome || gAway);
-  const w = 576;
+  const w = 584;
   const x = (1024 - w) / 2;
   const y = 6;
-  const h = hasScorers ? 78 : 68;
-  panel(ctx, x, y, w, h, 'rgba(9,14,28,0.95)', 'rgba(255,255,255,0.22)');
+  const h = hasScorers ? 82 : 68;
+  panel(ctx, x, y, w, h, 'rgba(15,24,46,0.96)', 'rgba(255,255,255,0.34)');
 
   // Crisp broadcast eyebrow inside the scoreboard: division round, venue, ball %, shots & xG.
   const rawWx = state.weather && state.weather.label ? state.weather.label : 'CLEAR';
@@ -28,29 +28,29 @@ export function drawScoreboard(ctx, state) {
   const xg0 = sideXg(state, 0).thread.toFixed(1);
   const xg1 = sideXg(state, 1).thread.toFixed(1);
   const stage = state.cupRound ? `CUP ${state.cupRound}` : `DIV ${a.club.div ?? 1} · MD ${(state.league?.round ?? 13) + 1}/34`;
-  text(ctx, `${stage} · ${state.stadium.name.toUpperCase()} · ${wx} · BALL ${pos}% · SHOTS ${sh0}-${sh1} · xG ${xg0}-${xg1}`, 512, y + 11, 10, '#f3df9b', 'center', 900);
+  text(ctx, `${stage} · ${state.stadium.name.toUpperCase()} · ${wx} · BALL ${pos}% · SHOTS ${sh0}-${sh1} · xG ${xg0}-${xg1}`, 512, y + 11.5, 10.5, '#fff0b3', 'center', 900);
 
   // Main club / score / clock row.
-  const sy = y + 20;
+  const sy = y + 21;
   kitChip(ctx, x + 12, sy + 2, 12, 26, a.kit);
-  text(ctx, a.club.name.split(' ')[0].toUpperCase(), x + 32, sy + 15, 18.5, '#ffffff', 'left', 900);
+  text(ctx, a.club.name.split(' ')[0].toUpperCase(), x + 32, sy + 15, 19, '#ffffff', 'left', 900);
   drawCardIcons(ctx, state, x + 32, sy + 28, 0);
 
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.roundRect(x + 204, sy, 82, 29, 4);
+  ctx.roundRect(x + 208, sy, 82, 29, 4);
   ctx.fill();
-  text(ctx, `${a.score} - ${b.score}`, x + 245, sy + 15, 24, '#0e1320', 'center', 900);
+  text(ctx, `${a.score} - ${b.score}`, x + 249, sy + 15, 24, '#0e1320', 'center', 900);
 
-  text(ctx, b.club.name.split(' ')[0].toUpperCase(), x + 454, sy + 15, 18.5, '#ffffff', 'right', 900);
-  drawCardIcons(ctx, state, x + 424, sy + 28, 1);
-  kitChip(ctx, x + 460, sy + 2, 12, 26, b.kit);
+  text(ctx, b.club.name.split(' ')[0].toUpperCase(), x + 462, sy + 15, 19, '#ffffff', 'right', 900);
+  drawCardIcons(ctx, state, x + 432, sy + 28, 1);
+  kitChip(ctx, x + 468, sy + 2, 12, 26, b.kit);
 
-  ctx.fillStyle = '#ffd23a';
+  ctx.fillStyle = '#ffd644';
   ctx.beginPath();
-  ctx.roundRect(x + 482, sy, 82, 29, 4);
+  ctx.roundRect(x + 490, sy, 82, 29, 4);
   ctx.fill();
-  text(ctx, clockText(state).split(' ')[0], x + 523, sy + 15, 18.5, '#111622', 'center', 900);
+  text(ctx, clockText(state).split(' ')[0], x + 531, sy + 15, 18.5, '#0c111e', 'center', 900);
 
   if (boardUp(state)) {
     panel(ctx, x + w + 6, sy, 40, 29, '#101622', '#5dff7a');
@@ -58,26 +58,26 @@ export function drawScoreboard(ctx, state) {
   }
 
   // Match clock progress bar: 1ST/2ND HALF -> 45:00 HT -> 90:00 FULL TIME.
-  const by = y + 55;
+  const by = y + 56;
   const barX = x + 84;
-  const barW = 368;
+  const barW = 376;
   const frac = matchFraction(state);
-  text(ctx, state.half === 1 ? '1ST HALF' : '2ND HALF', x + 14, by + 3, 9.4, '#ffd23a', 'left', 900);
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  text(ctx, state.half === 1 ? '1ST HALF' : '2ND HALF', x + 14, by + 3, 9.6, '#ffe169', 'left', 900);
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
   ctx.beginPath();
   ctx.roundRect(barX, by, barW, 6, 3);
   ctx.fill();
-  ctx.fillStyle = '#ffd23a';
+  ctx.fillStyle = '#ffd644';
   ctx.beginPath();
   ctx.roundRect(barX, by, Math.max(4, barW * frac), 6, 3);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(barX + barW / 2 - 1, by - 2, 2, 10);
-  text(ctx, '90:00 FULL TIME', x + w - 12, by + 3, 9.4, '#d5dfef', 'right', 900);
+  text(ctx, '90:00 FULL TIME', x + w - 12, by + 3, 9.6, '#e8effc', 'right', 900);
 
-  // Subtle goalscorers row right inside the foot of the scoreboard.
+  // Crisp bright goalscorers row right inside the foot of the scoreboard.
   if (hasScorers) {
-    if (gHome) text(ctx, gHome, x + 16, y + 70, 9.5, '#ffd23a', 'left', 800);
-    if (gAway) text(ctx, gAway, x + w - 16, y + 70, 9.5, '#9edfff', 'right', 800);
+    if (gHome) text(ctx, gHome, x + 16, y + 72.5, 11.2, '#ffffff', 'left', 900);
+    if (gAway) text(ctx, gAway, x + w - 16, y + 72.5, 11.2, '#cbeeff', 'right', 900);
   }
 }

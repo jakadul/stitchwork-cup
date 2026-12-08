@@ -4,34 +4,33 @@ import { VIEW_W } from './broadcast-camera.js';
 
 const BANK_X = [170, 396, 628, 854];
 
-/** Draws a crisp architectural roof shadow over the upper stand tiers so the pitch and HUD pop. */
+/** Draws a light architectural roof shade at the very top edge while letting the tiered crowd shine vibrantly. */
 export function drawStadiumCanopy(ctx, weather, t) {
   ctx.save();
-  const canopy = ctx.createLinearGradient(0, 0, 0, 175);
-  canopy.addColorStop(0, 'rgba(7,12,24,0.95)');
-  canopy.addColorStop(0.46, 'rgba(9,15,30,0.68)');
-  canopy.addColorStop(0.78, 'rgba(10,16,32,0.28)');
-  canopy.addColorStop(1, 'rgba(10,16,32,0)');
+  const canopy = ctx.createLinearGradient(0, 0, 0, 118);
+  canopy.addColorStop(0, 'rgba(10,16,32,0.62)');
+  canopy.addColorStop(0.5, 'rgba(12,20,38,0.28)');
+  canopy.addColorStop(1, 'rgba(12,20,38,0)');
   ctx.fillStyle = canopy;
-  ctx.fillRect(0, 0, VIEW_W, 175);
+  ctx.fillRect(0, 0, VIEW_W, 118);
 
   // Subtle steel fascia accent along the very top edge.
-  ctx.fillStyle = 'rgba(22,31,52,0.88)';
+  ctx.fillStyle = 'rgba(26,38,64,0.85)';
   ctx.fillRect(0, 0, VIEW_W, 4);
-  ctx.fillStyle = 'rgba(255,210,58,0.28)';
+  ctx.fillStyle = 'rgba(255,216,84,0.42)';
   ctx.fillRect(0, 4, VIEW_W, 1.5);
 
-  const intensity = 0.52 + (weather.dusk ?? 0) * 0.36;
+  const intensity = 0.65 + (weather.dusk ?? 0) * 0.35;
   for (let i = 0; i < BANK_X.length; i++) {
     const bx = BANK_X[i];
-    const by = 82;
-    const flicker = 0.94 + 0.06 * Math.sin(t * 2.2 + i * 1.9);
-    const h = ctx.createRadialGradient(bx, by, 2, bx, by, 34);
-    h.addColorStop(0, `rgba(255,252,230,${Math.min(0.32, intensity * 0.45 * flicker)})`);
-    h.addColorStop(1, 'rgba(255,252,230,0)');
+    const by = 78;
+    const flicker = 0.95 + 0.05 * Math.sin(t * 2.2 + i * 1.9);
+    const h = ctx.createRadialGradient(bx, by, 2, bx, by, 42);
+    h.addColorStop(0, `rgba(255,250,218,${Math.min(0.42, intensity * 0.52 * flicker)})`);
+    h.addColorStop(1, 'rgba(255,250,218,0)');
     ctx.fillStyle = h;
     ctx.beginPath();
-    ctx.arc(bx, by, 34, 0, Math.PI * 2);
+    ctx.arc(bx, by, 42, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();

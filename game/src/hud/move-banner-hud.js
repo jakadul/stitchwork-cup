@@ -4,10 +4,10 @@
 import { panel, text, fitText, kitChip } from './hud-text.js';
 import { moveBoost, MOVE_FRESH_SECONDS } from '../thread/move-boost.js';
 
-const W = 576;
+const W = 584;
 const H = 26;
 const X = (1024 - W) / 2;
-const Y = 88;
+const Y = 92;
 
 export function drawMoveBanner(ctx, state) {
   const m = state.activeMove;
@@ -17,17 +17,17 @@ export function drawMoveBanner(ctx, state) {
   const team = state.teams[m.side];
   ctx.save();
   ctx.globalAlpha = Math.min(1, boost.left * 2, (state.t - m.t) * 5);
-  ctx.fillStyle = 'rgba(12,16,28,0.92)';
+  ctx.fillStyle = 'rgba(15,24,46,0.95)';
   ctx.beginPath();
   ctx.roundRect(X, Y, W, H, 5);
   ctx.fill();
-  ctx.strokeStyle = '#ffd23a';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#ffd644';
+  ctx.lineWidth = 1.8;
   ctx.stroke();
   kitChip(ctx, X + 10, Y + 6, 7, 14, team.kit);
   const effect = boost.pct ? `+${boost.pct}% SHOT` : m.bonus;
   const detail = m.detail ?? '';
-  fitText(ctx, `★ ${m.name} (${effect})  ·  ${detail}`, X + 24, Y + 13.5, 11.2, W - 36, '#ffd23a', 'left', 900);
+  fitText(ctx, `★ ${m.name} (${effect})  ·  ${detail}`, X + 24, Y + 13.5, 11.5, W - 36, '#ffe47a', 'left', 900);
   const frac = Math.max(0, boost.left / MOVE_FRESH_SECONDS);
   ctx.fillStyle = 'rgba(255,210,58,0.85)';
   ctx.fillRect(X + 6, Y + H - 2.5, (W - 12) * frac, 1.8);
