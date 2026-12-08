@@ -1,5 +1,5 @@
 [
-  { "name": "1-cover.jpg", "query": "?shot=cover&seed=3" },
+  { "name": "1-cover.jpg", "query": "?shot=cover&seed=3&stitches=6&late=26&tired=1" },
   { "name": "2-press.jpg", "query": "?shot=press_trap&seed=5" },
   { "name": "3-goal.jpg", "query": "?shot=goal&seed=9&stitches=6" },
   { "name": "4-fulltime.jpg", "query": "?shot=fulltime&seed=8" }

@@ -32,8 +32,9 @@ import { shotLoad } from '../thread/stitch-shot-charge.js';
 import { STEP, freshMatch, runUntil, settleCamera, playToFullTime } from './staging-helpers.js';
 import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
 import { scenarioMatch } from './scenario-flow.js';
-import { stitchWeight } from '../thread/counter-stitch.js';
+import { stitchWeight, planGap } from '../thread/counter-stitch.js';
 import { MAX_STITCHES } from '../thread/pass-thread-loom.js';
+import { tacticFor } from '../ai/team-tactics.js';
 
 function simulateSeasonPreview(userId, seed, rounds = 13, lastUserGoals = [3, 1], lastLongest = [6, 3], lastWoven = [42, 24]) {
   const season = startSeason(userId, seed);
@@ -152,11 +153,16 @@ export function stageShot(params, ctx) {
     // Shot 1: Luminous 3-sided floodlit stadium bowl at The Loom — BOTH GOALS clearly framed,
     // crisp 5-stitch woven thread with varied named link pills, active named move, open pass lane, and 2-man press!
     const want = Number(params.get('stitches') ?? 5);
+    const lateMin = Number(params.get('late') ?? 14);
+    const tired = params.get('tired') === '1';
     let state = null;
     for (let k = 0; k < 80 && !state; k++) {
       const s = freshMatch(seed + k * 101, 'evening', 'loom');
       const ok = runUntil(s, cam, (m) => {
-        if (m.half !== 2 || m.clock <= 14 * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
+        if (m.half !== 2 || m.clock <= lateMin * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
+        if (tired && m.ball.owner.breath >= 0.62) return false;
+        // The cover wants a real counter-stitch in the live move against Gullstone's high press.
+        if (tacticFor(m, 1).name !== 'HIGH PRESS' || !m.thread.nodes.some((n) => n.counter)) return false;
         const c = m.ball.owner;
         return c.breath > 0.52 && distanceToGoal(c, 0, m.half) < 36 && c.y > 14 && c.y < 56;
       }, 300);
@@ -181,11 +187,13 @@ export function stageShot(params, ctx) {
       state.activeMove = { ...namedMoveById('SWITCH_PLAY'), side: 0, t: state.t, stitches: state.thread.stitches };
     }
     // Ensure distinct visible stitch link pills along the real woven move when multiple links share the same type.
-    const palette = [STITCH_LINKS.PASS, STITCH_LINKS['ONE-TWO'], STITCH_LINKS.SWITCH, STITCH_LINKS.THROUGH, STITCH_LINKS.WALL];
+    const gapId = planGap(state, 1).link;
+    const palette = [STITCH_LINKS.PASS, STITCH_LINKS['ONE-TWO'], STITCH_LINKS.SWITCH, STITCH_LINKS.THROUGH, STITCH_LINKS.WALL].filter((l) => l.id !== gapId);
     const seenLinks = new Set();
     state.thread.nodes.forEach((n, idx) => {
       if (idx === 0) return;
-      if (!n.link || seenLinks.has(n.link.id)) {
+      if (n.counter) return seenLinks.add(n.link.id);
+      if (!n.link || seenLinks.has(n.link.id) || n.link.id === gapId) {
         const next = palette.find((p) => !seenLinks.has(p.id)) ?? STITCH_LINKS.PASS;
         n.link = next;
       }
