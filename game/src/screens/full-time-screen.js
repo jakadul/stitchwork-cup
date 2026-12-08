@@ -17,6 +17,7 @@ import { standings } from '../season/league-table.js';
 import { clubById, DIVISIONS } from '../teams/clubs.js';
 import { CONTENT_COUNT_STRIP } from '../hud/action-dock-hud.js';
 import { scenarioVerdict } from '../training/scenario-verdict.js';
+import { drawScenarioPanel } from './scenario-result-panel.js';
 
 function drawDualBar(ctx, x, y, w, label, va, vb, numA, numB) {
   text(ctx, String(va), x + 24, y, 13.5, THREAD_COLOURS[0], 'center', 900);
@@ -199,11 +200,12 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
   text(ctx, verdict, lx + lw / 2, 505.5, vsz, '#ffffff', 'center', 900);
 
   // RIGHT COLUMN: Live Division League Table + Cup Bracket!
-  drawLeaguePanel(ctx, 554, 176, 446, 354, season ?? state.seasonPreview, a.club.id, cup, a.score, b.score, cupNote);
+  if (state.scenario) drawScenarioPanel(ctx, state, 554, 176, 446, 354);
+  else drawLeaguePanel(ctx, 554, 176, 446, 354, season ?? state.seasonPreview, a.club.id, cup, a.score, b.score, cupNote);
 
   // Action buttons strip.
   const btns = [
-    ['ENTER · NEXT MATCHDAY', 'rgba(47,158,68,0.92)', '#ffffff'],
+    [state.scenario ? 'ENTER · NEXT SCENARIO' : 'ENTER · NEXT MATCHDAY', 'rgba(47,158,68,0.92)', '#ffffff'],
     ['← → · STATS / LOOM / RATINGS', 'rgba(255,255,255,0.1)', '#ffd23a'],
     ['S · PENALTY SHOOTOUT', 'rgba(232,67,46,0.88)', '#ffffff'],
     ['ESC · TITLE MENU', 'rgba(255,255,255,0.1)', '#dfe6f3'],
@@ -213,7 +215,7 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
     panel(ctx, bx, 544, 236, 36, bg, 'rgba(255,255,255,0.22)');
     text(ctx, label, bx + 118, 562.5, 11.5, fg, 'center', 900);
   });
-  if (cupNote) text(ctx, cupNote, 512, 598, 11.5, '#ffd23a', 'center', 900);
+  if (cupNote && !state.scenario) text(ctx, cupNote, 512, 598, 11.5, '#ffd23a', 'center', 900);
 
   // Content-count strip at very bottom edge.
   ctx.fillStyle = 'rgba(7,11,22,0.97)';

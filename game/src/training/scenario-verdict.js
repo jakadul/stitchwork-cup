@@ -12,7 +12,7 @@ export function scenarioNeed(scenario) {
   return 'win';
 }
 
-const NEED_WORDS = { rocket: 'A 6-STITCH GOAL', unbeaten: 'NOT BEATEN', clean: 'NOTHING CONCEDED', ahead: 'STILL AHEAD', win: 'A WIN' };
+export const NEED_WORDS = { rocket: 'A 6-STITCH GOAL', unbeaten: 'NOT BEATEN', clean: 'NOTHING CONCEDED', ahead: 'STILL AHEAD', win: 'A WIN' };
 
 /** { met, need, line } for a match played as a scenario, or null for any other match. */
 export function scenarioVerdict(state) {

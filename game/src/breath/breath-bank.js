@@ -20,9 +20,14 @@ export function updateBreath(p, sprinting, dt, matchFraction, refillMul = 1) {
 }
 
 /** Top speed in m/s for a player right now. */
+/** Tired legs: full pace down to 62% breath, then up to 26% slower on an empty tank. */
+export function legsFactor(p) {
+  return 0.74 + 0.26 * Math.min(1, p.breath * 1.6);
+}
+
 export function topSpeed(p, sprinting) {
   const base = 5.2 + 1.6 * p.skill.pace;
-  const legs = 0.74 + 0.26 * Math.min(1, p.breath * 1.6);
+  const legs = legsFactor(p);
   const sprint = sprinting && p.breath > 0.02 ? 1.38 : 1;
   const withBall = p.hasBall ? 0.9 : 1;
   return base * legs * sprint * withBall * limpFactor(p);

@@ -18,6 +18,7 @@ import { FORMATION_NAMES } from '../teams/formations.js';
 import { STITCH_LINK_TYPES } from '../thread/stitch-links.js';
 import { NAMED_MOVES } from '../thread/named-moves.js';
 import { DRILLS } from '../training/weave-drills.js';
+import { legsFactor } from '../breath/breath-bank.js';
 
 // What the loom holds, counted from the data itself, rule first.
 export const CONTENT_COUNT_STRIP =
@@ -130,6 +131,8 @@ export function drawActionDock(ctx, state) {
   keyCap(ctx, x5 + 10, y + 8, 'SHIFT');
   text(ctx, 'STAMINA', x5 + 10, y + 35, 14.5, '#ffffff', 'left', 900);
   const pct = sel ? Math.round(sel.breath * 100) : 78;
+  const slow = sel ? Math.round((1 - legsFactor(sel)) * 100) : 0;
+  text(ctx, slow > 0 ? `pace −${slow}%` : 'full pace', x5 + 154, y + 21, 11, slow > 0 ? '#ff9b6b' : '#9fe7b4', 'right', 900);
   text(ctx, `${pct}%`, x5 + 10, y + 54, 13, '#ffd23a', 'left', 900);
   const barX = x5 + 48;
   const barW = 104;
