@@ -217,5 +217,5 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
   ctx.fillRect(0, 613, 1024, 27);
   ctx.fillStyle = 'rgba(255,210,58,0.3)';
   ctx.fillRect(0, 613, 1024, 1.2);
-  text(ctx, CONTENT_COUNT_STRIP, 512, 626.8, 10.6, '#f4e8c1', 'center', 900);
+  text(ctx, CONTENT_COUNT_STRIP, 512, 626.8, 10, '#f4e8c1', 'center', 900);
 }

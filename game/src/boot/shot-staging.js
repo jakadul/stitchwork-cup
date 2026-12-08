@@ -1,7 +1,7 @@
 // Screenshot states for the maker's screenshots (?shot=cover|press_trap|goal|fulltime&seed=N):
 // every frame is simulated with the game's real match engine and rendered through renderMatch.
 import { stepMatch } from '../match/match-step.js';
-import { createCamera, applyRig, unproject, project, followBall } from '../view/broadcast-camera.js';
+import { createCamera, applyRig, applyAim, unproject, project, followBall } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
 import { drawTitle, createTitleMenu } from '../screens/title-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
@@ -189,6 +189,7 @@ export function stageShot(params, ctx) {
     state.pressInfo = analyzePressTrap(state);
     cam.x = 52.5;
     applyRig(cam, 'bowl');
+    tuneRig(cam, params);
     renderMatch(ctx, cam, state);
   } else if (shot === 'press_trap') {
     // Shot 2: Dynamic close-up floodlit rain press trap at Saltyard Road — big readable players,
@@ -290,9 +291,10 @@ export function stageShot(params, ctx) {
     }
     state.crowd.joy = [1, 0];
     state.crowd.roar = 1;
-    applyRig(cam, 'wide');
-    cam.focal = 1040;
-    cam.x = endX === 0 ? 25 : PITCH.length - 25;
+    applyRig(cam, params.get('rig') ?? 'wide');
+    cam.focal = Number(params.get('focal') ?? 1040);
+    const off = Number(params.get('camoff') ?? 25);
+    cam.x = endX === 0 ? off : PITCH.length - off;
     renderMatch(ctx, cam, state, { showAim: false, showRisingArc: true, showPress: false });
   } else if (shot === 'fulltime' || shot === 'stats' || shot === 'loom' || shot === 'ratings') {
     // Shot 4: Side-by-Side Full Time + Match Stats + Live 16-Club Division 1 League Table + Cup Bracket!
@@ -332,3 +334,16 @@ export function stageShot(params, ctx) {
 }
 
 export { unproject, project };
+
+/** Camera tuning from the shot query (camy, camz, looky, focal, cy), for framing experiments. */
+function tuneRig(cam, params) {
+  const keys = { camy: 'y', camz: 'z', looky: 'lookY', focal: 'focal', cy: 'cy' };
+  let changed = false;
+  for (const [q, k] of Object.entries(keys)) {
+    if (params.get(q) != null) {
+      cam[k] = Number(params.get(q));
+      changed = true;
+    }
+  }
+  if (changed) applyAim(cam);
+}

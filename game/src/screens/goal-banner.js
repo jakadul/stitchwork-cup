@@ -23,9 +23,9 @@ export function drawGoalBanner(ctx, state) {
   outlined(ctx, `GOAL! ${stadium} ERUPTS`, 512, 108, Math.round(38 * pulse), '#ffffff', '#0a1020');
 
   // Sleek plain-English football telemetry card cleanly beneath the celebration headline.
-  const boost = Math.min(60, (b.stitches ?? 0) * 10);
+  const load = shotLoad(b.stitches ?? 0).label;
   const line = b.stitches > 0
-    ? `${b.minute}' ${b.scorer.toUpperCase()} · ${b.stitches}-PASS MOVE (+${boost}% SHOT) · RISES ${riseM} m · ${speed} km/h · CROWD ${db} dB`
+    ? `${b.minute}' ${b.scorer.toUpperCase()} · ${b.stitches}-STITCH MOVE (SHOT ${load}) · RISES ${riseM} m · ${speed} km/h · CROWD ${db} dB`
     : `${b.minute}' ${b.scorer.toUpperCase()} · RISES ${riseM} m · ${speed} km/h · CROWD ${db} dB`;
   ctx.font = '900 12px "Trebuchet MS", sans-serif';
   const w = Math.min(760, ctx.measureText(line).width + 32);

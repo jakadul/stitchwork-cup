@@ -1,6 +1,6 @@
 // In-match tactical board overlay (Key T): clean frosted pitch diagram showing live formation shape,
 // thread doctrine cards (1-4), formation switcher (5-8), and remaining bench substitutions (B).
-import { panel, text, outlined } from '../hud/hud-text.js';
+import { panel, text, outlined, fitText } from '../hud/hud-text.js';
 import { TACTIC_ORDER, tacticFor } from '../ai/team-tactics.js';
 import { FORMATION_NAMES, formationSlots } from '../teams/formations.js';
 import { DOCTRINES } from './thread-doctrine.js';
@@ -63,7 +63,7 @@ export function drawTacticsOverlay(ctx, state) {
     const doc = DOCTRINES[name];
     panel(ctx, 162, y, 360, 64, on ? 'rgba(255,210,58,0.2)' : 'rgba(255,255,255,0.06)', on ? '#ffd23a' : 'rgba(255,255,255,0.12)');
     text(ctx, `${i + 1} · ${name}`, 178, y + 22, 16, on ? '#ffd23a' : '#ffffff', 'left', 900);
-    text(ctx, doc.tagline.toUpperCase(), 178, y + 45, 10, '#cfd6e6', 'left', 700);
+    fitText(ctx, doc.tagline.toUpperCase(), 178, y + 45, 10, 330, '#cfd6e6', 'left', 700);
   });
   text(ctx, '10 FORMATIONS (CLICK OR KEYS 5-9)', 548, 154, 11.5, '#9fb0cc', 'left', 900);
   FORMATION_NAMES.forEach((name, i) => {

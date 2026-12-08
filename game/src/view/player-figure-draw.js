@@ -24,8 +24,8 @@ export function drawPlayer(ctx, cam, p, kit, opts = {}) {
   }
   const foot = project(cam, p.x, p.y, 0);
   const rawS = foot.s;
-  // Boost sprite presence slightly in wide bowl view so every kit & squad number reads crisply.
-  const s = rawS < 11 ? rawS * (1 + (11 - rawS) * 0.085) : rawS;
+  // Boost sprite presence in the wide bowl view so every kit & squad number reads crisply.
+  const s = rawS < 12 ? rawS * (1 + (12 - rawS) * 0.14) : rawS;
   if (foot.x < -40 || foot.x > 1064) return;
   const h = 2.48 * s;
   const down = p.stun > 0 ? 0.5 : 1;

@@ -100,5 +100,5 @@ export function drawTitle(ctx, menu, t) {
   text(ctx, 'S · SHOOTOUT', 930, 107, 12, '#ffd8cf', 'center', 900);
   panel(ctx, 860, 128, 140, 30, 'rgba(95,224,122,0.2)', '#5fe07a');
   text(ctx, 'D · 12 DRILLS', 930, 143, 12, '#c8ffd4', 'center', 900);
-  text(ctx, CONTENT_COUNT_STRIP, 512, 614, 10.6, '#ffd23a', 'center', 900);
+  text(ctx, CONTENT_COUNT_STRIP, 512, 614, 10, '#ffd23a', 'center', 900);
 }

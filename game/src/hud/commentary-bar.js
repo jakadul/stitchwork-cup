@@ -1,5 +1,5 @@
-// The live commentary broadcast bar: one vivid line behind a red LIVE badge, docked cleanly
-// directly above the bottom control bar so it never collides with the breath card or radar.
+// The live commentary broadcast bar: one vivid line behind a red LIVE badge, sewn onto the grass
+// apron between the near touchline and the dock, as wide as the dock itself.
 import { panel, text } from './hud-text.js';
 import { currentLine, SHOW } from '../commentary/commentator.js';
 
@@ -11,9 +11,9 @@ export function drawCommentary(ctx, state) {
   const alpha = Math.min(1, age * 4, (SHOW - age) * 1.5);
   ctx.save();
   ctx.globalAlpha = Math.max(0, alpha);
-  const x = 256;
-  const y = 552;
-  const w = 572;
+  const x = 104;
+  const y = 508;
+  const w = 786;
   const h = 26;
   panel(ctx, x, y, w, h, 'rgba(10,15,30,0.9)', 'rgba(255,255,255,0.16)');
   ctx.fillStyle = '#e8432e';

@@ -38,6 +38,11 @@ export function cycleCameraMode(cam) {
   return cam.mode;
 }
 
+/** Re-aims a camera whose position or look point was set by hand. */
+export function applyAim(cam) {
+  aimCamera(cam);
+}
+
 function aimCamera(cam) {
   const th = Math.atan2(cam.z, cam.lookY - cam.y);
   cam.cos = Math.cos(th);

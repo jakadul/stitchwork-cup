@@ -1,7 +1,11 @@
-// Calm, readable five-slot football dock (MOVE · PASS · PRESS · SHOOT · STAMINA) paired with
-// a tidy corner radar and a crisp single-line scope strip along the bottom edge — zero jargon,
-// zero pitch obstruction, instant readability at any viewing scale.
-import { panel, text } from './hud-text.js';
+// The sewn dock under the near touchline: five stitched patches (STITCHES · PASS · PRESS · SHOOT ·
+// STAMINA) that read the loom live — stitches sewn so far, the knot the next pass would tie, threads
+// snapped by our press, the load on the next shot and the carrier's breath — plus a corner radar and
+// the scope strip along the bottom edge.
+import { panel, text, crossStitch } from './hud-text.js';
+import { shotLoad, keeperHoldChance } from '../thread/stitch-shot-charge.js';
+import { STADIUMS } from '../stadiums/stadium-list.js';
+import { BADGES } from '../records/stitch-badges.js';
 import { stitchesFor, MAX_STITCHES } from '../thread/pass-thread-loom.js';
 import { previewStitchLink } from '../thread/stitch-links.js';
 import { analyzePressTrap } from '../press/press-trap.js';
@@ -13,10 +17,10 @@ import { FORMATION_NAMES } from '../teams/formations.js';
 import { STITCH_LINK_TYPES } from '../thread/stitch-links.js';
 import { NAMED_MOVES } from '../thread/named-moves.js';
 import { DRILLS } from '../training/weave-drills.js';
-import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
 
+// What the loom holds, counted from the data itself, rule first.
 export const CONTENT_COUNT_STRIP =
-  `${CLUBS.length} clubs · ${CLUBS.length * 16} players · ${FORMATION_NAMES.length} formations · ${STITCH_LINK_TYPES.length} pass types · 3-division league + cup + shootouts · ${NAMED_MOVES.length} named moves · ${DRILLS.length} drills · ${MATCH_SCENARIOS.length} scenarios · 500+ commentary lines`;
+  `6 STITCHES LOAD A x2.2 ROCKET · TACKLES SNAP THE THREAD · ${CLUBS.length} CLUBS · 3 DIVISIONS · ${CLUBS.length * 16} PLAYERS · CUP + SHOOTOUTS · ${NAMED_MOVES.length} NAMED MOVES · ${STADIUMS.length} GROUNDS · ${BADGES.length} BADGES`;
 
 function keyCap(ctx, x, y, label) {
   ctx.font = '900 10px "Trebuchet MS", sans-serif';
@@ -73,23 +77,19 @@ export function drawActionDock(ctx, state) {
   const activeThread = state.phase === 'goal' && state.shotThread && state.shotThread.side === human ? state.shotThread : state.thread;
   const s = stitchesFor(activeThread, human);
   const press = state.pressInfo ?? analyzePressTrap(state);
-  const boostPct = Math.min(60, s * 10);
+  const load = shotLoad(s);
 
   // Calm, centered 5-slot football dock sitting cleanly below the near touchline (y = 540..606).
   const y = 540;
   const h = 66;
 
-  // Slot 1: MOVE (passes chained + golden stitch pips)
+  // Slot 1: STITCHES (passes sewn into this move, one cross-stitch each)
   const x1 = 104;
-  panel(ctx, x1, y, 132, h, 'rgba(10,16,28,0.95)', s >= 3 ? '#ffd23a' : 'rgba(255,255,255,0.22)');
-  text(ctx, 'MOVE', x1 + 66, y + 13, 10.5, '#cbd6e8', 'center', 900);
-  text(ctx, String(s), x1 + 66, y + 34, 24, '#ffd23a', 'center', 900);
-  for (let i = 0; i < MAX_STITCHES; i++) {
-    ctx.fillStyle = i < s ? '#ffd23a' : 'rgba(255,255,255,0.2)';
-    ctx.beginPath();
-    ctx.arc(x1 + 21 + i * 18, y + 54, 4.8, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  const gold = THREAD_COLOURS[human];
+  panel(ctx, x1, y, 132, h, 'rgba(10,16,28,0.95)', s >= 3 ? gold : 'rgba(255,255,255,0.22)');
+  text(ctx, 'STITCHES', x1 + 66, y + 14, 10.5, '#cbd6e8', 'center', 900);
+  text(ctx, `${s}/${MAX_STITCHES}`, x1 + 66, y + 34, 21, gold, 'center', 900);
+  for (let i = 0; i < MAX_STITCHES; i++) crossStitch(ctx, x1 + 21 + i * 18, y + 54, 4, gold, i < s);
 
   // Slot 2: LMB PASS (clean pass type preview)
   const x2 = x1 + 140;
@@ -98,7 +98,7 @@ export function drawActionDock(ctx, state) {
   text(ctx, 'PASS', x2 + 10, y + 36, 15.5, '#ffffff', 'left', 900);
   const mate = sel && state.ball.owner === sel ? mateNearestAim(state, sel) : null;
   const linkName = mate ? previewStitchLink(state, sel, mate).label.toLowerCase() : 'open lane';
-  const passSub = linkName === 'switch' ? 'switch of play' : linkName === 'through' ? 'through ball' : linkName === 'one-two' ? 'one-two pass' : linkName;
+  const passSub = linkName === 'open lane' ? 'open lane · +1 stitch' : `${linkName} · +1 stitch`;
   text(ctx, passSub, x2 + 10, y + 54, 11.5, '#ffd23a', 'left', 800);
 
   // Slot 3: E PRESS (turnovers won back / live press state)
@@ -107,7 +107,7 @@ export function drawActionDock(ctx, state) {
   panel(ctx, x3, y, 146, h, 'rgba(10,16,28,0.95)', trapLive ? '#ff6b5a' : 'rgba(255,255,255,0.18)');
   keyCap(ctx, x3 + 10, y + 8, 'E');
   text(ctx, 'PRESS', x3 + 10, y + 36, 15.5, '#ffffff', 'left', 900);
-  const pressSub = trapLive ? `${Math.max(2, press.cutLanes.length)} lanes cut` : `${press.wonBack} won back`;
+  const pressSub = trapLive ? `trap set · ${Math.max(2, press.cutLanes.length)} lanes cut` : `${press.wonBack} threads snapped`;
   text(ctx, pressSub, x3 + 10, y + 54, 11.5, trapLive ? '#ff8b7d' : '#ffd23a', 'left', 800);
 
   // Slot 4: RMB SHOOT (clean plain-English shot bonus from the pass move!)
@@ -115,8 +115,11 @@ export function drawActionDock(ctx, state) {
   panel(ctx, x4, y, 168, h, 'rgba(10,16,28,0.95)', s >= 4 ? '#ffd23a' : 'rgba(255,255,255,0.18)');
   const kw4 = keyCap(ctx, x4 + 10, y + 12, 'RMB');
   text(ctx, 'SHOOT', x4 + 16 + kw4, y + 20.5, 15.5, '#ffffff', 'left', 900);
-  const shootSub = s > 0 ? `+${boostPct}% from move` : 'pass to charge';
-  text(ctx, shootSub, x4 + 10, y + 48, 12.5, s >= 3 ? '#ffd23a' : '#cfd9eb', 'left', 900);
+  const shootSub = s > 0 ? `x${load.mult.toFixed(1)} power · ${s} passes` : 'x1.0 · pass first';
+  text(ctx, shootSub, x4 + 10, y + 44, 12.5, s >= 3 ? gold : '#cfd9eb', 'left', 900);
+  const hold = Math.round(keeperHoldChance(s, 22) * 100);
+  const plain = Math.round(keeperHoldChance(0, 22) * 100);
+  text(ctx, s > 0 ? `keeper ${hold}% · unloaded ${plain}%` : `keeper holds ${plain}% from 22 m`, x4 + 10, y + 57, 9.5, '#aebbd2', 'left', 800);
 
   // Slot 5: SHIFT STAMINA (clean percentage + green stamina bar)
   const x5 = x4 + 176;
@@ -142,5 +145,5 @@ export function drawActionDock(ctx, state) {
   // Single-line full content-count strip along the very bottom edge.
   ctx.fillStyle = 'rgba(7,11,22,0.96)';
   ctx.fillRect(0, 614, 1024, 26);
-  text(ctx, CONTENT_COUNT_STRIP, 512, 627.5, 10.6, '#eef2fa', 'center', 800);
+  text(ctx, CONTENT_COUNT_STRIP, 512, 627.5, 10, '#eef2fa', 'center', 800);
 }

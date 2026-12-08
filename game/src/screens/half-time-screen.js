@@ -4,6 +4,7 @@ import { panel, text, outlined, kitChip } from '../hud/hud-text.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
 import { talksFor } from '../match/half-time-talk.js';
 import { derbyTag } from '../season/club-rivalries.js';
+import { CONTENT_COUNT_STRIP } from '../hud/action-dock-hud.js';
 
 export function talkAreas() {
   return [0, 1].map((i) => ({ x: 152 + i * 370, y: 404, w: 350, h: 104, i }));
@@ -57,5 +58,5 @@ export function drawHalfTime(ctx, state) {
     text(ctx, 'TEAM TALK · PRESS 1 OR 2  ·  T FOR LIVE TACTICS  ·  B FOR SUBSTITUTION', 512, 534, 12.5, '#ffd23a', 'center', 900);
   }
   text(ctx, 'ENTER · SECOND HALF', 512, 566, 18, '#ffffff', 'center', 900);
-  text(ctx, '16 CLUBS · 256 NAMED PLAYERS · 8 GROUNDS · 8 DERBIES · 4 FORMATIONS · 4 TACTICS · CUP + LEAGUE + SHOOTOUT', 512, 608, 11.5, '#9fb0cc', 'center', 800);
+  text(ctx, CONTENT_COUNT_STRIP, 512, 608, 10, '#9fb0cc', 'center', 800);
 }

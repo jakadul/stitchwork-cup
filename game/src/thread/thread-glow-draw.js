@@ -1,5 +1,5 @@
-// Draws the woven thread cleanly on the grass: a taut golden/cyan stitched path from knot to knot,
-// crisp numbered knots, compact named stitch-link pills (PASS, ONE-TWO, SWITCH, THROUGH, WALL),
+// Draws the woven thread cleanly on the grass: a taut golden/cyan stitched path that fades from the
+// newest stitch back to the first, sewn beads with the newest knot numbered, compact named stitch-link pills (PASS, ONE-TWO, SWITCH, THROUGH, WALL),
 // and red broken ends where an opponent snapped a move.
 import { project } from '../view/broadcast-camera.js';
 import { frayProgress } from './fray-on-hold.js';
@@ -15,7 +15,7 @@ function strokePath(ctx, pts, width, color) {
 }
 
 function knot(ctx, p, num, color, big) {
-  const r = Math.max(6.5, p.s * (big ? 0.62 : 0.48));
+  const r = Math.max(5.5, p.s * (big ? 0.56 : 0.42));
   ctx.fillStyle = 'rgba(10,14,28,0.92)';
   ctx.beginPath();
   ctx.ellipse(p.x, p.y, r, r * 0.82, 0, 0, Math.PI * 2);
@@ -28,6 +28,20 @@ function knot(ctx, p, num, color, big) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(num), p.x, p.y + 0.5);
+}
+
+function bead(ctx, p, color, alpha) {
+  const r = Math.max(2.6, p.s * 0.2);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = 'rgba(10,14,28,0.85)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y, r, r * 0.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawLinkPill(ctx, a, b, link) {
@@ -65,15 +79,23 @@ export function drawThread(ctx, cam, state) {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  // Clean dark under-stroke so the woven thread pops off bright emerald turf without blurring.
-  ctx.globalAlpha = 0.45 * flicker;
-  strokePath(ctx, pts, 5.5, '#0b1220');
-  ctx.globalAlpha = 0.92 * flicker;
-  strokePath(ctx, pts, 2.8, color);
-  ctx.globalAlpha = 0.85;
-  ctx.setLineDash([4, 6]);
-  strokePath(ctx, pts, 1.1, '#ffffff');
-  ctx.setLineDash([]);
+  // The thread fades back along its length: the newest stitches burn bright, the oldest are a faint
+  // trace on the turf, so the move reads at a glance without hiding the play under it.
+  const segs = pts.length - 1;
+  for (let i = 0; i < segs; i++) {
+    const age = segs - 1 - i;
+    const a = Math.max(0.3, 1 - age * 0.16) * flicker;
+    const seg = [pts[i], pts[i + 1]];
+    ctx.globalAlpha = 0.32 * a;
+    strokePath(ctx, seg, 4.4, '#0b1220');
+    ctx.globalAlpha = 0.95 * a;
+    strokePath(ctx, seg, 2.3, color);
+    ctx.globalAlpha = 0.8 * a;
+    ctx.setLineDash([4, 6]);
+    strokePath(ctx, seg, 1, '#ffffff');
+    ctx.setLineDash([]);
+  }
+  ctx.globalAlpha = 1;
   // Collision-free link pills: show at most 2 well-spaced tags clear of players so play stays crisp.
   const placed = [];
   const playerPts = state.players.filter((p) => !p.sentOff).map((p) => project(cam, p.x, p.y, 1.1));
@@ -90,8 +112,12 @@ export function drawThread(ctx, cam, state) {
     drawLinkPill(ctx, a, b, n.link);
     placed.push({ x: mx, y: my });
   }
+  // Only the newest knot carries its number; earlier knots are small sewn beads.
+  const lastI = th.nodes.length - 1;
   th.nodes.forEach((n, i) => {
-    if (n.num > 0) knot(ctx, pts[i], n.num, color, i === th.nodes.length - 1);
+    if (n.num <= 0) return;
+    if (i === lastI) knot(ctx, pts[i], n.num, color, true);
+    else bead(ctx, pts[i], color, Math.max(0.35, 1 - (lastI - i) * 0.16));
   });
   ctx.restore();
   drawSnaps(ctx, cam, state);

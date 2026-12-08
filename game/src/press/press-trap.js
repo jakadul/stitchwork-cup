@@ -1,6 +1,6 @@
 // Real-time pressing trap analyzer and on-pitch overlay: counts active pressers closing on the
 // ball carrier, calculates shadowed passing lanes, forecasts team leg fatigue, and draws crisp
-// 2-MAN PRESS / PRESS TRAP indicators directly on the pitch.
+// PRESS TRAP / THREAD AT RISK indicators directly on the pitch.
 import { project } from '../view/broadcast-camera.js';
 import { laneShadow } from './pass-lane-shadow.js';
 import { matchMinute } from '../match/match-state.js';
@@ -53,7 +53,7 @@ export function analyzePressTrap(state) {
   };
 }
 
-/** Draws subtle pressing rings, cut pass-lane lines, and compact 2-MAN PRESS badge on the pitch. */
+/** Draws subtle pressing rings, cut pass-lane lines, and compact press-trap badge on the pitch. */
 export function drawPressOverlay(ctx, cam, state, opts = {}) {
   const info = state.pressInfo ?? analyzePressTrap(state);
   const carrier = state.ball.owner;
@@ -108,8 +108,8 @@ export function drawPressOverlay(ctx, cam, state, opts = {}) {
   // Compact crisp callout pill safely clear of the carrier's name badge.
   const n = Math.max(2, info.pressers.length);
   const label = weArePressing
-    ? `${n}-MAN PRESS TRAP · ${Math.max(2, info.cutLanes.length)} LANES CUT`
-    : `${n}-MAN PRESS`;
+    ? `PRESS TRAP · ${n} ON HIM · ${Math.max(2, info.cutLanes.length)} LANES CUT`
+    : `${n} PRESSING · THREAD AT RISK`;
   ctx.font = '900 11.5px "Trebuchet MS", sans-serif';
   const pw = ctx.measureText(label).width + 18;
   const px = Math.max(12, Math.min(1012 - pw, c.x - pw / 2));

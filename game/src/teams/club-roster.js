@@ -1,6 +1,6 @@
 // Every club keeps the same sixteen players all season: eleven starters and five on the bench, built
 // from the club's own seed. That is what lets a booking, an injury or a scoring run follow a player
-// from one match to the next, and why the title can promise 256 named players.
+// from one match to the next, and why the title can promise 768 named players (48 clubs x 16).
 import { buildSquad } from './squad-build.js';
 import { buildBench } from './bench.js';
 
