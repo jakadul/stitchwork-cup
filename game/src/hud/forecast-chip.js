@@ -3,7 +3,7 @@
 import { panel, text } from './hud-text.js';
 import { forecastText } from '../stadiums/weather-front.js';
 
-export function drawForecastChip(ctx, state, x = 16, y = 94) {
+export function drawForecastChip(ctx, state, x = 16, y = 118) {
   const line = forecastText(state);
   if (!line) return;
   const w = 26 + line.length * 8.2;

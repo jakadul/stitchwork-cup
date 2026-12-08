@@ -13,6 +13,7 @@ import { drawRain, drawDuskTint } from './weather-draw.js';
 import { drawFloodlightGlow } from './floodlight-glow.js';
 import { drawForecastChip } from '../hud/forecast-chip.js';
 import { drawCoachBanner } from '../hud/coach-banner.js';
+import { drawLiveStats } from '../hud/live-stats-strip.js';
 import { drawScoreboard } from '../hud/scoreboard-hud.js';
 import { drawThreadMeter } from '../hud/thread-meter-hud.js';
 import { drawBreathCard } from '../hud/breath-hud.js';
@@ -60,6 +61,7 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   if (opts.hud === false) return;
   drawScoreboard(ctx, state);
   drawThreadMeter(ctx, state);
+  drawLiveStats(ctx, state);
   if (state.phase === 'kickoff' && state.half === 1 && state.goals.length === 0) return drawMatchIntro(ctx, state);
   drawBreathCard(ctx, state);
   if (!state.banner) drawCoachBanner(ctx, state);

@@ -1,7 +1,10 @@
 // The radar, bottom right: the whole pitch from above with both sides as dots, the ball, and the live
-// thread, so the shape of a move is readable even when the camera shows only part of it.
+// thread, so the shape of a move is readable even when the camera shows only part of it; above it, each
+// side's formation and instructions.
 import { PITCH } from '../pitch/pitch-geometry.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
+import { tacticFor } from '../ai/team-tactics.js';
+import { text } from './hud-text.js';
 
 export function drawRadar(ctx, state) {
   const w = 168;
@@ -44,4 +47,15 @@ export function drawRadar(ctx, state) {
   ctx.beginPath();
   ctx.arc(sx(state.ball.x), sy(state.ball.y), 2.5, 0, Math.PI * 2);
   ctx.fill();
+  drawShapeLabel(ctx, state, x + w, y);
+}
+
+/** Above the radar: each side's formation and instructions, "KEL 4-3-3 WEAVE v GUL 4-4-2 HIGH PRESS". */
+function drawShapeLabel(ctx, state, right, top) {
+  const line = state.teams.map((t, i) => `${t.club.short} ${t.club.formation} ${tacticFor(state, i).name}`).join('  v  ');
+  ctx.font = '900 10px "Trebuchet MS", sans-serif';
+  const w = ctx.measureText(line).width + 16;
+  ctx.fillStyle = 'rgba(12,16,32,0.88)';
+  ctx.fillRect(right - w, top - 20, w, 18);
+  text(ctx, line, right - w / 2, top - 11, 10, '#ffd23a', 'center', 900);
 }

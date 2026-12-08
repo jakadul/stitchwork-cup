@@ -4,6 +4,7 @@ import { lineFor } from './commentary-lines.js';
 
 const PRIORITY = { goal: 9, card: 7, weather: 6, injury: 5, chip: 6, save: 4, foul: 4, thread: 5, snap: 5, offside: 4, advantage: 4, corner: 3, shot: 3, counter: 2, feint: 2, sub: 2 };
 const HOLD = 3.8;
+export const SHOW = 9;
 
 export function createCommentary() {
   return { text: null, t: -99, seen: 0, priority: 0, said: 0 };
@@ -36,6 +37,6 @@ export function updateCommentary(state) {
 /** The line to show right now, or null. */
 export function currentLine(state) {
   const c = state.commentary;
-  if (!c || !c.text || state.t - c.t > HOLD) return null;
+  if (!c || !c.text || state.t - c.t > SHOW) return null;
   return c.text;
 }

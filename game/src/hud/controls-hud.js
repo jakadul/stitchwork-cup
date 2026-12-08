@@ -1,20 +1,18 @@
-// The key reminder along the bottom edge, in small caps between the player card and the radar.
+// The key reminder along the bottom edge, two rows in small caps between the player card and the radar.
 import { text } from './hud-text.js';
 
-const KEYS = [
-  ['WASD', 'RUN'],
-  ['SHIFT', 'SPRINT'],
-  ['CLICK', 'PASS'],
-  ['R-CLICK/F', 'SHOOT'],
-  ['E', 'PRESS'],
-  ['R', 'ONE-TWO'],
-  ['Q', 'SWITCH'],
+const ROWS = [
+  [['WASD', 'RUN'], ['SHIFT', 'SPRINT'], ['CLICK', 'PASS'], ['R-CLICK/F', 'SHOOT'], ['E', 'PRESS']],
+  [['R', 'ONE-TWO'], ['X', 'FEINT'], ['C', 'CHIP'], ['Q', 'SWITCH'], ['P', 'PAUSE · T TACTICS']],
 ];
 
 export function drawControlsStrip(ctx) {
-  let x = 262;
-  const y = 617;
-  for (const [key, what] of KEYS) {
+  ROWS.forEach((keys, r) => drawRow(ctx, keys, 262, 600 + r * 22));
+}
+
+function drawRow(ctx, keys, x0, y) {
+  let x = x0;
+  for (const [key, what] of keys) {
     ctx.font = '800 11px "Trebuchet MS", sans-serif';
     const kw = ctx.measureText(key).width + 10;
     ctx.fillStyle = 'rgba(255,255,255,0.9)';
