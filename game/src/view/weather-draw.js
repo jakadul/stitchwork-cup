@@ -18,6 +18,6 @@ export function drawRain(ctx, weather, t) {
 
 export function drawDuskTint(ctx, weather) {
   if (!weather.dusk) return;
-  ctx.fillStyle = `rgba(15,20,60,${weather.dusk * 0.18})`;
+  ctx.fillStyle = `rgba(12,18,48,${weather.dusk * 0.055})`;
   ctx.fillRect(0, 0, 1024, 640);
 }

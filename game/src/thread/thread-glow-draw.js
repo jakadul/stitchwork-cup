@@ -1,6 +1,6 @@
-// Draws the thread on the grass: a glowing line from knot to knot in the passing side's thread colour,
-// numbered knots where each pass was received, the live end trailing to the ball, a flicker as a held
-// ball frays it, and broken red ends where an opponent snapped one.
+// Draws the woven thread cleanly on the grass: a taut golden/cyan stitched path from knot to knot,
+// crisp numbered knots, compact named stitch-link pills (PASS, ONE-TWO, SWITCH, THROUGH, WALL),
+// and red broken ends where an opponent snapped a move.
 import { project } from '../view/broadcast-camera.js';
 import { frayProgress } from './fray-on-hold.js';
 
@@ -15,19 +15,41 @@ function strokePath(ctx, pts, width, color) {
 }
 
 function knot(ctx, p, num, color, big) {
-  const r = Math.max(5.5, p.s * (big ? 0.56 : 0.44));
-  ctx.fillStyle = 'rgba(10,14,30,0.82)';
+  const r = Math.max(6.5, p.s * (big ? 0.62 : 0.48));
+  ctx.fillStyle = 'rgba(10,14,28,0.92)';
   ctx.beginPath();
-  ctx.ellipse(p.x, p.y, r, r * 0.78, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x, p.y, r, r * 0.82, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.fillStyle = color;
-  ctx.font = `800 ${Math.round(r * 1.15)}px "Trebuchet MS", sans-serif`;
+  ctx.font = `900 ${Math.round(r * 1.2)}px "Trebuchet MS", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(num), p.x, p.y + 0.5);
+}
+
+function drawLinkPill(ctx, a, b, link) {
+  if (!link || !link.label) return;
+  const dist = Math.hypot(b.x - a.x, b.y - a.y);
+  if (dist < 42) return;
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  ctx.font = '900 9.5px "Trebuchet MS", sans-serif';
+  const w = ctx.measureText(link.label).width + 10;
+  const h = 15;
+  ctx.fillStyle = link.bg ?? '#2f9e44';
+  ctx.beginPath();
+  ctx.roundRect(mx - w / 2, my - h / 2, w, h, 3);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(10,14,28,0.85)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = link.fg ?? '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(link.label, mx, my + 0.5);
 }
 
 /** The live thread, plus the shot thread while a loaded shot is in the air. */
@@ -40,39 +62,68 @@ export function drawThread(ctx, cam, state) {
   pts.push(project(cam, end.x, end.y, th === state.shotThread ? end.z + 0.11 : 0.05));
   const fray = th === state.thread ? frayProgress(th, state.t) : 0;
   const flicker = fray > 0.6 ? 0.5 + 0.5 * Math.sin(state.t * 30) : 1;
+  ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.globalAlpha = 0.24 * flicker;
-  strokePath(ctx, pts, 9, color);
-  ctx.globalAlpha = 0.8 * flicker;
-  strokePath(ctx, pts, 3, color);
-  ctx.globalAlpha = 0.9;
+  // Clean dark under-stroke so the woven thread pops off bright emerald turf without blurring.
+  ctx.globalAlpha = 0.45 * flicker;
+  strokePath(ctx, pts, 5.5, '#0b1220');
+  ctx.globalAlpha = 0.92 * flicker;
+  strokePath(ctx, pts, 2.8, color);
+  ctx.globalAlpha = 0.85;
   ctx.setLineDash([4, 6]);
-  strokePath(ctx, pts, 1.2, '#ffffff');
+  strokePath(ctx, pts, 1.1, '#ffffff');
   ctx.setLineDash([]);
+  // Collision-free link pills: show at most 2 well-spaced tags clear of players so play stays crisp.
+  const placed = [];
+  const playerPts = state.players.filter((p) => !p.sentOff).map((p) => project(cam, p.x, p.y, 1.1));
+  for (let i = 1; i < th.nodes.length; i++) {
+    const n = th.nodes[i];
+    if (!n.link || n.link.id === 'PASS' || placed.length >= 2) continue;
+    const a = pts[i - 1];
+    const b = pts[i];
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 76) continue;
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2;
+    if (placed.some((p) => Math.hypot(p.x - mx, p.y - my) < 92)) continue;
+    if (playerPts.some((pp) => Math.hypot(pp.x - mx, pp.y - my) < 28)) continue;
+    drawLinkPill(ctx, a, b, n.link);
+    placed.push({ x: mx, y: my });
+  }
   th.nodes.forEach((n, i) => {
     if (n.num > 0) knot(ctx, pts[i], n.num, color, i === th.nodes.length - 1);
   });
-  ctx.globalAlpha = 1;
-  ctx.lineCap = 'butt';
+  ctx.restore();
   drawSnaps(ctx, cam, state);
 }
 
 function drawSnaps(ctx, cam, state) {
   for (const s of state.snaps) {
     const age = state.t - s.t;
-    if (age > 2.2 || !s.nodes || s.nodes.length < 1) continue;
-    ctx.globalAlpha = Math.max(0, 1 - age / 2.2);
+    if (age > 2.4 || !s.nodes || s.nodes.length < 1) continue;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - age / 2.4);
     const pts = s.nodes.map((n) => project(cam, n.x, n.y, 0.05));
     const c = project(cam, s.x ?? s.nodes[s.nodes.length - 1].x, s.y ?? s.nodes[s.nodes.length - 1].y, 0.05);
     pts.push(c);
-    ctx.setLineDash([3, 7]);
-    strokePath(ctx, pts, 3, '#ff4d4d');
+    ctx.setLineDash([4, 6]);
+    strokePath(ctx, pts, 3.2, '#ff4d4d');
     ctx.setLineDash([]);
-    ctx.fillStyle = '#ff4d4d';
-    ctx.font = '800 15px "Trebuchet MS", sans-serif';
+    const tag = `THREAD SNAPPED ×${s.stitches}`;
+    ctx.font = '900 12px "Trebuchet MS", sans-serif';
+    const w = ctx.measureText(tag).width + 14;
+    const py = c.y - 30 - age * 8;
+    ctx.fillStyle = 'rgba(205,36,36,0.94)';
+    ctx.beginPath();
+    ctx.roundRect(c.x - w / 2, py - 11, w, 20, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#ffd23a';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
-    ctx.fillText(`SNAP ×${s.stitches}`, c.x, c.y - 26 - age * 10);
-    ctx.globalAlpha = 1;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag, c.x, py - 0.5);
+    ctx.restore();
   }
 }

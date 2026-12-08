@@ -12,6 +12,7 @@ const ACTION_KEYS = {
   KeyR: 'onetwo',
   KeyX: 'feint',
   KeyC: 'chip',
+  KeyG: 'cam',
   Escape: 'pause',
   KeyP: 'pause',
   Enter: 'confirm',

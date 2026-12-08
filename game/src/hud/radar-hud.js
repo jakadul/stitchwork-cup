@@ -1,20 +1,20 @@
-// The radar, bottom right: the whole pitch from above with both sides as dots, the ball, and the live
-// thread, so the shape of a move is readable even when the camera shows only part of it; above it, each
-// side's formation and instructions.
+// Top-right tactical radar: positioned cleanly over the upper-right stadium roof so ZERO pixels
+// of the playing pitch or bottom dock are obstructed, paired with live possession, shots & xG.
 import { PITCH } from '../pitch/pitch-geometry.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
-import { tacticFor } from '../ai/team-tactics.js';
+import { possessionShare } from '../thread/thread-ledger.js';
+import { sideXg } from '../stats/expected-goals.js';
 import { text } from './hud-text.js';
 
 export function drawRadar(ctx, state) {
-  const w = 168;
-  const h = 108;
-  const x = 1024 - w - 16;
-  const y = 640 - h - 14;
-  ctx.fillStyle = 'rgba(20,60,30,0.85)';
+  const w = 180;
+  const h = 68;
+  const x = 1024 - w - 12;
+  const y = 8;
+  ctx.fillStyle = 'rgba(18,64,34,0.92)';
   ctx.fillRect(x, y, w, h);
-  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 1.2;
   ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   const sx = (px) => x + (px / PITCH.length) * w;
   const sy = (py) => y + h - (py / PITCH.width) * h;
@@ -37,25 +37,25 @@ export function drawRadar(ctx, state) {
     ctx.fillStyle = team.kit.shirt;
     for (const p of team.players) {
       ctx.beginPath();
-      ctx.arc(sx(p.x), sy(p.y), p === state.selected ? 4 : 3, 0, Math.PI * 2);
+      ctx.arc(sx(p.x), sy(p.y), p === state.selected ? 3.8 : 2.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = p === state.selected ? '#ffd23a' : 'rgba(0,0,0,0.6)';
+      ctx.strokeStyle = p === state.selected ? '#ffd23a' : 'rgba(0,0,0,0.65)';
+      ctx.lineWidth = 1;
       ctx.stroke();
     }
   }
   ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.arc(sx(state.ball.x), sy(state.ball.y), 2.5, 0, Math.PI * 2);
+  ctx.arc(sx(state.ball.x), sy(state.ball.y), 2.4, 0, Math.PI * 2);
   ctx.fill();
-  drawShapeLabel(ctx, state, x + w, y);
-}
 
-/** Above the radar: each side's formation and instructions, "KEL 4-3-3 WEAVE v GUL 4-4-2 HIGH PRESS". */
-function drawShapeLabel(ctx, state, right, top) {
-  const line = state.teams.map((t, i) => `${t.club.short} ${t.club.formation} ${tacticFor(state, i).name}`).join('  v  ');
-  ctx.font = '900 10px "Trebuchet MS", sans-serif';
-  const w = ctx.measureText(line).width + 16;
-  ctx.fillStyle = 'rgba(12,16,32,0.88)';
-  ctx.fillRect(right - w, top - 20, w, 18);
-  text(ctx, line, right - w / 2, top - 11, 10, '#ffd23a', 'center', 900);
+  // Compact stat strip immediately under the radar.
+  const pos = Math.round(possessionShare(state.ledger) * 100);
+  const s0 = state.ledger[0].shots;
+  const s1 = state.ledger[1].shots;
+  const xg0 = sideXg(state, 0).thread.toFixed(1);
+  const xg1 = sideXg(state, 1).thread.toFixed(1);
+  ctx.fillStyle = 'rgba(9,14,28,0.92)';
+  ctx.fillRect(x, y + h, w, 17);
+  text(ctx, `BALL ${pos}% · SH ${s0}-${s1} · xG ${xg0}-${xg1}`, x + w / 2, y + h + 8.5, 9, '#ffd23a', 'center', 900);
 }

@@ -23,10 +23,10 @@ export function newMatch(app, { attract = false, cupRound = null, home = null, a
   return state;
 }
 
-/** The wide line-up before the first whistle, close on a goal and its replay, else the broadcast shot. */
+/** The wide line-up before the first whistle, close on a goal and its replay, else the active camera mode. */
 export function cameraShotFor(m) {
   if (m.replay && !m.replay.done) return 'close';
   if (m.phase === 'goal') return 'close';
   if (m.phase === 'kickoff' && m.half === 1 && m.goals.length === 0) return 'intro';
-  return 'wide';
+  return null;
 }

@@ -22,27 +22,27 @@ export function drawAim(ctx, cam, state) {
   if (mate) {
     const shadow = laneShadow(p, mate, state.teams[1 - p.side].players);
     const to = project(cam, mate.x, mate.y, 0.06);
-    const col = shadow > 0.45 ? 'rgba(255,95,85,0.92)' : 'rgba(110,255,155,0.95)';
+    const col = shadow > 0.45 ? 'rgba(255,95,85,0.94)' : 'rgba(255,214,68,0.96)';
     ctx.strokeStyle = col;
-    ctx.lineWidth = 3;
-    ctx.setLineDash([9, 6]);
+    ctx.lineWidth = 4.2;
+    ctx.setLineDash([10, 6]);
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x, to.y);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath();
-    ctx.ellipse(to.x, to.y, to.s * 0.78, to.s * 0.34, 0, 0, Math.PI * 2);
+    ctx.ellipse(to.x, to.y, Math.max(10, to.s * 0.95), Math.max(5, to.s * 0.42), 0, 0, Math.PI * 2);
     ctx.stroke();
-    // Crisp directional chevron near target teammate so player-aimed pass reads instantly.
+    // Bold directional pass arrowhead so controllable play reads immediately.
     const ang = Math.atan2(to.y - from.y, to.x - from.x);
-    const ax = to.x - Math.cos(ang) * 14;
-    const ay = to.y - Math.sin(ang) * 14;
+    const ax = to.x - Math.cos(ang) * 16;
+    const ay = to.y - Math.sin(ang) * 16;
     ctx.fillStyle = col;
     ctx.beginPath();
-    ctx.moveTo(ax + Math.cos(ang) * 8, ay + Math.sin(ang) * 8);
-    ctx.lineTo(ax + Math.cos(ang + 2.45) * 7, ay + Math.sin(ang + 2.45) * 7);
-    ctx.lineTo(ax + Math.cos(ang - 2.45) * 7, ay + Math.sin(ang - 2.45) * 7);
+    ctx.moveTo(ax + Math.cos(ang) * 11, ay + Math.sin(ang) * 11);
+    ctx.lineTo(ax + Math.cos(ang + 2.4) * 9, ay + Math.sin(ang + 2.4) * 9);
+    ctx.lineTo(ax + Math.cos(ang - 2.4) * 9, ay + Math.sin(ang - 2.4) * 9);
     ctx.closePath();
     ctx.fill();
   }

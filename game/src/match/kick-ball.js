@@ -7,6 +7,7 @@ import { shotLoad } from '../thread/stitch-shot-charge.js';
 import { playSound, pushTicker } from './match-state.js';
 import { isOffsidePass } from '../rules/offside-flag.js';
 import { breakWall } from '../set-pieces/free-kick-wall.js';
+import { startShotTelemetry } from '../ball/shot-telemetry.js';
 import { emit } from './match-events.js';
 
 function release(state, kicker) {
@@ -48,6 +49,7 @@ export function kickShot(state, kicker, aimPoint) {
   ball.vy = v.vy;
   ball.vz = v.vz;
   ball.spin = v.spin;
+  startShotTelemetry(state, kicker, stitches, v.vx, v.vy, v.vz);
   const spent = cutThread(state.thread, 'shot', kicker, state.t);
   state.shotThread = { ...spent, side: kicker.side, t: state.t };
   ball.lastKick = { by: kicker, kind: 'shot', t: state.t, stitches, aim, fromX: kicker.x, fromY: kicker.y, penalty: setPiece === 'PENALTY', freeKick: setPiece === 'FREE KICK' };

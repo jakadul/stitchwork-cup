@@ -1,14 +1,41 @@
-// The television camera: high in the near stand, panning along the touchline after the ball. It turns
-// pitch metres (x along, y across, z up) into canvas pixels, and a mouse pixel back into a pitch spot.
+// The stadium camera: supports a full 3-sided bowl view (both goals framed), a panning broadcast
+// view, and a close action view. Turns pitch metres (x along, y across, z up) into canvas pixels.
 import { PITCH } from '../pitch/pitch-geometry.js';
 
 export const VIEW_W = 1024;
 export const VIEW_H = 640;
 
-export function createCamera() {
-  const cam = { x: 52.5, y: -44, z: 30, lookY: 34, focal: 1320, cy: 330 };
+export const CAM_RIGS = {
+  bowl: { y: -54, z: 42, lookY: 34, focal: 790, cy: 326 },
+  wide: { y: -44, z: 30, lookY: 34, focal: 1220, cy: 332 },
+  close: { y: -38, z: 26, lookY: 32, focal: 1540, cy: 336 },
+  intro: { y: -54, z: 42, lookY: 34, focal: 740, cy: 328 },
+};
+
+export const FOCALS = { bowl: 790, wide: 1220, close: 1540, intro: 740 };
+export const CAM_MODES = ['bowl', 'wide', 'close'];
+
+export function createCamera(mode = 'bowl') {
+  const rig = CAM_RIGS[mode] ?? CAM_RIGS.bowl;
+  const cam = { x: 52.5, ...rig, mode };
   aimCamera(cam);
   return cam;
+}
+
+export function applyRig(cam, shot = 'bowl') {
+  const rig = CAM_RIGS[shot] ?? CAM_RIGS.bowl;
+  cam.y = rig.y;
+  cam.z = rig.z;
+  cam.lookY = rig.lookY;
+  cam.focal = rig.focal;
+  cam.cy = rig.cy;
+  aimCamera(cam);
+}
+
+export function cycleCameraMode(cam) {
+  const i = CAM_MODES.indexOf(cam.mode ?? 'bowl');
+  cam.mode = CAM_MODES[(i + 1) % CAM_MODES.length];
+  return cam.mode;
 }
 
 function aimCamera(cam) {
@@ -17,21 +44,27 @@ function aimCamera(cam) {
   cam.sin = Math.sin(th);
 }
 
-/** Pans toward the ball (with a lead in the direction it travels), kept inside the pitch's ends. */
-export function followBall(cam, ball, dt, shot = 'wide') {
+/** Smoothly tracks the ball according to the active camera rig (bowl, wide, close, or intro). */
+export function followBall(cam, ball, dt, shot = null) {
+  const mode = shot ?? cam.mode ?? 'bowl';
+  const rig = CAM_RIGS[mode] ?? CAM_RIGS.bowl;
   const lead = Math.max(-8, Math.min(8, ball.vx * 0.35));
-  const edge = shot === 'close' ? 18 : 31;
-  const target = shot === 'intro' ? 52.5 : Math.max(edge, Math.min(PITCH.length - edge, ball.x + lead));
-  cam.x += (target - cam.x) * Math.min(1, dt * 2.6);
-  // A goal pulls the camera in on the net, the line-up pulls back to show the whole pitch, open play
-  // sits between them.
-  const wantFocal = FOCALS[shot] ?? FOCALS.wide;
-  cam.focal += (wantFocal - cam.focal) * Math.min(1, dt * 1.5);
-  cam.lookY = shot === 'close' ? 30 : 34;
+  let target = 52.5;
+  if (mode === 'bowl') {
+    target = 52.5 + Math.max(-5.5, Math.min(5.5, (ball.x - 52.5) * 0.14));
+  } else if (mode !== 'intro') {
+    const edge = mode === 'close' ? 20 : 30;
+    target = Math.max(edge, Math.min(PITCH.length - edge, ball.x + lead));
+  }
+  const k = Math.min(1, dt * 2.8);
+  cam.x += (target - cam.x) * k;
+  cam.y += (rig.y - cam.y) * Math.min(1, dt * 2.0);
+  cam.z += (rig.z - cam.z) * Math.min(1, dt * 2.0);
+  cam.lookY += (rig.lookY - cam.lookY) * Math.min(1, dt * 2.0);
+  cam.focal += (rig.focal - cam.focal) * Math.min(1, dt * 2.0);
+  cam.cy += (rig.cy - cam.cy) * Math.min(1, dt * 2.0);
   aimCamera(cam);
 }
-
-export const FOCALS = { wide: 1320, close: 1900, intro: 640 };
 
 /** Pitch point to canvas: {x, y, s} where s is pixels per metre at that depth. */
 export function project(cam, x, y, z = 0) {

@@ -13,6 +13,8 @@ import { stepGoalPhase } from './goal-phase.js';
 import { stepCarriedBall } from './carried-ball.js';
 import { stepLooseBall } from './loose-ball.js';
 import { stepAmbience } from './match-ambience.js';
+import { sampleShotTelemetry } from '../ball/shot-telemetry.js';
+import { analyzePressTrap } from '../press/press-trap.js';
 export { startSecondHalf } from './second-half.js';
 
 /** The first kick-off waits while the camera shows both sides lined up. */
@@ -59,6 +61,8 @@ export function stepMatch(state, dt, input, actions) {
   }
   if (ball.owner) stepCarriedBall(state, dt);
   else if (stepLooseBall(state, dt)) return;
+  sampleShotTelemetry(state);
+  state.pressInfo = analyzePressTrap(state);
   stepAmbience(state, dt);
   const whistle = tickClock(state, dt);
   if (whistle) {

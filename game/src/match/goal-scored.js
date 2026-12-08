@@ -7,6 +7,7 @@ import { moraleEvent } from '../teams/morale-swing.js';
 import { celebrateGoal } from '../celebrate/goal-celebration.js';
 import { spawnGoalConfetti } from '../celebrate/goal-confetti.js';
 import { matchMinute, pushTicker, playSound } from './match-state.js';
+import { crowdDecibels } from '../ball/shot-telemetry.js';
 import { emit } from './match-events.js';
 import { addStoppage } from './added-time.js';
 
@@ -22,12 +23,17 @@ export function scoreGoal(state, endX) {
   if (!own) kick.by.goals += 1;
   const stitches = kick && kick.kind === 'shot' && !own ? kick.stitches : 0;
   const minute = Math.min(matchMinute(state) + 1, state.half === 1 ? 45 : 90);
-  state.goals.push({ side, minute, scorer, stitches, score: [state.teams[0].score, state.teams[1].score] });
+  const tele = state.lastShot;
+  const riseM = tele ? Math.max(0.9, Math.max(tele.peakHeightM, state.ball.z)).toFixed(1) : Math.max(0.9, state.ball.z).toFixed(1);
+  const speedKmh = tele ? tele.speedKmh : 96;
+  const moveName = state.activeMove && state.activeMove.side === side ? state.activeMove.name : null;
+  state.goals.push({ side, minute, scorer, stitches, riseM, speedKmh, moveName, score: [state.teams[0].score, state.teams[1].score] });
   ledgerGoal(state.ledger, side, stitches, minute, scorer, { penalty: !!(kick && kick.penalty && !own), header: !!(kick && kick.header && !own), freeKick: !!(kick && kick.freeKick && !own) });
   crowdGoal(state, side);
+  const crowdDb = crowdDecibels(state);
   spawnGoalConfetti(state, endX, side);
   state.fx.push({ kind: 'net', x: endX, y: state.ball.y, z: state.ball.z, t: state.t });
-  state.banner = { kind: 'goal', side, scorer, stitches, minute, t: state.t };
+  state.banner = { kind: 'goal', side, scorer, stitches, minute, riseM, speedKmh, moveName, crowdDb, t: state.t };
   state.phase = 'goal';
   state.phaseTime = 0;
   state.kickoffSide = 1 - side;
@@ -35,8 +41,8 @@ export function scoreGoal(state, endX) {
   moraleEvent(team, 'goal');
   moraleEvent(state.teams[1 - side], 'conceded');
   state.rallyDue = 1 - side;
-  emit(state, 'goal', { side, name: scorer, stitches, own, penalty: !!(kick && kick.penalty), freeKick: !!(kick && kick.freeKick), header: !!(kick && kick.header), chip: !!(kick && kick.chip && !own) });
+  emit(state, 'goal', { side, name: scorer, stitches, riseM, speedKmh, own, penalty: !!(kick && kick.penalty), freeKick: !!(kick && kick.freeKick), header: !!(kick && kick.header), chip: !!(kick && kick.chip && !own) });
   playSound(state, 'goal', 1);
   celebrateGoal(state);
-  pushTicker(state, `GOAL ${team.club.short} · ${scorer} ${minute}' · ${stitches}-STITCH THREAD`, side);
+  pushTicker(state, `GOAL ${team.club.short} · ${scorer} ${minute}' · ${stitches}-STITCH · ${riseM}M · ${crowdDb} dB`, side);
 }

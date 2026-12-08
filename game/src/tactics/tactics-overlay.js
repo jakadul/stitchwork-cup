@@ -14,9 +14,9 @@ export function tacticsHitAreas() {
     areas.push({ x: 162, y: 170 + i * 74, w: 360, h: 64, kind: 'tactic', value: name });
   });
   FORMATION_NAMES.forEach((name, i) => {
-    areas.push({ x: 548 + (i % 2) * 164, y: 170 + Math.floor(i / 2) * 50, w: 152, h: 40, kind: 'formation', value: name });
+    areas.push({ x: 548 + (i % 2) * 160, y: 168 + Math.floor(i / 2) * 28, w: 152, h: 24, kind: 'formation', value: name });
   });
-  areas.push({ x: 548, y: 470, w: 316, h: 42, kind: 'sub', value: 'sub' });
+  areas.push({ x: 548, y: 478, w: 316, h: 38, kind: 'sub', value: 'sub' });
   return areas;
 }
 
@@ -65,17 +65,17 @@ export function drawTacticsOverlay(ctx, state) {
     text(ctx, `${i + 1} · ${name}`, 178, y + 22, 16, on ? '#ffd23a' : '#ffffff', 'left', 900);
     text(ctx, doc.tagline.toUpperCase(), 178, y + 45, 10, '#cfd6e6', 'left', 700);
   });
-  text(ctx, 'FORMATION (KEYS 5-8)', 548, 154, 12, '#9fb0cc', 'left', 900);
+  text(ctx, '10 FORMATIONS (CLICK OR KEYS 5-9)', 548, 154, 11.5, '#9fb0cc', 'left', 900);
   FORMATION_NAMES.forEach((name, i) => {
-    const x = 548 + (i % 2) * 164;
-    const y = 170 + Math.floor(i / 2) * 50;
+    const x = 548 + (i % 2) * 160;
+    const y = 168 + Math.floor(i / 2) * 28;
     const on = curFormation === name;
-    panel(ctx, x, y, 152, 40, on ? 'rgba(255,210,58,0.24)' : 'rgba(255,255,255,0.06)', on ? '#ffd23a' : 'rgba(255,255,255,0.14)');
-    text(ctx, `${i + 5} · ${name}`, x + 76, y + 20, 15, on ? '#ffd23a' : '#ffffff', 'center', 900);
+    panel(ctx, x, y, 152, 24, on ? 'rgba(255,210,58,0.24)' : 'rgba(255,255,255,0.06)', on ? '#ffd23a' : 'rgba(255,255,255,0.14)');
+    text(ctx, name, x + 76, y + 12.5, 12.5, on ? '#ffd23a' : '#ffffff', 'center', 900);
   });
-  drawMiniShape(ctx, 548, 282, 316, 174, curFormation, THREAD_COLOURS[side]);
+  drawMiniShape(ctx, 548, 314, 316, 156, curFormation, THREAD_COLOURS[side]);
   const left = subsRemaining(team);
-  panel(ctx, 548, 470, 316, 42, left > 0 ? 'rgba(47,158,68,0.28)' : 'rgba(255,255,255,0.05)', left > 0 ? '#5fe07a' : null);
-  text(ctx, left > 0 ? `B · MAKE SUBSTITUTION (${left} LEFT)` : 'ALL 3 SUBSTITUTIONS USED', 706, 491, 13, left > 0 ? '#bfffcb' : '#8a95ad', 'center', 900);
+  panel(ctx, 548, 478, 316, 38, left > 0 ? 'rgba(47,158,68,0.28)' : 'rgba(255,255,255,0.05)', left > 0 ? '#5fe07a' : null);
+  text(ctx, left > 0 ? `B · MAKE SUBSTITUTION (${left} LEFT)` : 'ALL 3 SUBSTITUTIONS USED', 706, 497, 13, left > 0 ? '#bfffcb' : '#8a95ad', 'center', 900);
   text(ctx, 'T OR ESC · RESUME MATCH', 512, 534, 13, '#dfe6f3', 'center', 800);
 }

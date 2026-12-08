@@ -2,7 +2,7 @@
 // handle pause, live tactical board (T), training drills, half time, and full-time reports.
 import { stepMatch, startSecondHalf } from '../match/match-step.js';
 import { replayBall } from '../replay/goal-replay.js';
-import { followBall, unproject } from '../view/broadcast-camera.js';
+import { followBall, unproject, cycleCameraMode } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
 import { drawHalfTime, talkAreas } from '../screens/half-time-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
@@ -81,7 +81,7 @@ function fullTimeFrame(app, m, draw, actions, clicks) {
     else m.loomSide = 1 - (m.loomSide ?? Math.max(0, m.humanSide));
   }
   if (clicks.length) m.reportTab = turnTab(m.reportTab ?? 0, 0, clicks);
-  if (draw) drawFullTime(app.ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : m.league ? 'ENTER · BACK TO THE LEAGUE TABLE' : null, inCup ? app.cup : null);
+  if (draw) drawFullTime(app.ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : m.league ? 'ENTER · BACK TO THE LEAGUE TABLE' : null, inCup ? app.cup : null, app.season);
   if (actions.includes('confirm')) {
     if (m.league) finishLeagueMatch(app, m);
     else if (inCup) finishCupTie(app, m);
@@ -96,6 +96,7 @@ export function matchFrame(app, dt, draw, actions, clicks) {
     m.tacticsOpen = true;
     return tacticsFrame(app, m, draw, [], []);
   }
+  if (actions.includes('cam')) cycleCameraMode(app.cam);
   if (actions.includes('pause') && m.phase !== 'fulltime') m.paused = !m.paused;
   if (m.paused) return pausedFrame(app, m, draw, actions);
   if (app.training && app.input.held.has('KeyN')) {

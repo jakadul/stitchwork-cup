@@ -55,7 +55,9 @@ export function onPossession(state, receiver) {
     ledgerStitch(state.ledger, receiver.side, ev.stitches);
     if (kick && kick.by && kick.by.side === receiver.side) countStitch(state, kick.by, receiver);
     playSound(state, 'stitch', ev.stitches);
-    if (ev.stitches >= 3) pushTicker(state, `${ev.stitches} STITCHES · SHOT LOADED`, receiver.side);
+    if (ev.move) emit(state, 'move', { side: receiver.side, move: ev.move.name, stitches: ev.stitches, name: receiver.name });
+    else if (ev.link && ev.link.id !== 'PASS') emit(state, 'link', { side: receiver.side, link: ev.link.id, stitches: ev.stitches, name: receiver.name });
+    if (ev.stitches >= 3) pushTicker(state, `${ev.stitches} STITCHES · ${ev.move ? ev.move.name : 'SHOT LOADED'}`, receiver.side);
     if (ev.stitches >= 3) moraleEvent(state.teams[receiver.side], 'stitchRun', ev.stitches);
     if (ev.stitches >= 4) emit(state, 'thread', { side: receiver.side, stitches: ev.stitches, name: receiver.name });
   } else if (ev.kind === 'snap' && ev.snapped && ev.snapped.stitches > 0) {

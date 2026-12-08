@@ -1,6 +1,5 @@
-// Stitchwork Training Ground: four focused skill drills built on the real match engine so players
-// can practice weaving a six-stitch rocket, dropping a feint past a press, chipping an advancing
-// keeper, and snapping an opponent's thread with a timed slide tackle.
+// Stitchwork Training Ground: twelve focused skill drills built on the live match engine covering
+// pass-stitching, named link combinations, pressing traps, rising shots, chips, feints, and slides.
 import { eventsOf } from '../match/match-events.js';
 
 export const DRILLS = [
@@ -35,6 +34,70 @@ export const DRILLS = [
     hint: 'Close down the opponent and tap V within 3.3 metres — never slide from behind.',
     target: 2,
     measure: (m) => eventsOf(m, 'slide', 0).filter((e) => e.outcome === 'won').length,
+  },
+  {
+    id: 'switch',
+    name: 'SWITCH OF PLAY',
+    goal: 'Complete two cross-field SWITCH stitch links (>24 m laterally) to open the weak flank.',
+    hint: 'Aim across the pitch to the far winger when defenders crowd your side.',
+    target: 2,
+    measure: (m) => (m.ledger[0]?.links?.SWITCH ?? 0),
+  },
+  {
+    id: 'onetwo',
+    name: 'ONE-TWO BREAK',
+    goal: 'Pull off two quick ONE-TWO wall combinations past pressing defenders.',
+    hint: 'Pass with R or click a nearby teammate and bounce the return ball straight back.',
+    target: 2,
+    measure: (m) => (m.ledger[0]?.links?.['ONE-TWO'] ?? 0),
+  },
+  {
+    id: 'through',
+    name: 'THROUGH THE EYE',
+    goal: 'Slide three incisive THROUGH passes into forward space ahead of runners.',
+    hint: 'Watch the green open lane indicator and click the forward breaking past the line.',
+    target: 3,
+    measure: (m) => (m.ledger[0]?.links?.THROUGH ?? 0),
+  },
+  {
+    id: 'press-trap',
+    name: 'TWO-MAN PRESS TRAP',
+    goal: 'Snap three opponent threads with coordinated high pressing (E).',
+    hint: 'Switch to HIGH PRESS (T) and close the carrier while your partner shadows the lane.',
+    target: 3,
+    measure: (m) => (m.ledger[1]?.snappedAgainst ?? 0),
+  },
+  {
+    id: 'out-back',
+    name: 'OUT FROM THE BACK',
+    goal: 'Weave 20 total stitches without letting a pass get intercepted in your own half.',
+    hint: 'Use short wall passes from the back four before switching out wide.',
+    target: 20,
+    measure: (m) => (m.ledger[0]?.stitches ?? 0),
+  },
+  {
+    id: 'named-moves',
+    name: 'NAMED MOVE MASTERY',
+    goal: 'Shape three named team moves in a single session.',
+    hint: 'Combine switches, one-twos, overlaps, and through balls in one flowing thread.',
+    target: 3,
+    measure: (m) => (m.ledger[0]?.namedMoves ?? 0),
+  },
+  {
+    id: 'rising-finish',
+    name: 'RISING TOP-CORNER STRIKE',
+    goal: 'Score from a loaded move of 4+ stitches that beats the diving keeper.',
+    hint: 'Wait until at least 4 knots glow gold before right-clicking into the far corner.',
+    target: 1,
+    measure: (m) => m.goals.filter((g) => g.side === 0 && g.stitches >= 4).length,
+  },
+  {
+    id: 'legs-control',
+    name: 'TIRED LEGS COMPOSURE',
+    goal: 'Complete 15 passes while keeping average team breath above 65%.',
+    hint: 'Release SHIFT when you have space — let the ball do the running so legs last 90 minutes.',
+    target: 15,
+    measure: (m) => (m.ledger[0]?.passesCompleted ?? 0),
   },
 ];
 

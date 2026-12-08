@@ -20,24 +20,16 @@ node serve.ts        # then open http://localhost:8080 in desktop Chrome
 - Move: WASD or arrow keys · Sprint: Shift (drains breath)
 - Aim: the mouse · Pass: left click or Space (to the teammate nearest the cursor)
 - Shoot: right click or F (power = stitches in the thread) · Press / standing tackle: E · Slide tackle: V
-- Switch player: Q · One-two: R · Feint: X · Chip the keeper: C · Manual sub: B · Live tactics board: T · Pause: P / Esc
+- Switch player: Q · One-two: R · Feint: X · Chip the keeper: C · Switch camera (bowl / broadcast / close): G · Manual sub: B · Live tactics board: T · Pause: P / Esc
 - Half time: 1 or 2 picks the team talk · Title modes: Enter Friendly, C Cup, L League, S Penalty Shootout, D Training Drills, B Badges
 
 ## What is in it
 
-- **The thread**: passes knot stitches (max 6 = x2.2 ROCKET), standing and sliding tackles snap it, a ball held 4 s frays it,
-  loaded shots sting the keeper's hands (more parries, more corners).
-- **Football**: 11-a-side with a broadcast camera, standing and sliding tackles (with turf spray and card risk from behind),
-  fouls, advantage, yellow and red cards, offside with flags, penalties, walls and direct free kicks, throw-in pockets,
-  corners with routines and zonal marking, crosses and headers, volleys, chips over a keeper who rushes out, feints, one-twos,
-  injuries, automatic and manual substitutions (B), added time, time-wasting, and live mid-match formation/doctrine switching (T).
-- **16 clubs, 256 named players** with fixed rosters, 8 regional derbies, 7 traits, 4 formations, 4 thread doctrines, morale and captains;
-  8 grounds, architectural stadium canopy and floodlight cones, weather fronts that bring rain and puddles mid-match, wind, pitch wear, diving keepers, and goal confetti.
-- **Four ways to play**: **The Cup** (3 rounds, tied knockouts decided by interactive **Penalty Shootout**, a trophy to lift), **The Thread League**
-  (7 rounds, loom points, suspensions, injuries, form, Golden Boot, press conferences, and an end-of-season review), standalone **Penalty Shootout** (S),
-  and **Stitchwork Training Drills** (D).
-- **Reports**: summary, match stats with thread xG and the momentum wave, the loom (pass map), ratings
-  and player of the match; replays, commentary, chants; 16 stitch badges in a cabinet.
+- **The thread & named moves**: passes knot stitches (max 6 = x2.2 ROCKET) classified into **6 named stitch links** (`PASS`, `ONE-TWO`, `THROUGH`, `SWITCH`, `WALL`, `CROSS`) that assemble **12 named team moves** (`OUT FROM THE BACK`, `SWITCH OF PLAY`, `ONE-TWO BREAK`, `THIRD-MAN RUN`, `COUNTER-STITCH`, `WING OVERLAP`, `PRESS BREAKER`, `TRIANGLE WEAVE`, `THROUGH THE EYE`, `CUTBACK SQUARE`, `HIGH TRAP STEAL`, `FULL LOOM ROCKET`). Standing and sliding tackles snap it, a ball held 4 s frays it, and loaded shots track live 3D rise height & launch speed (`m`, `km/h`).
+- **Football & pressing traps**: 11-a-side inside a full three-sided tiered stadium bowl with switchable bowl/broadcast/close camera (G), real-time 2-man pressing traps and cut pass-lane shadowing, standing and sliding tackles (with turf spray and card risk from behind), fouls, advantage, yellow and red cards, offside with flags, penalties, walls and direct free kicks, throw-in pockets, corners with routines and zonal marking, crosses and headers, volleys, chips, feints, one-twos, injuries, automatic and manual substitutions (B), added time, time-wasting, and live mid-match formation/doctrine switching (T).
+- **48 clubs, 768 named players across 3 divisions** with fixed rosters, 8 regional derbies, 7 traits, **10 tactical formations**, 4 thread doctrines, morale and captains; 8 grounds, three-sided tiered stands, floodlight cones, crowd stadium flares & live decibel meter, weather fronts with rain and puddles, wind, pitch wear, diving keepers, and goal confetti.
+- **Ways to play**: **3-Division Thread League** (30-matchday season, promotion/relegation, Loom bonus points, live league table inside Full Time, suspensions, injuries, form, Golden Boot, press conferences, and season review), **The Stitchwork Cup** (3-round knockout with Penalty Shootouts and trophy lift), standalone **Penalty Shootout** (S), **12 Training Drills** (D), and **32 Tactical Match Scenarios**.
+- **Reports & commentary**: side-by-side Full Time match stats + live Division table + Cup ladder, thread xG, momentum wave, the loom pass map, player ratings, player of the match, **500+ live commentary lines**, chants, and 16 stitch badges.
 
 ## Hand-in
 

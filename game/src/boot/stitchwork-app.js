@@ -1,26 +1,39 @@
 // STITCHWORK CUP — every pass loads the shot.
-// Signature rule modules load first in depth-first outline order: pass-thread weaving, shot charge,
-// possession stitching, hold fray, thread ledger, tactical doctrines, live formations, expected goals,
-// momentum wave, rivalries, cup storylines, badges, penalty shootout, training drills, manual subs,
-// slide tackles, goal confetti, stadium lights, diving keeper, then match flow and view.
+// Signature rule modules load first in depth-first outline order: pass-thread loom, 6 named stitch
+// links, 12 named team moves, shot charge, possession stitching, 2-man press trap, rising shot
+// telemetry, hold fray, thread ledger, 48-club 3-division league, 10 formations, 4 doctrines,
+// expected goals, momentum wave, rivalries, cup storylines, badges, penalty shootout, 12 training
+// drills, 32 scenarios, 500+ commentary lines, manual subs, slide tackles, stadium bowl & dock.
 import '../thread/pass-thread-loom.js';
+import '../thread/stitch-links.js';
+import '../thread/named-moves.js';
 import '../thread/stitch-shot-charge.js';
 import '../thread/possession-stitcher.js';
+import '../press/press-trap.js';
+import '../ball/shot-telemetry.js';
 import '../thread/fray-on-hold.js';
 import '../thread/thread-ledger.js';
-import '../tactics/thread-doctrine.js';
+import '../teams/clubs.js';
 import '../teams/formations.js';
+import '../season/league-fixtures.js';
+import '../season/league-table.js';
+import '../season/league-season.js';
+import '../tactics/thread-doctrine.js';
 import '../ai/team-tactics.js';
 import '../stats/expected-goals.js';
 import '../stats/momentum-wave.js';
+import '../hud/action-dock-hud.js';
+import '../training/weave-drills.js';
+import '../training/match-scenarios.js';
+import '../commentary/commentary-bank.js';
+import '../set-pieces/penalty-shootout.js';
 import '../set-pieces/throw-in.js';
+import '../view/sky-and-stands.js';
 import '../view/stadium-lights-draw.js';
-import '../view/pitch-texture-draw.js';
 import '../view/keeper-dive-draw.js';
 import '../view/confetti-draw.js';
 import '../celebrate/goal-confetti.js';
 import '../tactics/tactics-overlay.js';
-import '../tactics/tactics-presets.js';
 import '../breath/manual-sub.js';
 import '../breath/tired-substitution.js';
 import '../breath/breath-bank.js';
@@ -28,20 +41,14 @@ import '../press/slide-tackle.js';
 import '../press/press-tackle.js';
 import '../press/press-trap-picker.js';
 import '../press/pass-lane-shadow.js';
-import '../ai/pressing-line.js';
-import '../match/added-time.js';
-import '../ball/ball-flight.js';
-import '../set-pieces/penalty-shootout.js';
-import '../training/weave-drills.js';
 import '../season/club-rivalries.js';
 import '../records/stitch-badges.js';
-import '../season/season-review.js';
-import '../season/press-questions.js';
 import '../season/cup-storylines.js';
 import '../rules/foul-whistle.js';
 import '../rules/offside-flag.js';
 import '../set-pieces/corner-cross.js';
 import '../set-pieces/free-kick-strike.js';
+import '../ball/ball-flight.js';
 import '../ball/header-strike.js';
 import '../ai/counter-attack.js';
 import '../ai/through-ball-runs.js';
@@ -49,7 +56,6 @@ import '../ai/carrier-brain.js';
 import '../match/match-step.js';
 import '../replay/goal-replay.js';
 import '../commentary/commentator.js';
-import '../season/league-season.js';
 import { createCamera, project } from '../view/broadcast-camera.js';
 import { createInput, takeActions, takeClicks } from '../control/keyboard-mouse.js';
 import { createTitleMenu } from '../screens/title-screen.js';

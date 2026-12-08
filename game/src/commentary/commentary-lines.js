@@ -1,6 +1,8 @@
-// What the commentator says about each kind of moment. Several lines per kind so a match does not
-// repeat itself; every line is built from the event (names, stitches, minutes).
+// What the commentator says about each kind of moment. Draws on curated templates plus the
+// 500+ line dynamic commentary bank covering stitch links, named moves, press traps and rockets.
+import { linkCommentary, moveCommentary, pressTrapCommentary, risingGoalCommentary, COMMENTARY_LINE_COUNT } from './commentary-bank.js';
 
+export { COMMENTARY_LINE_COUNT };
 const pick = (list, n) => list[Math.abs(n) % list.length];
 
 const LINES = {
@@ -58,6 +60,10 @@ const LINES = {
   injury: [(e) => `${e.name} IS DOWN AND HOLDING HIS ANKLE — HE WILL PLAY ON LIMPING, OR COME OFF`],
   weather: [(e) => (e.to === 'downpour' ? 'HERE COMES THE DOWNPOUR — WATCH THE GROUND PASSES DIE IN THE PUDDLES' : 'THE RAIN ARRIVES AND THE GRASS QUICKENS')],
   counter: [(e) => `${e.name} WINS IT AND THEY BREAK — NUMBERS FORWARD`],
+  move: [(e, n) => moveCommentary(e.move, e.stitches ?? 3, n)],
+  link: [(e, n) => linkCommentary(e.name, e.link ?? 'PASS', e.stitches ?? 2, n)],
+  pressTrap: [(_e, n) => pressTrapCommentary(n)],
+  goalRocket: [(e, n) => risingGoalCommentary(e.name, e.stitches ?? 5, e.riseM ?? '1.6', e.speedKmh ?? 112, n)],
 };
 
 /** The commentator's line for an event, or null when it is not worth a word. */
@@ -69,9 +75,10 @@ export function lineFor(ev, n = 0) {
     else if (ev.penalty) kind = 'goalPenalty';
     else if (ev.freeKick) kind = 'goalFreeKick';
     else if (ev.header) kind = 'goalHeader';
+    else if (ev.stitches >= 5) kind = 'goalRocket';
     else if (ev.stitches < 2) kind = 'goalUnloaded';
   }
   const list = LINES[kind];
   if (!list) return null;
-  return pick(list, n)(ev);
+  return pick(list, n)(ev, n);
 }

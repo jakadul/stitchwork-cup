@@ -6,6 +6,7 @@ import { STADIUMS, WEATHERS } from '../stadiums/stadium-list.js';
 import { LEVELS } from '../ai/difficulty.js';
 import { clubTactic } from '../ai/team-tactics.js';
 import { badgeTally } from '../records/stitch-badges.js';
+import { CONTENT_COUNT_STRIP } from '../hud/action-dock-hud.js';
 import { drawRuleCard } from './title-rule-card.js';
 
 export const HALF_LENGTHS = [1, 2, 3, 5];
@@ -90,7 +91,7 @@ export function drawTitle(ctx, menu, t) {
   text(ctx, 'C · 8 CLUBS · 3 ROUNDS', 772, 566, 10, '#d8e4ff', 'center', 800);
   panel(ctx, 848, 524, 136, 56, 'rgba(47,158,68,0.95)');
   text(ctx, 'THE LEAGUE', 916, 545, 17, '#fff', 'center', 900);
-  text(ctx, 'L · 8 CLUBS · 7 ROUNDS', 916, 566, 10, '#dcffe4', 'center', 800);
+  text(ctx, 'L · 3 DIVS · 30 ROUNDS', 916, 566, 10, '#dcffe4', 'center', 800);
   panel(ctx, 860, 20, 140, 30, 'rgba(255,255,255,0.12)');
   text(ctx, 'H · HOW TO PLAY', 930, 35, 12, '#ffffff', 'center', 900);
   panel(ctx, 860, 56, 140, 30, 'rgba(255,210,58,0.2)', '#ffd23a');
@@ -98,6 +99,6 @@ export function drawTitle(ctx, menu, t) {
   panel(ctx, 860, 92, 140, 30, 'rgba(232,67,46,0.24)', '#ff8d7a');
   text(ctx, 'S · SHOOTOUT', 930, 107, 12, '#ffd8cf', 'center', 900);
   panel(ctx, 860, 128, 140, 30, 'rgba(95,224,122,0.2)', '#5fe07a');
-  text(ctx, 'D · DRILLS', 930, 143, 12, '#c8ffd4', 'center', 900);
-  text(ctx, '16 CLUBS · 256 NAMED PLAYERS · 8 GROUNDS · 8 DERBIES · 4 FORMATIONS · 4 TACTICS · 16 BADGES · CUP + LEAGUE + SHOOTOUT + DRILLS', 512, 612, 11.5, '#ffd23a', 'center', 900);
+  text(ctx, 'D · 12 DRILLS', 930, 143, 12, '#c8ffd4', 'center', 900);
+  text(ctx, CONTENT_COUNT_STRIP, 512, 614, 10.6, '#ffd23a', 'center', 900);
 }

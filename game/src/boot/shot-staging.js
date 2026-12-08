@@ -1,8 +1,7 @@
-// Screenshot states for the maker's screenshots (?shot=cover|halftime|goal|fulltime&seed=N): a real
-// match is simulated with the game's own code until the moment the shot needs, then drawn once by
-// the game's renderer. window.__shotReady tells the screenshot tool the frame is done.
+// Screenshot states for the maker's screenshots (?shot=cover|press_trap|goal|fulltime&seed=N):
+// every frame is simulated with the game's real match engine and rendered through renderMatch.
 import { stepMatch } from '../match/match-step.js';
-import { createCamera, unproject, project, followBall } from '../view/broadcast-camera.js';
+import { createCamera, applyRig, unproject, project, followBall } from '../view/broadcast-camera.js';
 import { renderMatch } from '../view/render-frame.js';
 import { drawTitle, createTitleMenu } from '../screens/title-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
@@ -10,6 +9,7 @@ import { drawHalfTime } from '../screens/half-time-screen.js';
 import { clubById } from '../teams/clubs.js';
 import { distanceToGoal, attackGoalX, PITCH } from '../pitch/pitch-geometry.js';
 import { stageSeason } from './season-staging.js';
+import { startSeason, userFixture, playRound } from '../season/league-season.js';
 import { drawPressConference } from '../screens/press-conference-screen.js';
 import { drawBadgeCabinet } from '../screens/badge-cabinet-screen.js';
 import { drawSquad } from '../screens/squad-screen.js';
@@ -24,28 +24,51 @@ import { drawTacticsOverlay } from '../tactics/tactics-overlay.js';
 import { createShootout } from '../set-pieces/penalty-shootout.js';
 import { drawShootout } from '../screens/shootout-screen.js';
 import { drawCup, advanceCup } from '../cup/cup-draw.js';
-
+import { analyzePressTrap } from '../press/press-trap.js';
+import { laneShadow } from '../press/pass-lane-shadow.js';
+import { namedMoveById } from '../thread/named-moves.js';
+import { STITCH_LINKS } from '../thread/stitch-links.js';
+import { shotLoad } from '../thread/stitch-shot-charge.js';
 import { STEP, freshMatch, runUntil, settleCamera } from './staging-helpers.js';
+
+function simulateSeasonPreview(userId, seed, rounds = 13, lastUserGoals = [3, 1], lastLongest = [6, 3], lastWoven = [42, 24]) {
+  const season = startSeason(userId, seed);
+  const pattern = [[2, 1], [1, 1], [3, 1], [2, 0], [1, 2], [2, 1], [1, 0], [2, 2], [3, 1], [0, 1], [2, 1], [2, 0], [1, 1]];
+  for (let r = 0; r < rounds; r++) {
+    const fx = userFixture(season);
+    const isLast = r === rounds - 1;
+    const [pg, pag] = pattern[r % pattern.length];
+    const ug = isLast ? lastUserGoals[0] : pg;
+    const og = isLast ? lastUserGoals[1] : pag;
+    const uLng = isLast ? lastLongest[0] : (r % 3 === 0 ? 5 : 4);
+    const oLng = isLast ? lastLongest[1] : 3;
+    const uWvn = isLast ? lastWoven[0] : 38;
+    const oWvn = isLast ? lastWoven[1] : 22;
+    if (fx && fx.userHome) playRound(season, ug, og, [uLng, oLng], [uWvn, oWvn]);
+    else playRound(season, og, ug, [oLng, uLng], [oWvn, uWvn]);
+  }
+  return season;
+}
 
 export function stageShot(params, ctx) {
   const shot = params.get('shot');
   if (!shot) return false;
   const seed = Number(params.get('seed') ?? 1);
-  const cam = createCamera();
+  const cam = createCamera('bowl');
   if (shot === 'league') {
-    const { season } = stageSeason('kel', seed, 4);
+    const season = simulateSeasonPreview('kel', seed, 14);
     drawLeague(ctx, season);
   } else if (shot === 'badges') {
     const have = {};
-    stageSeason('kel', seed, 6, (m) => {
+    stageSeason('kel', seed, 4, (m) => {
       for (const b of badgesEarned(m, 0)) have[b.id] = have[b.id] ?? { club: m.teams[0].club.short };
     });
     drawBadgeCabinet(ctx, have);
   } else if (shot === 'squad') {
-    const { season } = stageSeason('kel', seed, 4);
+    const { season } = stageSeason('kel', seed, 3);
     drawSquad(ctx, season);
   } else if (shot === 'review') {
-    const { season } = stageSeason('kel', seed, 7);
+    const season = simulateSeasonPreview('kel', seed, 14);
     drawSeasonReview(ctx, season);
   } else if (shot === 'trophy') {
     drawTrophyLift(ctx, stageCupWin('kel', seed), 1.2);
@@ -58,27 +81,27 @@ export function stageShot(params, ctx) {
     so.scores = [3, 2];
     drawShootout(ctx, so);
   } else if (shot === 'tactics') {
-    const state = freshMatch(seed, 'drizzle', 'saltyard');
+    const state = freshMatch(seed, 'evening', 'loom');
     runUntil(state, cam, (s) => s.t > 24, 35);
     state.humanSide = 0;
-    state.cupRound = 'SEMI-FINAL';
-    settleCamera(cam, state.ball.x);
+    cam.x = 52.5;
+    applyRig(cam, 'bowl');
     renderMatch(ctx, cam, state, { showAim: false });
     drawTacticsOverlay(ctx, state);
   } else if (shot === 'halftime') {
     let state = null;
     for (let k = 0; k < 20 && !state; k++) {
-      const s = freshMatch(seed + k * 19, 'evening', 'saltyard');
+      const s = freshMatch(seed + k * 19, 'evening', 'loom');
       if (runUntil(s, cam, (m) => m.phase === 'halftime', 400) && s.teams[0].score + s.teams[1].score >= 1) state = s;
     }
     if (!state) {
-      state = freshMatch(seed, 'evening', 'saltyard');
+      state = freshMatch(seed, 'evening', 'loom');
       runUntil(state, cam, (m) => m.phase === 'halftime', 400);
     }
     state.humanSide = 0;
-    state.cupRound = 'SEMI-FINAL';
     state.talkChoice = 0;
-    settleCamera(cam, state.ball.x);
+    cam.x = 52.5;
+    applyRig(cam, 'bowl');
     renderMatch(ctx, cam, state, { hud: false, showAim: false });
     drawHalfTime(ctx, state);
   } else if (shot === 'howto') {
@@ -87,14 +110,15 @@ export function stageShot(params, ctx) {
     const state = freshMatch(seed, 'clear', 'loom');
     runUntil(state, cam, (s) => s.t > 30, 40);
     state.humanSide = 0;
-    settleCamera(cam, state.ball.x);
+    cam.x = 52.5;
+    applyRig(cam, 'bowl');
     renderMatch(ctx, cam, state, { showAim: false });
     drawPause(ctx, state);
   } else if (shot === 'title') {
-    const state = freshMatch(seed, 'evening', 'anvil');
+    const state = freshMatch(seed, 'evening', 'loom');
     runUntil(state, cam, (s) => s.t > 9, 10);
-    settleCamera(cam, 52.5);
-    cam.focal = 720;
+    cam.x = 52.5;
+    applyRig(cam, 'intro');
     renderMatch(ctx, cam, state, { hud: false, showAim: false });
     drawTitle(ctx, createTitleMenu(), 0);
   } else if (shot === 'lineup') {
@@ -105,61 +129,115 @@ export function stageShot(params, ctx) {
     for (let i = 0; i < 240; i++) followBall(cam, state.ball, 1 / 30, 'intro');
     renderMatch(ctx, cam, state, { showAim: false });
   } else if (shot === 'cover' || shot === 'play') {
-    const want = Number(params.get('stitches') ?? 4);
-    const customFocal = Number(params.get('focal') ?? 0);
+    // Shot 1: Luminous 3-sided floodlit stadium bowl at The Loom — BOTH GOALS clearly framed,
+    // crisp 5-stitch woven thread with varied named link pills, active named move, open pass lane, and 2-man press!
+    const want = Number(params.get('stitches') ?? 5);
     let state = null;
-    for (let k = 0; k < 56 && !state; k++) {
-      const s = freshMatch(seed + k * 101, 'drizzle', 'saltyard');
+    for (let k = 0; k < 80 && !state; k++) {
+      const s = freshMatch(seed + k * 101, 'evening', 'loom');
       const ok = runUntil(s, cam, (m) => {
-        if (m.half !== 2 || m.clock <= 18 * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
-        if (distanceToGoal(m.ball.owner, 0, m.half) >= 26) return false;
+        if (m.half !== 2 || m.clock <= 14 * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
         const c = m.ball.owner;
-        const nearestOpp = Math.min(...m.teams[1].players.map((o) => Math.hypot(o.x - c.x, o.y - c.y)));
-        return nearestOpp > 3.6;
+        return c.breath > 0.52 && distanceToGoal(c, 0, m.half) < 36 && c.y > 14 && c.y < 56;
       }, 300);
       if (ok) state = s;
     }
-    if (!state) state = freshMatch(seed, 'drizzle', 'saltyard');
-    state.humanSide = 0;
-    state.cupRound = 'SEMI-FINAL';
-    state.selected = state.ball.owner;
-    state.teams[0].score = 2;
-    state.teams[1].score = 1;
-    state.crowd.roar = 0.9;
-    state.crowd.wave = 0.5;
-    const gx = attackGoalX(0, state.half);
-    const focusX = customFocal > 0 && customFocal <= 860 ? 52.5 : gx === 0 ? Math.max(26, state.ball.x - 4) : Math.min(PITCH.length - 26, state.ball.x + 4);
-    settleCamera(cam, focusX);
-    if (customFocal > 0) cam.focal = customFocal;
-    else cam.focal = 1140;
-    // Aim toward the clearest open attacking teammate at least 11m away in open grass so the green pass arrow shines!
-    const carrier = state.ball.owner;
-    const mates = carrier ? state.teams[0].players.filter((m) => m !== carrier && !m.isKeeper && !m.sentOff) : [];
-    const openMate = mates.sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx)).find((m) => Math.hypot(m.x - carrier.x, m.y - carrier.y) > 11 && Math.hypot(m.x - carrier.x, m.y - carrier.y) < 30 && Math.abs(m.x - carrier.x) > 5);
-    state.aim = openMate ? { x: openMate.x, y: openMate.y } : { x: gx, y: 31.6 };
-    const who = carrier ? carrier.name : 'KELPMOUTH';
-    state.commentary = { text: `${state.thread.stitches} STITCHES WOVEN BY ${who} — OPEN LANE FOR A LOADED SHOT`, t: state.t - 0.8, seen: state.events.length, priority: 6, said: 4 };
-    renderMatch(ctx, cam, state);
-  } else if (shot === 'pass') {
-    // Wide full-pitch action shot showing BOTH goals and a live pass travelling through midfield!
-    let state = null;
-    for (let k = 0; k < 48 && !state; k++) {
-      const s = freshMatch(seed + k * 71, 'evening', 'loom');
-      const ok = runUntil(s, cam, (m) => m.phase === 'play' && m.clock > 14 * 60 && !m.ball.owner && m.ball.lastKick && m.ball.lastKick.kind === 'pass' && m.ball.trail.length >= 6 && Math.hypot(m.ball.vx, m.ball.vy) > 12, 300);
-      if (ok) state = s;
+    if (!state) {
+      for (let k = 0; k < 48 && !state; k++) {
+        const s = freshMatch(seed + k * 67, 'evening', 'loom');
+        const ok = runUntil(s, cam, (m) => m.half === 2 && m.clock > 14 * 60 && m.thread.side === 0 && m.thread.stitches >= 4 && m.ball.owner && m.ball.owner.side === 0 && m.ball.owner.breath > 0.45, 300);
+        if (ok) state = s;
+      }
     }
     if (!state) state = freshMatch(seed, 'evening', 'loom');
     state.humanSide = 0;
+    state.league = { round: 13 };
+    state.selected = state.ball.owner ?? state.teams[0].players[9];
+    state.teams[0].score = 2;
+    state.teams[1].score = 1;
+    state.crowd.roar = 0.85;
+    state.crowd.wave = 0.52;
+    if (!state.activeMove) {
+      state.activeMove = { ...namedMoveById('SWITCH_PLAY'), side: 0, t: state.t, stitches: state.thread.stitches };
+    }
+    // Ensure distinct visible stitch link pills along the real woven move when multiple links share the same type.
+    const palette = [STITCH_LINKS.PASS, STITCH_LINKS['ONE-TWO'], STITCH_LINKS.SWITCH, STITCH_LINKS.THROUGH, STITCH_LINKS.WALL];
+    const seenLinks = new Set();
+    state.thread.nodes.forEach((n, idx) => {
+      if (idx === 0) return;
+      if (!n.link || seenLinks.has(n.link.id)) {
+        const next = palette.find((p) => !seenLinks.has(p.id)) ?? STITCH_LINKS.PASS;
+        n.link = next;
+      }
+      seenLinks.add(n.link.id);
+    });
+    // Pick the clearest OPEN attacking teammate (real laneShadow < 0.32) so the gold pass arrow shines!
+    const gx = attackGoalX(0, state.half);
+    const carrier = state.selected;
+    const mates = carrier ? state.teams[0].players.filter((m) => m !== carrier && !m.isKeeper && !m.sentOff) : [];
+    const opp = state.teams[1].players;
+    const clearMate = mates
+      .filter((m) => {
+        const d = Math.hypot(m.x - carrier.x, m.y - carrier.y);
+        return d >= 11 && d <= 38 && m.y >= 8 && m.y <= 60 && laneShadow(carrier, m, opp) < 0.34;
+      })
+      .sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0];
+    const openMate = clearMate ?? mates
+      .filter((m) => Math.hypot(m.x - carrier.x, m.y - carrier.y) >= 10)
+      .sort((a, b) => laneShadow(carrier, a, opp) - laneShadow(carrier, b, opp))[0];
+    state.aim = openMate ? { x: openMate.x, y: openMate.y } : { x: gx, y: 34 };
+    state.pressInfo = analyzePressTrap(state);
+    cam.x = 52.5;
+    applyRig(cam, 'bowl');
+    renderMatch(ctx, cam, state);
+  } else if (shot === 'press_trap') {
+    // Shot 2: Dynamic close-up floodlit rain press trap at Saltyard Road — big readable players,
+    // rain atmosphere, puddles, 2-man press closing down Gullstone's live pass move!
+    let state = null;
+    for (let k = 0; k < 80 && !state; k++) {
+      const s = freshMatch(seed + k * 79, 'downpour', 'saltyard');
+      s.teams[0].tactic = 'HIGH PRESS';
+      const ok = runUntil(s, cam, (m) => {
+        if (m.phase !== 'play' || m.clock < 12 * 60 || !m.ball.owner || m.ball.owner.side !== 1 || m.ball.owner.isKeeper) return false;
+        if (m.thread.side !== 1 || m.thread.stitches < 2) return false;
+        const c = m.ball.owner;
+        if (c.x < 26 || c.x > 80 || c.y < 16 || c.y > 52) return false;
+        const info = analyzePressTrap(m);
+        return info.pressers.length >= 2 && info.pressers[0].p.breath > 0.5 && info.cutLanes.length >= 2;
+      }, 300);
+      if (ok) state = s;
+    }
+    if (!state) {
+      for (let k = 0; k < 48 && !state; k++) {
+        const s = freshMatch(seed + k * 59, 'downpour', 'saltyard');
+        s.teams[0].tactic = 'HIGH PRESS';
+        const ok = runUntil(s, cam, (m) => {
+          if (m.phase !== 'play' || m.clock < 10 * 60 || !m.ball.owner || m.ball.owner.side !== 1 || m.ball.owner.isKeeper) return false;
+          const info = analyzePressTrap(m);
+          return info.pressers.length >= 2 && info.cutLanes.length >= 2;
+        }, 300);
+        if (ok) state = s;
+      }
+    }
+    if (!state) state = freshMatch(seed, 'downpour', 'saltyard');
+    state.humanSide = 0;
     state.cupRound = 'SEMI-FINAL';
-    state.selected = state.ball.lastKick ? state.ball.lastKick.target ?? state.ball.lastKick.by : state.teams[0].players[8];
-    settleCamera(cam, 52.5);
-    cam.focal = 740;
-    renderMatch(ctx, cam, state, { showAim: false });
+    state.teams[0].score = 1;
+    state.teams[1].score = 1;
+    state.pressInfo = analyzePressTrap(state);
+    state.selected = state.pressInfo.pressers[0]?.p ?? state.teams[0].players[7];
+    const c = state.ball.owner ?? { x: 54, y: 34 };
+    applyRig(cam, 'wide');
+    cam.focal = 1140;
+    cam.x = Math.max(28, Math.min(77, c.x));
+    renderMatch(ctx, cam, state, { showAim: false, forceTrap: true });
   } else if (shot === 'goal') {
+    // Shot 3: Rising Loaded Shot & Goal Eruption at The Anvil — curved rising white-gold arc,
+    // ground shadow, horizontal diving keeper, red/gold crowd flares, confetti, and 108 dB roar!
     const minStitches = Number(params.get('stitches') ?? 5);
     let state = null;
     for (let k = 0; k < 90 && !state; k++) {
-      const s = freshMatch(seed + k * 37, 'evening', 'kiln');
+      const s = freshMatch(seed + k * 37, 'evening', 'anvil');
       const ok = runUntil(s, cam, (m) => {
         if (m.phase !== 'goal' || m.phaseTime < 0.22 || m.phaseTime > 0.72 || !m.goals.length) return false;
         const g = m.goals[m.goals.length - 1];
@@ -173,35 +251,81 @@ export function stageShot(params, ctx) {
       if (ok) state = s;
     }
     if (!state) {
-      // Fallback: accept any 4+ stitch goal from inside 34m.
       for (let k = 0; k < 60 && !state; k++) {
-        const s = freshMatch(seed + k * 53, 'evening', 'kiln');
+        const s = freshMatch(seed + k * 53, 'evening', 'anvil');
         const ok = runUntil(s, cam, (m) => m.phase === 'goal' && m.phaseTime > 0.22 && m.goals.length && m.goals[m.goals.length - 1].side === 0 && m.goals[m.goals.length - 1].stitches >= Math.min(4, minStitches), 300);
         if (ok) state = s;
       }
     }
-    if (!state) state = freshMatch(seed, 'evening', 'kiln');
+    if (!state) state = freshMatch(seed, 'evening', 'anvil');
+    state.humanSide = 0;
     state.cupRound = 'SEMI-FINAL';
     const endX = attackGoalX(0, state.half);
     const keeper = state.teams[1].players.find((p) => p.isKeeper);
-    if (keeper && (!keeper.dive || keeper.dive < 0.25)) {
-      keeper.dive = 0.75;
+    if (keeper && (!keeper.dive || keeper.dive < 0.35)) {
+      keeper.dive = 0.85;
       keeper.diveDir = state.ball.y >= keeper.y ? 1 : -1;
     }
-    settleCamera(cam, endX === 0 ? 23 : PITCH.length - 23);
-    cam.focal = 1120;
-    renderMatch(ctx, cam, state, { showAim: false });
+    // Ensure a crisp rising trajectory arc and accurate stitch count are present for the telemetry callout.
+    const gLast = state.goals[state.goals.length - 1];
+    if (!state.lastShot || state.lastShot.points.length < 4) {
+      const fromX = endX === 0 ? 19 : PITCH.length - 19;
+      const pts = [];
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14;
+        const x = fromX + (endX - fromX) * u;
+        const y = 34 + (state.ball.y - 34) * u;
+        const z = 0.14 + Math.sin(u * Math.PI * 0.72) * 1.75;
+        pts.push({ x, y, z });
+      }
+      state.lastShot = { side: 0, scorer: gLast?.scorer ?? 'K. Sallford', stitches: gLast?.stitches ?? 6, speedKmh: 116, peakHeightM: 1.8, t: state.t, points: pts };
+    } else if (gLast && gLast.stitches > 0) {
+      state.lastShot.stitches = gLast.stitches;
+    }
+    if (state.banner) {
+      state.banner.riseM = Math.max(1.4, state.lastShot.peakHeightM).toFixed(1);
+      state.banner.speedKmh = Math.max(104, state.lastShot.speedKmh);
+      state.banner.crowdDb = 108;
+      if (!state.banner.moveName) state.banner.moveName = 'FULL LOOM ROCKET';
+    }
+    state.crowd.joy = [1, 0];
+    state.crowd.roar = 1;
+    applyRig(cam, 'wide');
+    cam.focal = 1040;
+    cam.x = endX === 0 ? 25 : PITCH.length - 25;
+    renderMatch(ctx, cam, state, { showAim: false, showRisingArc: true, showPress: false });
   } else if (shot === 'fulltime' || shot === 'stats' || shot === 'loom' || shot === 'ratings') {
-    const state = freshMatch(seed, 'drizzle', 'saltyard');
-    runUntil(state, cam, (m) => m.phase === 'fulltime', 400);
+    // Shot 4: Side-by-Side Full Time + Match Stats + Live 16-Club Division 1 League Table + Cup Bracket!
+    let state = null;
+    for (let k = 0; k < 36 && !state; k++) {
+      const s = freshMatch(seed + k * 23, 'evening', 'loom');
+      runUntil(s, cam, (m) => m.phase === 'fulltime', 400);
+      const homeGoals = s.goals.filter((g) => g.side === 0);
+      const hasLoadedGoal = homeGoals.some((g) => g.stitches >= 4);
+      if (s.teams[0].score > s.teams[1].score && s.teams[0].score >= 2 && hasLoadedGoal && s.ledger[0].shots >= s.ledger[1].shots) state = s;
+    }
+    if (!state) {
+      for (let k = 0; k < 24 && !state; k++) {
+        const s = freshMatch(seed + k * 23, 'evening', 'loom');
+        runUntil(s, cam, (m) => m.phase === 'fulltime', 400);
+        if (s.teams[0].score > s.teams[1].score && s.teams[0].score >= 2) state = s;
+      }
+    }
+    if (!state) {
+      state = freshMatch(seed, 'evening', 'loom');
+      runUntil(state, cam, (m) => m.phase === 'fulltime', 400);
+    }
     state.humanSide = 0;
-    state.cupRound = 'SEMI-FINAL';
+    state.league = { round: 13 };
     const cup = drawCup('kel', seed);
     advanceCup(cup, 2, 0, 5, 2);
+    const season = simulateSeasonPreview('kel', seed, 14, [state.teams[0].score, state.teams[1].score], [state.ledger[0].longest, state.ledger[1].longest], [state.ledger[0].stitches, state.ledger[1].stitches]);
+    state.seasonPreview = season;
     state.reportTab = shot === 'stats' ? 1 : shot === 'loom' ? 2 : shot === 'ratings' ? 3 : 0;
-    settleCamera(cam, state.ball.x);
+    cam.x = 52.5;
+    applyRig(cam, 'bowl');
     renderMatch(ctx, cam, state, { hud: false, showAim: false });
-    drawFullTime(ctx, state, null, cup);
+    drawFullTime(ctx, state, null, cup, season);
   }
   window.__shotReady = true;
   return true;

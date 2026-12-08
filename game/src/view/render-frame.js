@@ -16,23 +16,19 @@ import { drawThread, THREAD_COLOURS } from '../thread/thread-glow-draw.js';
 import { drawAim, drawSelectedRing } from './aim-reticle-draw.js';
 import { drawRain, drawDuskTint } from './weather-draw.js';
 import { drawFloodlightGlow } from './floodlight-glow.js';
-import { drawForecastChip } from '../hud/forecast-chip.js';
-import { drawCoachBanner } from '../hud/coach-banner.js';
-import { drawLiveStats } from '../hud/live-stats-strip.js';
 import { drawScoreboard } from '../hud/scoreboard-hud.js';
 import { drawThreadMeter } from '../hud/thread-meter-hud.js';
-import { drawBreathCard } from '../hud/breath-hud.js';
 import { drawRadar } from '../hud/radar-hud.js';
-import { drawControlsStrip } from '../hud/controls-hud.js';
-import { drawVenueTag, drawSubToast } from '../hud/sub-toast-hud.js';
-import { drawMomentumStrip } from '../hud/momentum-strip-hud.js';
+import { drawActionDock } from '../hud/action-dock-hud.js';
+import { drawSubToast } from '../hud/sub-toast-hud.js';
+import { drawPressOverlay } from '../press/press-trap.js';
+import { drawRisingShotArc } from '../ball/shot-telemetry.js';
 import { drawGoalBanner } from '../screens/goal-banner.js';
 import { drawMatchIntro } from '../screens/match-intro-card.js';
 import { PITCH } from '../pitch/pitch-geometry.js';
 import { withReplayFrame } from '../replay/goal-replay.js';
 import { drawReplayBadge } from '../replay/replay-badge-draw.js';
 import { drawChant } from '../crowd/crowd-chant.js';
-import { drawCommentary } from '../hud/commentary-bar.js';
 import { drawPitchWear } from './pitch-wear-draw.js';
 import { drawPuddles } from './puddle-draw.js';
 import { drawBanners } from '../crowd/tifo-banners.js';
@@ -50,7 +46,7 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   drawEndStands(ctx, cam, state.stadium);
   drawCrowd(ctx, cam, state);
   drawStadiumCanopy(ctx, state.weather, state.t);
-  drawChant(ctx, state);
+  if (!state.banner) drawChant(ctx, state);
   drawGrass(ctx, cam, state.weather);
   drawPitchPolish(ctx, cam, state.weather, state.t);
   drawBoards(ctx, cam, state.teams[0].club);
@@ -64,6 +60,8 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   withReplayFrame(state, () => drawPlay(ctx, cam, state, opts));
   drawGoal(ctx, cam, goals[1], netRipple(state, goals[1]));
   drawGoalConfetti(ctx, cam, state);
+  if (opts.showRisingArc || state.phase === 'goal') drawRisingShotArc(ctx, cam, state);
+  if (opts.showPress !== false) drawPressOverlay(ctx, cam, state, opts);
   drawRain(ctx, state.weather, state.t);
   drawDuskTint(ctx, state.weather);
   drawLightCones(ctx, state.weather, state.t);
@@ -71,14 +69,10 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   if (state.replay && !state.replay.done) return drawReplayBadge(ctx, state);
   if (opts.hud === false) return;
   drawScoreboard(ctx, state);
-  drawThreadMeter(ctx, state);
   if (state.phase === 'kickoff' && state.half === 1 && state.goals.length === 0) return drawMatchIntro(ctx, state);
-  drawBreathCard(ctx, state);
   drawSubToast(ctx, state);
-  drawForecastChip(ctx, state, 16, 92);
-  drawRadar(ctx, state);
   if (state.banner) drawGoalBanner(ctx, state);
-  drawControlsStrip(ctx, state.banner ? null : state);
+  drawActionDock(ctx, state);
 }
 
 /** The thread, the aim, then players, turf spray and ball sorted far to near. */

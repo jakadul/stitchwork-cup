@@ -1,32 +1,36 @@
-// The goal graphic: a crisp rounded broadcast card anchored left of the tactical radar so GOAL!,
-// the scorer, the woven-thread rocket load, and the new scoreline shine with zero HUD collision.
+// Celebratory goal eruption banner: anchors cleanly below the top scoreboard so the right goal,
+// diving keeper, rising shot flight arc, confetti, stadium flares and bottom dock stay 100% open.
 import { outlined, text, panel } from '../hud/hud-text.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
 import { shotLoad } from '../thread/stitch-shot-charge.js';
+import { crowdDecibels } from '../ball/shot-telemetry.js';
 
 export function drawGoalBanner(ctx, state) {
   const b = state.banner;
   if (!b || b.kind !== 'goal') return;
   const age = state.t - b.t;
-  const slide = Math.min(1, age * 3.2);
+  const slide = Math.min(1, age * 3.5);
   const color = THREAD_COLOURS[b.side];
-  const club = state.teams[b.side].club;
-  const x = 20;
-  const y = 478;
-  const w = 720;
-  const h = 90;
+  const stadium = state.stadium.name.toUpperCase();
+  const db = b.crowdDb ?? crowdDecibels(state);
+  const riseM = b.riseM ?? '1.6';
+  const speed = b.speedKmh ?? 112;
+
   ctx.save();
-  ctx.globalAlpha = Math.min(1, slide * 1.25);
-  panel(ctx, x, y, w, h, 'rgba(10,15,30,0.95)', color);
-  ctx.fillStyle = club.shirt;
-  ctx.fillRect(x + 2, y + 2, (w - 4) * slide, 5);
-  ctx.fillRect(x + 2 + (w - 4) * (1 - slide), y + h - 7, (w - 4) * slide, 5);
-  const pulse = 1 + 0.04 * Math.sin(age * 10);
-  outlined(ctx, 'GOAL!', x + 114, y + 46, Math.round(50 * pulse), color, '#000');
-  text(ctx, `${b.scorer.toUpperCase()}  ${b.minute}'`, x + 230, y + 32, 22, '#ffffff', 'left', 900);
-  const label = b.stitches > 0 ? `WOVEN FROM A ${b.stitches}-STITCH THREAD · SHOT ${shotLoad(b.stitches).label}` : 'UNLOADED FINISH';
-  text(ctx, label, x + 230, y + 61, label.length > 36 ? 13 : 15, color, 'left', 800);
-  panel(ctx, x + w - 118, y + 19, 102, 52, club.shirt, 'rgba(255,255,255,0.28)');
-  text(ctx, `${state.teams[0].score} - ${state.teams[1].score}`, x + w - 67, y + 45, 28, club.trim, 'center', 900);
+  ctx.globalAlpha = Math.min(1, slide * 1.3);
+  const pulse = 1 + 0.03 * Math.sin(age * 10);
+  // Headline eruption across upper-center over the far stand roof.
+  outlined(ctx, `GOAL! ${stadium} ERUPTS`, 512, 108, Math.round(38 * pulse), '#ffffff', '#0a1020');
+
+  // Sleek plain-English football telemetry card cleanly beneath the celebration headline.
+  const boost = Math.min(60, (b.stitches ?? 0) * 10);
+  const line = b.stitches > 0
+    ? `${b.minute}' ${b.scorer.toUpperCase()} · ${b.stitches}-PASS MOVE (+${boost}% SHOT) · RISES ${riseM} m · ${speed} km/h · CROWD ${db} dB`
+    : `${b.minute}' ${b.scorer.toUpperCase()} · RISES ${riseM} m · ${speed} km/h · CROWD ${db} dB`;
+  ctx.font = '900 12px "Trebuchet MS", sans-serif';
+  const w = Math.min(760, ctx.measureText(line).width + 32);
+  const x = (1024 - w) / 2;
+  panel(ctx, x, 132, w, 26, 'rgba(10,15,30,0.92)', color);
+  text(ctx, line, 512, 145.5, 11.5, color, 'center', 900);
   ctx.restore();
 }
