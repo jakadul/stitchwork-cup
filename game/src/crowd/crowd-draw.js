@@ -62,10 +62,15 @@ export function drawCrowd(ctx, cam, state) {
     const p = project(cam, seat.x, seat.y, seat.z + lift);
     if (p.x < -12 || p.x > 1036 || p.y < -12 || p.y > 650) continue;
     const r = Math.max(1.5, p.s * 0.39);
+    // A supporter: rounded shoulders in club colours and a round head, so the stands read as people.
     ctx.fillStyle = seat.color;
-    ctx.fillRect(p.x - r, p.y - r * 0.6, r * 2, r * 1.95);
+    ctx.beginPath();
+    ctx.roundRect(p.x - r, p.y - r * 0.6, r * 2, r * 1.95, r * 0.7);
+    ctx.fill();
     ctx.fillStyle = seat.skin;
-    ctx.fillRect(p.x - r * 0.55, p.y - r * 1.5, r * 1.1, r * 0.95);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - r * 1.02, r * 0.56, 0, Math.PI * 2);
+    ctx.fill();
     if (joy > 0.28 || wave > 0.45) {
       ctx.fillStyle = seat.color;
       ctx.fillRect(p.x - r * 1.25, p.y - r * 3.3, r * 0.65, r * 1.9);

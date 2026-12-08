@@ -113,7 +113,7 @@ export function drawPressOverlay(ctx, cam, state, opts = {}) {
   ctx.font = '900 11.5px "Trebuchet MS", sans-serif';
   const pw = ctx.measureText(label).width + 18;
   const px = Math.max(12, Math.min(1012 - pw, c.x - pw / 2));
-  const py = Math.max(96, c.y - Math.max(76, c.s * 6.8));
+  const py = Math.max(96, c.y - Math.max(96, c.s * 8.6));
   ctx.fillStyle = 'rgba(205,38,32,0.94)';
   ctx.beginPath();
   ctx.roundRect(px, py, pw, 22, 4);
