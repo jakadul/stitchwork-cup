@@ -90,7 +90,7 @@ export function renderMatch(ctx, cam, state, opts = {}) {
 
 /** The thread, the aim, then players, turf spray and ball sorted far to near. */
 function drawPlay(ctx, cam, state, opts) {
-  drawThread(ctx, cam, state);
+  drawThread(ctx, cam, state, opts);
   drawTurfSpray(ctx, cam, state);
   if (opts.showAim !== false && state.humanSide >= 0) drawAim(ctx, cam, state);
   const sel = state.selected;

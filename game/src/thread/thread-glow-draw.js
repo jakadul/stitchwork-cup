@@ -76,7 +76,7 @@ function drawLinkPill(ctx, a, b, link, gap = false) {
 }
 
 /** The live thread, plus the shot thread while a loaded shot is in the air or replaying in slow-mo. */
-export function drawThread(ctx, cam, state) {
+export function drawThread(ctx, cam, state, opts = {}) {
   const inReplay = !!(state.replay && !state.replay.done);
   const th = state.shotThread && (inReplay || state.t - state.shotThread.t < 2.5) ? state.shotThread : state.thread;
   if (th.side < 0 || th.nodes.length === 0) return drawSnaps(ctx, cam, state);
@@ -108,14 +108,15 @@ export function drawThread(ctx, cam, state) {
     ctx.setLineDash([]);
   }
   ctx.globalAlpha = 1;
-  // Collision-free link pills: show up to 3 crisp move tags spaced well clear of carrier & players.
+  // Collision-free link pills: show up to `maxPills` crisp move tags (when 1, skip x2 debug suffix for cleaner broadcast look).
+  const maxPills = opts.maxPills ?? (opts.linkPills === false ? 0 : 3);
   const placed = [];
   const playerPts = state.players.filter((p) => !p.sentOff).map((p) => project(cam, p.x, p.y, 1.1));
   const carrierPt = state.ball.owner ? project(cam, state.ball.owner.x, state.ball.owner.y, 0.5) : null;
-  const order = th.nodes.map((n, i) => i).filter((i) => i > 0).sort((i, j) => (th.nodes[j].gap ? 1 : 0) - (th.nodes[i].gap ? 1 : 0));
+  const order = maxPills <= 0 ? [] : th.nodes.map((n, i) => i).filter((i) => i > 0).sort((i, j) => (maxPills === 1 ? (th.nodes[i].gap ? 1 : 0) - (th.nodes[j].gap ? 1 : 0) : (th.nodes[j].gap ? 1 : 0) - (th.nodes[i].gap ? 1 : 0)));
   for (const i of order) {
     const n = th.nodes[i];
-    if (!n.link || n.link.id === 'PASS' || placed.length >= 3) continue;
+    if (!n.link || n.link.id === 'PASS' || placed.length >= maxPills) continue;
     const a = pts[i - 1];
     const b = pts[i];
     if (Math.hypot(b.x - a.x, b.y - a.y) < 58) continue;

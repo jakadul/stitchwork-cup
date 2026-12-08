@@ -66,8 +66,8 @@ export function drawAimPill(ctx, cam, state) {
   const link = previewStitchLink(state, p, mate);
   const sew = stitchWeight(state, link, p.side);
   const kind = link.id === 'PASS' ? 'PASS' : `${link.label} PASS`;
-  const gapTag = sew > 1 ? ' · +2 STITCHES' : '';
-  const tag = `${kind} · TRAVELS ${distM} m · ${openPct}% OPEN${gapTag}`;
+  const gapTag = sew > 1 ? ' · +2' : '';
+  const tag = `${kind} · ${distM} m · ${openPct}% OPEN${gapTag}`;
   ctx.save();
   ctx.font = '900 13px "Trebuchet MS", sans-serif';
   const tw = ctx.measureText(tag).width + 20;

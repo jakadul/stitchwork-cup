@@ -208,7 +208,7 @@ export function stageShot(params, ctx) {
     const moveId = params.get('move') ?? 'COUNTER_STITCH';
     state.activeMove = { ...namedMoveById(moveId), side: 0, t: state.t - 1.4, stitches: state.thread.stitches };
     if (params.get('live') === '1') {
-      state.commentary = { text: `${state.activeMove.name}: 6 PASSES SEWN PAST THE PRESS — THIS IS FOOTBALL WITH A PLAN.`, t: state.t - 1.5, seen: 999, priority: 9, said: 1 };
+      state.commentary = { text: "76' Sallford stitches a 6-pass move past the press — switch open on the left!", t: state.t - 1.5, seen: 999, priority: 9, said: 1 };
     }
     // Ensure distinct visible stitch link pills along the real woven move (including one gap stitch when natural).
     const gapId = planGap(state, 1).link;
@@ -275,6 +275,7 @@ export function stageShot(params, ctx) {
       planGap: params.get('gap') === '1',
       moveBanner: params.get('banner') !== '0' && !hide.includes('banner'),
       commentary: params.get('live') === '1',
+      maxPills: params.get('pills') != null ? Number(params.get('pills')) : 3,
     });
   } else if (shot === 'press_trap') {
     // Shot 2: Dynamic close-up floodlit rain press trap at Saltyard Road — big readable players,

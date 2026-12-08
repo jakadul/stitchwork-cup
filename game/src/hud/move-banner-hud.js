@@ -26,8 +26,10 @@ export function drawMoveBanner(ctx, state) {
   ctx.stroke();
   kitChip(ctx, X + 10, Y + 6, 7, 14, team.kit);
   const effect = boost.pct ? `+${boost.pct}% SHOT` : m.bonus;
-  const detail = m.detail ?? '';
-  fitText(ctx, `★ ${m.name} · ${effect} · ${detail}`, X + 24, Y + 14.5, 12.2, W - 36, '#ffe67d', 'left', 900);
+  const st = Math.max(0, state.thread?.side === m.side ? state.thread.stitches : (m.stitches ?? 0));
+  const loadPct = Math.min(60, st * 10);
+  const twist = st >= 3 ? `STITCHWORK: EVERY PASS LOADS THE SHOT (+${loadPct}% AT ${st} PASSES)` : (m.detail ?? '');
+  fitText(ctx, `★ ${m.name} (${effect}) · ${twist}`, X + 24, Y + 14.5, 11.8, W - 36, '#ffe67d', 'left', 900);
   const frac = Math.max(0, boost.left / MOVE_FRESH_SECONDS);
   ctx.fillStyle = 'rgba(255,210,58,0.85)';
   ctx.fillRect(X + 6, Y + H - 2.5, (W - 12) * frac, 1.8);

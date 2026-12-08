@@ -1,5 +1,5 @@
 [
-  { "name": "1-cover.jpg", "query": "?shot=cover&seed=105&stitches=5&late=16&tired=1&press=1&clear=2.6&live=0&banner=1&move=COUNTER_STITCH" },
+  { "name": "1-cover.jpg", "query": "?shot=cover&seed=105&stitches=5&late=16&tired=1&press=1&clear=2.6&live=0&pills=1&banner=1&move=COUNTER_STITCH" },
   { "name": "2-goal.jpg", "query": "?shot=goal&seed=9&stitches=6&focal=1140&camoff=20" },
   { "name": "3-replay.jpg", "query": "?shot=replay&seed=9&stitches=6" },
   { "name": "4-fulltime.jpg", "query": "?shot=fulltime&seed=42" }
