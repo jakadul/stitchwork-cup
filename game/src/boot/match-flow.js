@@ -29,6 +29,7 @@ export function kickOff(app, cupRound = null, home = null, away = null, league =
   app.match = newMatch(app, { cupRound, home, away });
   app.match.league = league;
   app.training = training ? createTraining(0) : null;
+  app.match.drill = training;
   if (league && app.season) prepareLeagueMatch(app.match, app.season);
   app.screen = 'match';
 }

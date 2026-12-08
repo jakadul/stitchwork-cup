@@ -33,9 +33,10 @@ def main():
                 name = shot['name']
                 if a.only and not any(k in name for k in a.only.split(',')):
                     continue
-                page.goto(f"http://localhost:{a.port}/{shot['query']}")
+                # Staged shots search seeds while the page loads, so give the load and the search room.
+                page.goto(f"http://localhost:{a.port}/{shot['query']}", wait_until='commit', timeout=180000)
                 try:
-                    page.wait_for_function('window.__shotReady === true', timeout=120000)
+                    page.wait_for_function('window.__shotReady === true', timeout=240000)
                 except Exception as exc:
                     errors.append(f'{name}: never ready ({exc.__class__.__name__})')
                     continue

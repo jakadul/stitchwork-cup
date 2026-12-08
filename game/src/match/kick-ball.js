@@ -9,6 +9,7 @@ import { isOffsidePass } from '../rules/offside-flag.js';
 import { breakWall } from '../set-pieces/free-kick-wall.js';
 import { startShotTelemetry } from '../ball/shot-telemetry.js';
 import { emit } from './match-events.js';
+import { moveBoost } from '../thread/move-boost.js';
 
 function release(state, kicker) {
   const ball = state.ball;
@@ -41,7 +42,8 @@ export function kickPass(state, kicker, mate) {
 export function kickShot(state, kicker, aimPoint) {
   const stitches = stitchesFor(state.thread, kicker.side);
   const aim = aimInsideGoal(aimPoint, kicker.side, state.half);
-  const v = shotVelocity(kicker, aim, stitches, state.rng);
+  const boost = moveBoost(state, kicker.side);
+  const v = shotVelocity(kicker, aim, stitches, state.rng, boost ? boost.mult : 1);
   const setPiece = state.restart ? state.restart.kind : null;
   release(state, kicker);
   const ball = state.ball;
@@ -59,7 +61,8 @@ export function kickShot(state, kicker, aimPoint) {
   kicker.facing = Math.atan2(aim.y - kicker.y, aim.x - kicker.x);
   const load = shotLoad(stitches);
   playSound(state, 'shot', 0.6 + stitches * 0.08);
-  pushTicker(state, `${kicker.name} SHOOTS · ${stitches} STITCH${stitches === 1 ? '' : 'ES'} ${load.label}`, kicker.side);
+  const lift = boost && boost.pct ? ` · ${boost.move.name} +${boost.pct}%` : '';
+  pushTicker(state, `${kicker.name} SHOOTS · ${stitches} STITCH${stitches === 1 ? '' : 'ES'} ${load.label}${lift}`, kicker.side);
 }
 
 /** A hoofed clearance upfield and wide: no stitch, no aim, just distance. */

@@ -27,6 +27,7 @@ import { drawCup, advanceCup } from '../cup/cup-draw.js';
 import { analyzePressTrap } from '../press/press-trap.js';
 import { laneShadow } from '../press/pass-lane-shadow.js';
 import { namedMoveById } from '../thread/named-moves.js';
+import { currentLine } from '../commentary/commentator.js';
 import { STITCH_LINKS } from '../thread/stitch-links.js';
 import { shotLoad } from '../thread/stitch-shot-charge.js';
 import { STEP, freshMatch, runUntil, settleCamera, playToFullTime } from './staging-helpers.js';
@@ -156,6 +157,8 @@ export function stageShot(params, ctx) {
     const want = Number(params.get('stitches') ?? 5);
     const lateMin = Number(params.get('late') ?? 14);
     const tired = params.get('tired') === '1';
+    const minGaps = Number(params.get('gaps') ?? 1);
+    const live = params.get('live') === '1';
     let state = null;
     for (let k = 0; k < 80 && !state; k++) {
       const s = freshMatch(seed + k * 101, 'evening', 'loom');
@@ -163,7 +166,9 @@ export function stageShot(params, ctx) {
         if (m.half !== 2 || m.clock <= lateMin * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
         if (tired && m.ball.owner.breath >= 0.62) return false;
         // The cover wants a real gap stitch in the live move against Gullstone's high press.
-        if (tacticFor(m, 1).name !== 'HIGH PRESS' || !m.thread.nodes.some((n) => n.gap)) return false;
+        if (tacticFor(m, 1).name !== 'HIGH PRESS' || m.thread.nodes.filter((n) => n.gap).length < minGaps) return false;
+        // live=1: the commentator is mid-line, so the LIVE bar is fully up in the frame.
+        if (live && (!currentLine(m) || m.t - m.commentary.t < 0.4 || m.t - m.commentary.t > 7)) return false;
         const c = m.ball.owner;
         return c.breath > 0.52 && distanceToGoal(c, 0, m.half) < 36 && c.y > 14 && c.y < 56;
       }, 300);
@@ -184,7 +189,12 @@ export function stageShot(params, ctx) {
     state.teams[1].score = 1;
     state.crowd.roar = 0.85;
     state.crowd.wave = 0.52;
-    if (!state.activeMove) {
+    // move=ID: the move banner is up, 1.4 s into its seven-second boost, unless a real move is already fresh.
+    const moveId = params.get('move');
+    const freshMove = state.activeMove && state.activeMove.side === 0 && state.t - state.activeMove.t < 6;
+    if (moveId && !freshMove) {
+      state.activeMove = { ...namedMoveById(moveId), side: 0, t: state.t - 1.4, stitches: state.thread.stitches };
+    } else if (!state.activeMove) {
       state.activeMove = { ...namedMoveById('SWITCH_PLAY'), side: 0, t: state.t, stitches: state.thread.stitches };
     }
     // Ensure distinct visible stitch link pills along the real woven move when multiple links share the same type.
@@ -230,7 +240,8 @@ export function stageShot(params, ctx) {
     cam.x = 52.5;
     applyRig(cam, 'bowl');
     tuneRig(cam, params);
-    renderMatch(ctx, cam, state);
+    const hide = (params.get('hide') ?? '').split(',');
+    renderMatch(ctx, cam, state, { loomRules: !hide.includes('rules'), planGap: !hide.includes('gap'), moveBanner: !hide.includes('banner') });
   } else if (shot === 'press_trap') {
     // Shot 2: Dynamic close-up floodlit rain press trap at Saltyard Road — big readable players,
     // rain atmosphere, puddles, 2-man press closing down Gullstone's live pass move!

@@ -29,6 +29,13 @@ function pill(ctx, label, x, y, bg, fg) {
   return w;
 }
 
+/** The loom card teaches the rule at the start of each half, then folds away to leave the stands clear. */
+export const LOOM_CARD_SECONDS = 4 * 60;
+
+export function loomCardUp(state) {
+  return state.clock < LOOM_CARD_SECONDS || !!state.scenario || !!state.drill;
+}
+
 /** Left card: the loom's rules with their numbers. */
 export function drawLoomRules(ctx, state) {
   const x = LEFT_X;

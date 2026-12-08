@@ -20,13 +20,16 @@ export function drawGoalBanner(ctx, state) {
   ctx.globalAlpha = Math.min(1, slide * 1.3);
   const pulse = 1 + 0.03 * Math.sin(age * 10);
   // Headline eruption across upper-center over the far stand roof.
-  outlined(ctx, `GOAL! ${stadium} ERUPTS`, 512, 108, Math.round(38 * pulse), '#ffffff', '#0a1020');
+  // The headline names the move the goal was sewn from; the line beneath gives the flight and the noise.
+  const st = b.stitches ?? 0;
+  const head = st >= 6 ? `GOAL! A ${st}-STITCH ROCKET` : st > 0 ? `GOAL! A ${st}-STITCH MOVE` : `GOAL! ${stadium} IS UP`;
+  outlined(ctx, head, 512, 108, Math.round(38 * pulse), '#ffffff', '#0a1020');
 
   // Sleek plain-English football telemetry card cleanly beneath the celebration headline.
   const load = shotLoad(b.stitches ?? 0).label;
   const line = b.stitches > 0
-    ? `${b.minute}' ${b.scorer.toUpperCase()} · ${b.stitches}-STITCH MOVE (SHOT ${load}) · RISES ${riseM} m · ${speed} km/h · CROWD ${db} dB`
-    : `${b.minute}' ${b.scorer.toUpperCase()} · RISES ${riseM} m · ${speed} km/h · CROWD ${db} dB`;
+    ? `${b.minute}' ${b.scorer.toUpperCase()} · SHOT ${load} · ${speed} km/h · ${riseM} m HIGH · ${stadium} ${db} dB`
+    : `${b.minute}' ${b.scorer.toUpperCase()} · ${speed} km/h · ${riseM} m HIGH · ${stadium} ${db} dB`;
   ctx.font = '900 12px "Trebuchet MS", sans-serif';
   const w = Math.min(760, ctx.measureText(line).width + 32);
   const x = (1024 - w) / 2;
