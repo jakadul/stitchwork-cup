@@ -22,6 +22,7 @@ import { drawRadar } from '../hud/radar-hud.js';
 import { drawActionDock } from '../hud/action-dock-hud.js';
 import { drawSubToast } from '../hud/sub-toast-hud.js';
 import { drawCommentary } from '../hud/commentary-bar.js';
+import { drawScenarioCard } from '../hud/scenario-card.js';
 import { drawPressOverlay } from '../press/press-trap.js';
 import { drawRisingShotArc } from '../ball/shot-telemetry.js';
 import { drawGoalBanner } from '../screens/goal-banner.js';
@@ -72,6 +73,7 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   drawScoreboard(ctx, state);
   if (state.phase === 'kickoff' && state.half === 1 && state.goals.length === 0) return drawMatchIntro(ctx, state);
   drawSubToast(ctx, state);
+  drawScenarioCard(ctx, state);
   if (state.banner) drawGoalBanner(ctx, state);
   else if (opts.commentary !== false) drawCommentary(ctx, state);
   drawActionDock(ctx, state);

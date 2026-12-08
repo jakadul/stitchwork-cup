@@ -22,6 +22,7 @@ import { newMatch, cameraShotFor } from './match-factory.js';
 import { finishCupTie } from './cup-flow.js';
 import { finishLeagueMatch } from './league-flow.js';
 import { prepareLeagueMatch } from './league-matchday.js';
+import { openScenario } from './scenario-flow.js';
 
 export function kickOff(app, cupRound = null, home = null, away = null, league = null, training = false) {
   unlockAudio();
@@ -81,10 +82,12 @@ function fullTimeFrame(app, m, draw, actions, clicks) {
     else m.loomSide = 1 - (m.loomSide ?? Math.max(0, m.humanSide));
   }
   if (clicks.length) m.reportTab = turnTab(m.reportTab ?? 0, 0, clicks);
-  if (draw) drawFullTime(app.ctx, m, inCup ? 'ENTER · BACK TO THE CUP BRACKET' : m.league ? 'ENTER · BACK TO THE LEAGUE TABLE' : null, inCup ? app.cup : null, app.season);
+  const prompt = inCup ? 'ENTER · BACK TO THE CUP BRACKET' : m.league ? 'ENTER · BACK TO THE LEAGUE TABLE' : m.scenario ? 'ENTER · NEXT SCENARIO' : null;
+  if (draw) drawFullTime(app.ctx, m, prompt, inCup ? app.cup : null, app.season);
   if (actions.includes('confirm')) {
     if (m.league) finishLeagueMatch(app, m);
     else if (inCup) finishCupTie(app, m);
+    else if (m.scenario) openScenario(app);
     else kickOff(app);
   } else if (actions.includes('pause')) app.screen = 'title';
 }

@@ -1,7 +1,7 @@
 // Full-time broadcast report: final score & goalscorers on top, complete match statistics with
 // dual comparison bars + goal timeline + tactical diagnosis on the left, and live Division One
 // League Table (with Loom bonus points) + Stitchwork Cup bracket side-by-side on the right.
-import { panel, text, outlined, kitChip } from '../hud/hud-text.js';
+import { panel, text, outlined, kitChip, fitText } from '../hud/hud-text.js';
 import { fullTimeVerdict, resultWord } from '../match/full-time-verdict.js';
 import { possessionShare } from '../thread/thread-ledger.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
@@ -16,6 +16,7 @@ import { derbyTag } from '../season/club-rivalries.js';
 import { standings } from '../season/league-table.js';
 import { clubById, DIVISIONS } from '../teams/clubs.js';
 import { CONTENT_COUNT_STRIP } from '../hud/action-dock-hud.js';
+import { scenarioVerdict } from '../training/scenario-verdict.js';
 
 function drawDualBar(ctx, x, y, w, label, va, vb, numA, numB) {
   text(ctx, String(va), x + 24, y, 13.5, THREAD_COLOURS[0], 'center', 900);
@@ -126,7 +127,9 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
     state.cupRound ? `STITCHWORK CUP ${state.cupRound}` : derby ?? 'DIVISION ONE',
     motm ? `POTM ${motm.p.name.toUpperCase()} ${motm.rating.toFixed(1)}` : null,
   ].filter(Boolean).join(' · ');
-  text(ctx, meta, 512, 83, 11, '#e8d8a2', 'center', 800);
+  const scen = scenarioVerdict(state);
+  if (scen) fitText(ctx, scen.line, 512, 83, 12, 900, scen.met ? '#7dffa0' : '#ff8d7a', 'center', 900);
+  else text(ctx, meta, 512, 83, 11, '#e8d8a2', 'center', 800);
 
   // Score header band with goalscorers and stitch counts.
   panel(ctx, 24, 92, 976, 74, 'rgba(14,22,42,0.94)', 'rgba(255,210,58,0.4)');

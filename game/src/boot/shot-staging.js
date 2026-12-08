@@ -29,7 +29,9 @@ import { laneShadow } from '../press/pass-lane-shadow.js';
 import { namedMoveById } from '../thread/named-moves.js';
 import { STITCH_LINKS } from '../thread/stitch-links.js';
 import { shotLoad } from '../thread/stitch-shot-charge.js';
-import { STEP, freshMatch, runUntil, settleCamera } from './staging-helpers.js';
+import { STEP, freshMatch, runUntil, settleCamera, playToFullTime } from './staging-helpers.js';
+import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
+import { scenarioMatch } from './scenario-flow.js';
 
 function simulateSeasonPreview(userId, seed, rounds = 13, lastUserGoals = [3, 1], lastLongest = [6, 3], lastWoven = [42, 24]) {
   const season = startSeason(userId, seed);
@@ -80,6 +82,22 @@ export function stageShot(params, ctx) {
     so.history = [['G', 'G', 'S', 'G'], ['G', 'S', 'G']];
     so.scores = [3, 2];
     drawShootout(ctx, so);
+  } else if (shot === 'scenario' || shot === 'scenario_ft') {
+    // Scenario mode: the brief over the opening seconds, or the verdict at the final whistle.
+    const sc = MATCH_SCENARIOS[seed % MATCH_SCENARIOS.length];
+    const state = scenarioMatch(sc, { seed: 11 + seed, halfRealSeconds: 150 });
+    state.humanSide = -1;
+    if (shot === 'scenario') {
+      for (let i = 0; i < 150; i++) stepMatch(state, STEP, null, []);
+      state.humanSide = 0;
+      cam.x = 52.5;
+      applyRig(cam, 'bowl');
+      renderMatch(ctx, cam, state);
+    } else {
+      playToFullTime(state);
+      state.humanSide = 0;
+      drawFullTime(ctx, state, 'ENTER · NEXT SCENARIO', null, null);
+    }
   } else if (shot === 'tactics') {
     const state = freshMatch(seed, 'evening', 'loom');
     runUntil(state, cam, (s) => s.t > 24, 35);

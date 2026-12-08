@@ -8,6 +8,7 @@ import { clubTactic } from '../ai/team-tactics.js';
 import { badgeTally } from '../records/stitch-badges.js';
 import { CONTENT_COUNT_STRIP } from '../hud/action-dock-hud.js';
 import { drawRuleCard } from './title-rule-card.js';
+import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
 
 export const HALF_LENGTHS = [1, 2, 3, 5];
 
@@ -56,6 +57,7 @@ export function titleHitAreas() {
   areas.push({ x: 860, y: 56, w: 140, h: 30, act: 'badges' });
   areas.push({ x: 860, y: 92, w: 140, h: 30, act: 'shootout' });
   areas.push({ x: 860, y: 128, w: 140, h: 30, act: 'drills' });
+  areas.push({ x: 860, y: 164, w: 140, h: 30, act: 'scenarios' });
   return areas;
 }
 
@@ -100,5 +102,7 @@ export function drawTitle(ctx, menu, t) {
   text(ctx, 'S · SHOOTOUT', 930, 107, 12, '#ffd8cf', 'center', 900);
   panel(ctx, 860, 128, 140, 30, 'rgba(95,224,122,0.2)', '#5fe07a');
   text(ctx, 'D · 12 DRILLS', 930, 143, 12, '#c8ffd4', 'center', 900);
+  panel(ctx, 860, 164, 140, 30, 'rgba(126,232,255,0.18)', '#7ee8ff');
+  text(ctx, `X · ${MATCH_SCENARIOS.length} SCENARIOS`, 930, 179, 12, '#d6f7ff', 'center', 900);
   text(ctx, CONTENT_COUNT_STRIP, 512, 614, 10, '#ffd23a', 'center', 900);
 }
