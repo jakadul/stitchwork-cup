@@ -24,10 +24,10 @@ export function drawAim(ctx, cam, state) {
   if (mate) {
     const shadow = laneShadow(p, mate, state.teams[1 - p.side].players);
     const to = project(cam, mate.x, mate.y, 0.06);
-    const col = shadow > 0.45 ? 'rgba(255,95,85,0.94)' : 'rgba(255,214,68,0.96)';
+    const col = shadow > 0.45 ? 'rgba(255,95,85,0.96)' : 'rgba(255,222,72,0.98)';
     ctx.strokeStyle = col;
-    ctx.lineWidth = 4.2;
-    ctx.setLineDash([10, 6]);
+    ctx.lineWidth = 5.0;
+    ctx.setLineDash([11, 6]);
     ctx.beginPath();
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x, to.y);
@@ -69,21 +69,30 @@ export function drawAimPill(ctx, cam, state) {
   const gapTag = sew > 1 ? ' · +2 STITCHES' : '';
   const tag = `${kind} · TRAVELS ${distM} m · ${openPct}% OPEN${gapTag}`;
   ctx.save();
-  ctx.font = '900 11px "Trebuchet MS", sans-serif';
-  const tw = ctx.measureText(tag).width + 16;
+  ctx.font = '900 13px "Trebuchet MS", sans-serif';
+  const tw = ctx.measureText(tag).width + 20;
   const mx = Math.max(16, Math.min(1008 - tw, (from.x + to.x) / 2 - tw / 2));
-  const my = Math.max(122, Math.min(446, Math.min(from.y, to.y) - 52));
-  ctx.fillStyle = shadow > 0.45 ? 'rgba(180,40,36,0.95)' : 'rgba(26,122,56,0.96)';
+  let my = Math.max(126, Math.min(444, Math.min(from.y, to.y) - 56));
+  // Keep pass pill completely clear of the ball carrier's overhead nameplate (using exact player scale).
+  const ps = from.s < 14 ? from.s * (1 + (14 - from.s) * 0.16) : from.s;
+  const nameTop = from.y - ps * 2.48 * 0.92 - ps * 0.56 - 24;
+  const nameBot = nameTop + 28;
+  const horizHit = mx < from.x + 86 && mx + tw > from.x - 86;
+  if (horizHit && my < nameBot && my + 27 > nameTop) {
+    my = Math.max(126, nameTop - 30);
+    if (my + 27 > nameTop) my = Math.min(444, to.y + 16);
+  }
+  ctx.fillStyle = shadow > 0.45 ? 'rgba(195,42,36,0.96)' : 'rgba(24,132,58,0.97)';
   ctx.beginPath();
-  ctx.roundRect(mx, my, tw, 21, 4);
+  ctx.roundRect(mx, my, tw, 25, 5);
   ctx.fill();
-  ctx.strokeStyle = sew > 1 ? '#ffd23a' : 'rgba(255,255,255,0.78)';
-  ctx.lineWidth = sew > 1 ? 1.8 : 1.3;
+  ctx.strokeStyle = sew > 1 ? '#ffd644' : 'rgba(255,255,255,0.88)';
+  ctx.lineWidth = sew > 1 ? 2 : 1.5;
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(tag, mx + tw / 2, my + 10.8);
+  ctx.fillText(tag, mx + tw / 2, my + 13);
   ctx.restore();
 }
 

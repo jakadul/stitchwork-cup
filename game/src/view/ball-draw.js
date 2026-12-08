@@ -34,27 +34,30 @@ export function drawBall(ctx, cam, ball, t) {
     }
     ctx.restore();
   }
-  const p = project(cam, ball.x, ball.y, ball.z + 0.12);
-  const r = Math.max(4.0, p.s * (0.21 + lift * 0.04));
-  // Subtle halo so the ball reads crisply against both bright grass and dark stands.
+  const p = project(cam, ball.x, ball.y, ball.z + 0.14);
+  const r = Math.max(5.4, p.s * (0.28 + lift * 0.05));
+  // Bright warm-gold rim halo so the leather match ball reads instantaneously at thumbnail & speed scale.
   ctx.save();
-  ctx.fillStyle = speed > 10 ? 'rgba(255,244,185,0.34)' : 'rgba(255,255,255,0.22)';
+  const halo = ctx.createRadialGradient(p.x, p.y, r * 0.6, p.x, p.y, r * 2.15);
+  halo.addColorStop(0, speed > 8 ? 'rgba(255,232,120,0.68)' : 'rgba(255,246,195,0.52)');
+  halo.addColorStop(1, 'rgba(255,232,120,0)');
+  ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(p.x, p.y, r * 1.65, 0, Math.PI * 2);
+  ctx.arc(p.x, p.y, r * 2.15, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ffffff';
-  ctx.strokeStyle = '#111622';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '#0a0e18';
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
   ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   const spin = (ball.x + ball.y) * 1.7 + t;
-  ctx.fillStyle = '#181e2c';
+  ctx.fillStyle = '#141a26';
   for (let i = 0; i < 3; i++) {
     const a = spin + (i * Math.PI * 2) / 3;
     ctx.beginPath();
-    ctx.arc(p.x + Math.cos(a) * r * 0.48, p.y + Math.sin(a) * r * 0.48, r * 0.27, 0, Math.PI * 2);
+    ctx.arc(p.x + Math.cos(a) * r * 0.48, p.y + Math.sin(a) * r * 0.48, r * 0.28, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();

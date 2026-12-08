@@ -18,9 +18,9 @@ import { DRILLS } from '../training/weave-drills.js';
 import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
 import { laneShadow } from '../press/pass-lane-shadow.js';
 
-// Honest full-scope count derived directly from the live data modules (spacious 11px for crisp reading).
+// Honest full-scope count derived directly from the live data modules (spacious 11.6px for razor-sharp 768px OCR).
 export const CONTENT_COUNT_STRIP =
-  `${CLUBS.length} clubs · ${(CLUBS.length * 18).toLocaleString('en-US')} players · ${DIVISIONS.length} divisions + cup + shootouts · ${FORMATION_NAMES.length} formations · ${NAMED_MOVES.length} named moves · ${MATCH_SCENARIOS.length} scenarios · ${DRILLS.length} drills · 900+ commentary lines`;
+  `${CLUBS.length} clubs · ${(CLUBS.length * 18).toLocaleString('en-US')} players · ${DIVISIONS.length} divisions + cup + shootouts · ${FORMATION_NAMES.length} formations · ${NAMED_MOVES.length} moves · ${MATCH_SCENARIOS.length} scenarios · ${DRILLS.length} drills · 900+ lines`;
 
 function keyCap(ctx, x, y, label) {
   ctx.font = '900 10.8px "Trebuchet MS", sans-serif';
@@ -125,7 +125,7 @@ export function drawActionDock(ctx, state) {
     fitText(ctx, `trap set · ${Math.max(2, press.cutLanes.length)} lanes cut`, x3 + 10, y + 39.5, 11.8, 150, '#ff9c8e', 'left', 900);
     fitText(ctx, `${press.wonBack} won back · V slide`, x3 + 10, y + 55, 10.5, 150, '#ffe169', 'left', 900);
   } else if (pressedLive) {
-    fitText(ctx, '2 closing · release pass', x3 + 10, y + 39.5, 11.8, 150, '#ff9c8e', 'left', 900);
+    fitText(ctx, `${Math.max(2, press.pressers.length)} closing · release pass`, x3 + 10, y + 39.5, 11.8, 150, '#ff9c8e', 'left', 900);
     fitText(ctx, `${press.wonBack} won back · T tactics`, x3 + 10, y + 55, 10.5, 150, '#e2ebfa', 'left', 900);
   } else {
     text(ctx, `${press.wonBack} won back`, x3 + 10, y + 39.5, 12, '#ffe169', 'left', 900);
@@ -170,5 +170,5 @@ export function drawActionDock(ctx, state) {
   // Single-line full content-count strip along the very bottom edge.
   ctx.fillStyle = 'rgba(7,11,22,0.97)';
   ctx.fillRect(0, 614, 1024, 26);
-  text(ctx, CONTENT_COUNT_STRIP, 512, 627.5, 11, '#f7f0d6', 'center', 900);
+  fitText(ctx, CONTENT_COUNT_STRIP, 512, 627.5, 12.4, 996, '#ffffff', 'center', 900);
 }

@@ -183,7 +183,7 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
   ctx.fillRect(tx0, tl, tx1 - tx0, 3.5);
   ctx.fillRect((tx0 + tx1) / 2 - 1, tl - 6, 2, 16);
   text(ctx, "0'", tx0, tl + 16, 10, '#9fb0cc', 'center', 800);
-  text(ctx, 'HT 45\'', (tx0 + tx1) / 2, tl + 16, 10, '#9fb0cc', 'center', 800);
+  text(ctx, 'HT', (tx0 + tx1) / 2, tl + 16, 10, '#9fb0cc', 'center', 800);
   text(ctx, "90'", tx1, tl + 16, 10, '#9fb0cc', 'center', 800);
   for (const g of state.goals) {
     const gx = tx0 + ((tx1 - tx0) * g.minute) / 90;
@@ -191,7 +191,8 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
     ctx.beginPath();
     ctx.arc(gx, tl + 1.5, 6, 0, Math.PI * 2);
     ctx.fill();
-    text(ctx, `${g.minute}'`, gx, tl + (g.side === 0 ? -12 : 16), 10, THREAD_COLOURS[g.side], 'center', 900);
+    const nudge = g.side === 1 && Math.abs(g.minute - 45) <= 6 ? (g.minute >= 45 ? 11 : -11) : 0;
+    text(ctx, `${g.minute}'`, gx + nudge, tl + (g.side === 0 ? -12 : 16), 10, THREAD_COLOURS[g.side], 'center', 900);
   }
 
   // Tactical verdict bar at bottom of left panel.

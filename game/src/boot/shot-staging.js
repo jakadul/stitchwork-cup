@@ -159,16 +159,25 @@ export function stageShot(params, ctx) {
     const lateMin = Number(params.get('late') ?? 16);
     const tired = params.get('tired') === '1';
     const needPress = params.get('press') !== '0';
+    const clearGap = Number(params.get('clear') ?? 2.8);
     let state = null;
-    for (let k = 0; k < 24 && !state; k++) {
+    for (let k = 0; k < 48 && !state; k++) {
       const s = freshMatch(seed + k * 21, 'evening', 'loom');
       const ok = runUntil(s, cam, (m) => {
-        if (m.half !== 2 || m.clock < lateMin * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
+        if (m.phase !== 'play' || m.half !== 2 || m.clock < lateMin * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
         if (tired && m.ball.owner.breath >= 0.62) return false;
         if (m.teams[0].score <= m.teams[1].score || m.ledger[0].shots < m.ledger[1].shots) return false;
         const c = m.ball.owner;
-        if (c.y <= 14 || c.y >= 54 || distanceToGoal(c, 0, m.half) >= 48) return false;
-        if (needPress && analyzePressTrap(m).pressers.length < 2) return false;
+        if (c.y <= 15 || c.y >= 53 || distanceToGoal(c, 0, m.half) >= 48) return false;
+        const info = analyzePressTrap(m);
+        if (needPress && info.pressers.length < 2) return false;
+        // Keep the carrier & match ball clearly separated from defenders so the ball reads crisply at speed.
+        if (clearGap > 0) {
+          const minDef = info.pressers.length ? info.pressers[0].d : 99;
+          if (minDef < clearGap) return false;
+          const minAll = m.players.filter((p) => p !== c && !p.sentOff).reduce((best, p) => Math.min(best, Math.hypot(p.x - c.x, p.y - c.y)), 99);
+          if (minAll < Math.min(2.2, clearGap)) return false;
+        }
         return true;
       }, 320);
       if (ok) state = s;
@@ -414,8 +423,8 @@ export function stageShot(params, ctx) {
     state.crowd.joy = [1, 0];
     state.crowd.roar = 1;
     applyRig(cam, params.get('rig') ?? 'wide');
-    cam.focal = Number(params.get('focal') ?? 1040);
-    const off = Number(params.get('camoff') ?? 25);
+    cam.focal = Number(params.get('focal') ?? 1140);
+    const off = Number(params.get('camoff') ?? 20);
     cam.x = endX === 0 ? off : PITCH.length - off;
     renderMatch(ctx, cam, state, { showAim: false, showRisingArc: true, showPress: false, planGap: false, loomRules: false });
   } else if (shot === 'fulltime' || shot === 'stats' || shot === 'loom' || shot === 'ratings') {

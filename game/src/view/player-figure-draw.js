@@ -131,7 +131,7 @@ export function drawPlayer(ctx, cam, p, kit, opts = {}) {
 }
 
 function drawNameTag(ctx, x, y, p, color) {
-  const text = `${p.num} ${p.name.toUpperCase()}`;
+  const text = `#${p.num} ${p.name.toUpperCase()}`;
   ctx.font = '900 12px "Trebuchet MS", sans-serif';
   const w = ctx.measureText(text).width + 14;
   ctx.fillStyle = 'rgba(10,14,26,0.92)';

@@ -4,10 +4,10 @@
 import { panel, text, fitText, kitChip } from './hud-text.js';
 import { moveBoost, MOVE_FRESH_SECONDS } from '../thread/move-boost.js';
 
-const W = 584;
-const H = 26;
+const W = 604;
+const H = 28;
 const X = (1024 - W) / 2;
-const Y = 92;
+const Y = 94;
 
 export function drawMoveBanner(ctx, state) {
   const m = state.activeMove;
@@ -27,7 +27,7 @@ export function drawMoveBanner(ctx, state) {
   kitChip(ctx, X + 10, Y + 6, 7, 14, team.kit);
   const effect = boost.pct ? `+${boost.pct}% SHOT` : m.bonus;
   const detail = m.detail ?? '';
-  fitText(ctx, `★ ${m.name} (${effect})  ·  ${detail}`, X + 24, Y + 13.5, 11.5, W - 36, '#ffe47a', 'left', 900);
+  fitText(ctx, `★ ${m.name} · ${effect} · ${detail}`, X + 24, Y + 14.5, 12.2, W - 36, '#ffe67d', 'left', 900);
   const frac = Math.max(0, boost.left / MOVE_FRESH_SECONDS);
   ctx.fillStyle = 'rgba(255,210,58,0.85)';
   ctx.fillRect(X + 6, Y + H - 2.5, (W - 12) * frac, 1.8);

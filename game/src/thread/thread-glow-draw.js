@@ -15,16 +15,16 @@ function strokePath(ctx, pts, width, color) {
 }
 
 function knot(ctx, p, num, color, big) {
-  const r = Math.max(5.5, p.s * (big ? 0.56 : 0.42));
-  ctx.fillStyle = 'rgba(10,14,28,0.92)';
+  const r = Math.max(7.2, p.s * (big ? 0.64 : 0.5));
+  ctx.fillStyle = 'rgba(10,14,28,0.95)';
   ctx.beginPath();
-  ctx.ellipse(p.x, p.y, r, r * 0.82, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x, p.y, r, r * 0.84, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.4;
   ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.font = `900 ${Math.round(r * 1.2)}px "Trebuchet MS", sans-serif`;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 ${Math.round(r * 1.25)}px "Trebuchet MS", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(num), p.x, p.y + 0.5);
@@ -48,19 +48,19 @@ function drawLinkPill(ctx, a, b, link, gap = false) {
   if (!link || !link.label) return;
   const label = gap ? `${link.label} ×2` : link.label;
   const dist = Math.hypot(b.x - a.x, b.y - a.y);
-  if (dist < 42) return;
+  if (dist < 40) return;
   const mx = (a.x + b.x) / 2;
   const my = (a.y + b.y) / 2;
-  ctx.font = '900 9.5px "Trebuchet MS", sans-serif';
-  const w = ctx.measureText(label).width + 10;
-  const h = 15;
+  ctx.font = '900 10.5px "Trebuchet MS", sans-serif';
+  const w = ctx.measureText(label).width + 12;
+  const h = 17;
   ctx.fillStyle = link.bg ?? '#2f9e44';
   ctx.beginPath();
-  ctx.roundRect(mx - w / 2, my - h / 2, w, h, 3);
+  ctx.roundRect(mx - w / 2, my - h / 2, w, h, 3.5);
   ctx.fill();
   // A gap stitch (the link that finds the gap in their plan) is sewn twice: gold edge and a x2 tag.
-  ctx.strokeStyle = gap ? '#ffd23a' : 'rgba(10,14,28,0.85)';
-  ctx.lineWidth = gap ? 2 : 1.2;
+  ctx.strokeStyle = gap ? '#ffd23a' : 'rgba(10,14,28,0.9)';
+  ctx.lineWidth = gap ? 2.1 : 1.3;
   ctx.stroke();
   ctx.fillStyle = link.fg ?? '#ffffff';
   ctx.textAlign = 'center';
@@ -87,35 +87,37 @@ export function drawThread(ctx, cam, state) {
   const segs = pts.length - 1;
   for (let i = 0; i < segs; i++) {
     const age = segs - 1 - i;
-    const a = Math.max(0.3, 1 - age * 0.16) * flicker;
+    const a = Math.max(0.45, 1 - age * 0.12) * flicker;
     const seg = [pts[i], pts[i + 1]];
-    ctx.globalAlpha = 0.32 * a;
-    strokePath(ctx, seg, 4.4, '#0b1220');
-    ctx.globalAlpha = 0.95 * a;
-    strokePath(ctx, seg, 2.3, color);
-    ctx.globalAlpha = 0.8 * a;
-    ctx.setLineDash([4, 6]);
-    strokePath(ctx, seg, 1, '#ffffff');
+    ctx.globalAlpha = 0.28 * a;
+    strokePath(ctx, seg, 9.2, color);
+    ctx.globalAlpha = 0.48 * a;
+    strokePath(ctx, seg, 5.8, '#0b1220');
+    ctx.globalAlpha = 0.98 * a;
+    strokePath(ctx, seg, 3.6, color);
+    ctx.globalAlpha = 0.86 * a;
+    ctx.setLineDash([5, 6]);
+    strokePath(ctx, seg, 1.4, '#ffffff');
     ctx.setLineDash([]);
   }
   ctx.globalAlpha = 1;
-  // Collision-free link pills: show up to 2 crisp move tags spaced well clear of the carrier.
+  // Collision-free link pills: show up to 3 crisp move tags spaced well clear of carrier & players.
   const placed = [];
   const playerPts = state.players.filter((p) => !p.sentOff).map((p) => project(cam, p.x, p.y, 1.1));
   const carrierPt = state.ball.owner ? project(cam, state.ball.owner.x, state.ball.owner.y, 0.5) : null;
   const order = th.nodes.map((n, i) => i).filter((i) => i > 0).sort((i, j) => (th.nodes[j].gap ? 1 : 0) - (th.nodes[i].gap ? 1 : 0));
   for (const i of order) {
     const n = th.nodes[i];
-    if (!n.link || n.link.id === 'PASS' || placed.length >= 2) continue;
+    if (!n.link || n.link.id === 'PASS' || placed.length >= 3) continue;
     const a = pts[i - 1];
     const b = pts[i];
-    if (Math.hypot(b.x - a.x, b.y - a.y) < 76) continue;
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 58) continue;
     const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2;
     if (mx < 64 || mx > 960 || my < 110 || my > 515) continue;
-    if (carrierPt && Math.hypot(carrierPt.x - mx, carrierPt.y - my) < 118) continue;
-    if (placed.some((p) => Math.hypot(p.x - mx, p.y - my) < 96)) continue;
-    if (playerPts.some((pp) => Math.hypot(pp.x - mx, pp.y - my) < 34)) continue;
+    if (carrierPt && Math.hypot(carrierPt.x - mx, carrierPt.y - my) < 88) continue;
+    if (placed.some((p) => Math.hypot(p.x - mx, p.y - my) < 74)) continue;
+    if (playerPts.some((pp) => Math.hypot(pp.x - mx, pp.y - my) < 26)) continue;
     drawLinkPill(ctx, a, b, n.link, n.gap);
     placed.push({ x: mx, y: my });
   }

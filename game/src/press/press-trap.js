@@ -116,22 +116,22 @@ export function drawPressOverlay(ctx, cam, state, opts = {}) {
   const label = weArePressing
     ? `${n}-MAN PRESS TRAP · ${Math.max(2, info.cutLanes.length)} LANES CUT`
     : `${n}-MAN PRESS CLOSING`;
-  ctx.font = '900 11.5px "Trebuchet MS", sans-serif';
-  const pw = ctx.measureText(label).width + 18;
+  ctx.font = '900 13px "Trebuchet MS", sans-serif';
+  const pw = ctx.measureText(label).width + 20;
   const px = Math.max(14, Math.min(1010 - pw, weArePressing ? c.x - pw / 2 : c.x - pw * 0.78));
   const py = weArePressing
     ? Math.max(106, c.y - Math.max(76, c.s * 6.8))
-    : Math.min(484, c.y + 18);
-  ctx.fillStyle = 'rgba(205,38,32,0.94)';
+    : Math.min(482, c.y + 18);
+  ctx.fillStyle = 'rgba(218,38,32,0.96)';
   ctx.beginPath();
-  ctx.roundRect(px, py, pw, 22, 4);
+  ctx.roundRect(px, py, pw, 25, 5);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, px + pw / 2, py + 11.5);
+  ctx.fillText(label, px + pw / 2, py + 13);
   ctx.restore();
 }
