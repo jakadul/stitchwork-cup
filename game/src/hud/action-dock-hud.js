@@ -2,7 +2,7 @@
 // STAMINA) that read the loom live — stitches sewn so far, the knot the next pass would tie, threads
 // snapped by our press, the load on the next shot and the carrier's breath — plus a corner radar and
 // the scope strip along the bottom edge.
-import { panel, text, crossStitch } from './hud-text.js';
+import { panel, text, crossStitch, fitText } from './hud-text.js';
 import { shotLoad, keeperHoldChance } from '../thread/stitch-shot-charge.js';
 import { STADIUMS } from '../stadiums/stadium-list.js';
 import { BADGES } from '../records/stitch-badges.js';
@@ -19,6 +19,7 @@ import { STITCH_LINK_TYPES } from '../thread/stitch-links.js';
 import { NAMED_MOVES } from '../thread/named-moves.js';
 import { DRILLS } from '../training/weave-drills.js';
 import { legsFactor } from '../breath/breath-bank.js';
+import { laneShadow } from '../press/pass-lane-shadow.js';
 
 // What the loom holds, counted from the data itself, rule first.
 export const CONTENT_COUNT_STRIP =
@@ -101,8 +102,11 @@ export function drawActionDock(ctx, state) {
   const mate = sel && state.ball.owner === sel ? mateNearestAim(state, sel) : null;
   const preview = mate ? previewStitchLink(state, sel, mate) : null;
   const sew = preview ? stitchWeight(state, preview, human) : 1;
-  const passSub = preview ? `${preview.label.toLowerCase()} · +${sew} stitch${sew > 1 ? 'es' : ''}` : 'open lane · +1 stitch';
-  text(ctx, passSub, x2 + 10, y + 54, 11.5, '#ffd23a', 'left', 800);
+  // How open the lane is: the same lane shadow the computer weighs and the aim reticle shades.
+  const open = mate ? Math.round((1 - laneShadow(sel, mate, state.teams[1 - human].players)) * 100) : null;
+  text(ctx, `+${sew} ${sew > 1 ? 'STITCHES' : 'STITCH'}`, x2 + 136, y + 36, 11, sew > 1 ? '#ffd23a' : '#cfd9eb', 'right', 900);
+  const passSub = preview ? `${preview.label.toLowerCase()} · ${open}% open` : 'open lane · +1 stitch';
+  fitText(ctx, passSub, x2 + 10, y + 54, 11.5, 128, '#ffd23a', 'left', 800);
 
   // Slot 3: E PRESS (turnovers won back / live press state)
   const x3 = x2 + 154;
