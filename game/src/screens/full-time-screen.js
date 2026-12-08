@@ -9,6 +9,8 @@ import { drawLoomMap } from './loom-map-screen.js';
 import { drawRatings } from './ratings-screen.js';
 import { drawMatchStats } from './match-stats-screen.js';
 import { manOfTheMatch } from '../stats/man-of-the-match.js';
+import { sideXg } from '../stats/expected-goals.js';
+import { eventsOf } from '../match/match-events.js';
 
 export function drawFullTime(ctx, state, cupNote) {
   ctx.fillStyle = 'rgba(8,12,26,0.82)';
@@ -59,11 +61,13 @@ export function drawFullTime(ctx, state, cupNote) {
     ['LONGEST THREAD', la.longest, lb.longest],
     ['THREADS SNAPPED BY OPPONENT', la.snappedAgainst, lb.snappedAgainst],
     ['SHOTS', la.shots, lb.shots],
+    ['THREAD xG', sideXg(state, 0).thread.toFixed(2), sideXg(state, 1).thread.toFixed(2)],
+    ['KEEPER SAVES', eventsOf(state, 'save', 0).length, eventsOf(state, 'save', 1).length],
   ];
-  const ty = 316;
-  panel(ctx, 262, ty - 18, 500, rows.length * 30 + 14, 'rgba(255,255,255,0.05)');
+  const ty = 300;
+  panel(ctx, 262, ty - 16, 500, rows.length * 26 + 10, 'rgba(255,255,255,0.05)');
   rows.forEach(([label, va, vb], i) => {
-    const y = ty + i * 30;
+    const y = ty + i * 26;
     text(ctx, String(va), 300, y, 20, THREAD_COLOURS[0], 'center', 900);
     text(ctx, label, 512, y, 14, '#dfe6f3', 'center', 800);
     text(ctx, String(vb), 724, y, 20, THREAD_COLOURS[1], 'center', 900);
@@ -71,7 +75,7 @@ export function drawFullTime(ctx, state, cupNote) {
   // Timeline 0-90 with goals.
   const tx0 = 162;
   const tx1 = 862;
-  const tl = 486;
+  const tl = 502;
   ctx.fillStyle = 'rgba(255,255,255,0.25)';
   ctx.fillRect(tx0, tl, tx1 - tx0, 4);
   ctx.fillRect((tx0 + tx1) / 2 - 1, tl - 8, 2, 20);
