@@ -20,7 +20,14 @@ export function scoreGoal(state, endX) {
   const kick = touched && touched.kind === 'parry' ? touched.shotKick : touched;
   const own = !kick || kick.by.side !== side;
   const scorer = own ? `${kick ? kick.by.name : 'UNKNOWN'} (OG)` : kick.by.name;
-  if (!own) kick.by.goals += 1;
+  if (!own) {
+    kick.by.goals += 1;
+    // A goal is a shot on target. A parried one was counted at the parry; a header or a deflection
+    // that was never struck as a shot is counted as one now, so shots never trail goals on the sheet.
+    const led = state.ledger[side];
+    if (touched.kind !== 'parry') led.onTarget += 1;
+    if (kick.kind !== 'shot') led.shots += 1;
+  }
   const stitches = kick && kick.kind === 'shot' && !own ? kick.stitches : 0;
   const minute = Math.min(matchMinute(state) + 1, state.half === 1 ? 45 : 90);
   const tele = state.lastShot;

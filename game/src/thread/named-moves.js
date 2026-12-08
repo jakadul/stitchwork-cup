@@ -26,7 +26,6 @@ export function detectNamedMove(state, passer, receiver, link) {
   const gx = attackGoalX(side, state.half);
   const ownGx = gx === 0 ? 105 : 0;
   const nodes = th.nodes;
-  if (th.stitches >= 6) return BY_ID.FULL_LOOM;
   if (link.id === 'CROSS') return BY_ID.CUTBACK_SQ;
   if (link.id === 'SWITCH') return BY_ID.SWITCH_PLAY;
   if (link.id === 'ONE-TWO') return BY_ID.ONE_TWO_BREAK;
@@ -49,6 +48,8 @@ export function detectNamedMove(state, passer, receiver, link) {
     if (last3.size === 3 && state.t - th.bornAt < 7.5) return BY_ID.TRIANGLE_WEAVE;
     if (last3.size === 3) return BY_ID.THIRD_MAN;
   }
+  // A full loom is the fallback: a move that also fits a named pattern is called by that name.
+  if (th.stitches >= 6) return BY_ID.FULL_LOOM;
   return null;
 }
 
