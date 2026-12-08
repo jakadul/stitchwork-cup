@@ -8,11 +8,11 @@ export function drawPuddles(ctx, cam, state) {
     const c = project(cam, p.x, p.y, 0);
     const rx = Math.abs(project(cam, p.x + p.rx * g, p.y, 0).x - c.x);
     const ry = Math.abs(project(cam, p.x, p.y + p.ry * g, 0).y - c.y);
-    ctx.fillStyle = 'rgba(40,62,70,0.55)';
+    ctx.fillStyle = 'rgba(135,195,225,0.16)';
     ctx.beginPath();
     ctx.ellipse(c.x, c.y, rx, Math.max(2, ry), 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(210,230,240,0.35)';
+    ctx.strokeStyle = 'rgba(225,245,255,0.32)';
     ctx.lineWidth = 1;
     for (let i = 0; i < 3; i++) {
       const ph = (state.t * 0.9 + i * 0.33 + p.x) % 1;

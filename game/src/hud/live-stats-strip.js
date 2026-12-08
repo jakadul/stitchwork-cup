@@ -9,8 +9,7 @@ export function liveStatsLine(state) {
   const [la, lb] = state.ledger;
   const corners = [0, 1].map((s) => eventsOf(state, 'corner', s).length);
   const pos = Math.round(possessionShare(state.ledger) * 100);
-  const stage = state.cupRound ? `${state.cupRound} · ` : '';
-  return `${stage}SHOTS ${la.shots}-${lb.shots} · CORNERS ${corners[0]}-${corners[1]} · POSS ${pos}%`;
+  return `SHOTS ${la.shots}-${lb.shots} · CORNERS ${corners[0]}-${corners[1]} · POSS ${pos}%`;
 }
 
 export function drawLiveStats(ctx, state, x = 16, y = 78) {

@@ -7,6 +7,8 @@ const WORDS = ['WEAVE IT', 'THREAD BY THREAD', 'NEVER SNAP'];
 export function drawBanners(ctx, cam, state) {
   const club = state.teams[0].club;
   const roar = state.crowd.roar;
+  ctx.save();
+  ctx.globalAlpha = state.phase === 'goal' ? 0.95 : 0.62;
   [18, 52.5, 87].forEach((x, i) => {
     const a = project(cam, x - 7, 70.5, 3.2);
     const b = project(cam, x + 7, 70.5, 3.2);
@@ -37,4 +39,5 @@ export function drawBanners(ctx, cam, state) {
     ctx.fillText(i === 1 ? club.name.toUpperCase() : WORDS[i], a.x + w / 2, a.y + h / 2 + 1);
     ctx.restore();
   });
+  ctx.restore();
 }

@@ -5,17 +5,18 @@ import { VIEW_W } from './broadcast-camera.js';
 
 const BANK_X = [64, 390, 634, 960];
 
-/** Draws the shaded stadium canopy shadow over the top rows of the stand, keeping the HUD crisp. */
+/** Draws the shaded stadium canopy and soft night-stand depth wash so the pitch and HUD pop. */
 export function drawStadiumCanopy(ctx, weather, t) {
   ctx.save();
-  // Deep architectural canopy shadow fading cleanly onto the upper stand rows.
-  const canopy = ctx.createLinearGradient(0, 0, 0, 126);
-  canopy.addColorStop(0, 'rgba(8,12,24,0.96)');
-  canopy.addColorStop(0.56, 'rgba(10,16,30,0.88)');
-  canopy.addColorStop(0.82, 'rgba(10,16,30,0.42)');
-  canopy.addColorStop(1, 'rgba(10,16,30,0)');
+  // Deep architectural canopy at top fading smoothly into a calm shaded stand wash behind the boards.
+  const canopy = ctx.createLinearGradient(0, 0, 0, 210);
+  canopy.addColorStop(0, 'rgba(8,12,24,0.97)');
+  canopy.addColorStop(0.42, 'rgba(10,16,30,0.88)');
+  canopy.addColorStop(0.64, 'rgba(10,16,30,0.52)');
+  canopy.addColorStop(0.9, 'rgba(12,18,34,0.36)');
+  canopy.addColorStop(1, 'rgba(12,18,34,0)');
   ctx.fillStyle = canopy;
-  ctx.fillRect(0, 0, VIEW_W, 126);
+  ctx.fillRect(0, 0, VIEW_W, 210);
 
   // Subtle metallic fascia girder & truss ribs framing the upper roof edge.
   ctx.fillStyle = 'rgba(22,31,52,0.92)';

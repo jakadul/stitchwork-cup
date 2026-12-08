@@ -108,9 +108,15 @@ export function stageShot(params, ctx) {
     const want = Number(params.get('stitches') ?? 4);
     const customFocal = Number(params.get('focal') ?? 0);
     let state = null;
-    for (let k = 0; k < 48 && !state; k++) {
+    for (let k = 0; k < 56 && !state; k++) {
       const s = freshMatch(seed + k * 101, 'drizzle', 'saltyard');
-      const ok = runUntil(s, cam, (m) => m.half === 2 && m.clock > 18 * 60 && m.thread.side === 0 && m.thread.stitches >= want && m.ball.owner && m.ball.owner.side === 0 && distanceToGoal(m.ball.owner, 0, m.half) < 26, 300);
+      const ok = runUntil(s, cam, (m) => {
+        if (m.half !== 2 || m.clock <= 18 * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
+        if (distanceToGoal(m.ball.owner, 0, m.half) >= 26) return false;
+        const c = m.ball.owner;
+        const nearestOpp = Math.min(...m.teams[1].players.map((o) => Math.hypot(o.x - c.x, o.y - c.y)));
+        return nearestOpp > 3.6;
+      }, 300);
       if (ok) state = s;
     }
     if (!state) state = freshMatch(seed, 'drizzle', 'saltyard');
