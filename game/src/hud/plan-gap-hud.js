@@ -33,12 +33,12 @@ function pill(ctx, label, x, y, bg, fg) {
 export function drawLoomRules(ctx, state) {
   const x = LEFT_X;
   panel(ctx, x, Y, W, H, 'rgba(9,14,28,0.9)', 'rgba(255,210,58,0.7)');
-  text(ctx, 'THE LOOM · HOW A SHOT LOADS', x + 12, Y + 16, 10.5, '#ffd23a', 'left', 900);
+  text(ctx, 'HOW A SHOT LOADS', x + 12, Y + 16, 10.5, '#ffd23a', 'left', 900);
   const rows = [
-    ['PASS', '+1 STITCH', `COUNTER LINK +${COUNTER_STITCHES}`],
+    ['EACH PASS', '+1 STITCH', `GAP PASS +${COUNTER_STITCHES}`],
     [`${MAX_STITCHES} STITCHES`, `= ${shotLoad(MAX_STITCHES).label}`, ''],
-    ['TACKLE · INTERCEPTION', 'SNAPS IT ALL', ''],
-    [`HELD ${FRAY_EVERY} s`, 'ONE STITCH FRAYS', ''],
+    ['LOSE THE BALL', 'BACK TO ZERO', ''],
+    [`HOLD IT ${FRAY_EVERY} s`, 'LOSE A STITCH', ''],
   ];
   rows.forEach(([a, b, c], i) => {
     const ry = Y + 32 + i * 14.5;
@@ -62,11 +62,11 @@ export function drawPlanGap(ctx, state) {
   kitChip(ctx, x + 12, Y + 8, 8, 14, team.kit);
   fitText(ctx, `${team.club.name.split(' ')[0].toUpperCase()} DEFEND · ${gap.plan}`, x + 26, Y + 16, 10.5, W - 38, '#ffffff', 'left', 900);
   fitText(ctx, gap.shape, x + 12, Y + 31, 9.5, W - 24, '#aebbd2', 'left', 800);
-  text(ctx, 'UNPICK IT:', x + 12, Y + 47, 10.5, '#ffd23a', 'left', 900);
+  text(ctx, 'THEIR GAP:', x + 12, Y + 47, 10.5, '#ffd23a', 'left', 900);
   const pw = pill(ctx, link.label, x + 80, Y + 47, link.bg, link.fg);
   text(ctx, `= ${COUNTER_STITCHES} STITCHES`, x + 86 + pw, Y + 47, 10.5, '#ffd23a', 'left', 900);
   fitText(ctx, gap.gap, x + 12, Y + 62, 9.5, W - 24, '#cfd9eb', 'left', 800);
   const sewn = countersSewn(state, human);
   const mine = tacticFor(state, human).name;
-  fitText(ctx, `UNPICKED ${sewn}× · YOU PLAY ${mine} (T)`, x + 12, Y + 77, 9.5, W - 24, sewn > 0 ? '#7dffa0' : '#8fa0bd', 'left', 900);
+  fitText(ctx, `FOUND ${sewn}× · YOU PLAY ${mine} (T)`, x + 12, Y + 77, 9.5, W - 24, sewn > 0 ? '#7dffa0' : '#8fa0bd', 'left', 900);
 }

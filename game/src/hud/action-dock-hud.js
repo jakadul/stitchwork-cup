@@ -110,7 +110,7 @@ export function drawActionDock(ctx, state) {
   panel(ctx, x3, y, 146, h, 'rgba(10,16,28,0.95)', trapLive ? '#ff6b5a' : 'rgba(255,255,255,0.18)');
   keyCap(ctx, x3 + 10, y + 8, 'E');
   text(ctx, 'PRESS', x3 + 10, y + 36, 15.5, '#ffffff', 'left', 900);
-  const pressSub = trapLive ? `trap set · ${Math.max(2, press.cutLanes.length)} lanes cut` : `${press.wonBack} threads snapped`;
+  const pressSub = trapLive ? `trap set · ${Math.max(2, press.cutLanes.length)} lanes cut` : `${press.wonBack} balls won back`;
   text(ctx, pressSub, x3 + 10, y + 54, 11.5, trapLive ? '#ff8b7d' : '#ffd23a', 'left', 800);
 
   // Slot 4: RMB SHOOT (clean plain-English shot bonus from the pass move!)
