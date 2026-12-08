@@ -18,9 +18,16 @@ export function drawGoalBanner(ctx, state) {
   ctx.save();
   ctx.globalAlpha = Math.min(1, slide * 1.3);
   const pulse = 1 + 0.03 * Math.sin(age * 10);
-  // Headline eruption across upper-center over the far stand roof.
+  // Headline eruption across upper-center over a sleek translucent scrim so it reads razor-sharp at 768px.
   const head = b.kind === 'trap' ? 'THE PRESS TRAP CLOSES' : `GOAL! ${stadium} ERUPTS`;
-  outlined(ctx, head, 512, 108, Math.round(38 * pulse), '#ffffff', '#0a1020');
+  const hsz = Math.round(38 * pulse);
+  ctx.font = `900 ${hsz}px "Trebuchet MS", sans-serif`;
+  const hw = Math.min(720, ctx.measureText(head).width + 36);
+  ctx.fillStyle = 'rgba(8,14,28,0.68)';
+  ctx.beginPath();
+  ctx.roundRect(512 - hw / 2, 86, hw, 42, 7);
+  ctx.fill();
+  outlined(ctx, head, 512, 108, hsz, '#ffffff', '#080d1a');
 
   // Sleek plain-English football telemetry card cleanly beneath the celebration headline.
   const st = b.stitches ?? 0;

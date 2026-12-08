@@ -25,8 +25,10 @@ export function drawPitchPolish(ctx, cam, weather, t) {
     quad(ctx, cam, [[0, i * bw], [PITCH.length, i * bw], [PITCH.length, (i + 1) * bw], [0, (i + 1) * bw]], 'rgba(255,255,235,0.028)');
   }
 
-  // Richer deep-green shadow strip immediately in front of the far advertising boards.
-  quad(ctx, cam, [[-14, 68.5], [PITCH.length + 14, 68.5], [PITCH.length + 14, 71.2], [-14, 71.2]], 'rgba(8,24,14,0.28)');
+  // Richer deep-green shadow strip immediately in front of the far advertising boards & end stands.
+  quad(ctx, cam, [[-14, 68.5], [PITCH.length + 14, 68.5], [PITCH.length + 14, 71.2], [-14, 71.2]], 'rgba(8,24,14,0.30)');
+  quad(ctx, cam, [[-6.2, -4], [-0.4, -4], [-0.4, 71], [-6.2, 71]], 'rgba(8,22,14,0.22)');
+  quad(ctx, cam, [[PITCH.length + 0.4, -4], [PITCH.length + 6.2, -4], [PITCH.length + 6.2, 71], [PITCH.length + 0.4, 71]], 'rgba(8,22,14,0.22)');
 
   // Two team dugouts / technical boxes flanking the halfway line near the far touchline.
   for (const dx of [38, 60]) {

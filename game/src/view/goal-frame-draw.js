@@ -18,7 +18,20 @@ export function drawGoal(ctx, cam, gx, ripple) {
     return Math.max(0, 1 - d / 2.2) * 0.9 * Math.sin(ripple.age * 9) * Math.exp(-ripple.age * 2);
   };
   const P = (pt) => project(cam, pt[0], pt[1], pt[2]);
-  ctx.strokeStyle = 'rgba(240,240,240,0.55)';
+  // Grounded 3D interior goal shadow so both goals pop cleanly out of the turf.
+  const g0 = P([gx, GOAL_LOW_Y, 0]);
+  const g1 = P([gx, GOAL_HIGH_Y, 0]);
+  const g2 = P([gx - dir * PITCH.goalDepth, GOAL_HIGH_Y, 0]);
+  const g3 = P([gx - dir * PITCH.goalDepth, GOAL_LOW_Y, 0]);
+  ctx.fillStyle = 'rgba(6,18,12,0.34)';
+  ctx.beginPath();
+  ctx.moveTo(g0.x, g0.y);
+  ctx.lineTo(g1.x, g1.y);
+  ctx.lineTo(g2.x, g2.y);
+  ctx.lineTo(g3.x, g3.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(242,248,255,0.62)';
   ctx.lineWidth = 1;
   // Back mesh: vertical strands.
   for (let y = GOAL_LOW_Y; y <= GOAL_HIGH_Y + 0.01; y += 0.46) {

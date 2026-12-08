@@ -45,7 +45,11 @@ export function drawBall(ctx, cam, ball, t) {
   ctx.beginPath();
   ctx.arc(p.x, p.y, r * 2.15, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#ffffff';
+  const sph = ctx.createRadialGradient(p.x - r * 0.34, p.y - r * 0.36, r * 0.12, p.x, p.y, r);
+  sph.addColorStop(0, '#ffffff');
+  sph.addColorStop(0.68, '#f1f4f8');
+  sph.addColorStop(1, '#bcc7d6');
+  ctx.fillStyle = sph;
   ctx.strokeStyle = '#0a0e18';
   ctx.lineWidth = 1.8;
   ctx.beginPath();

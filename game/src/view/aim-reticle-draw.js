@@ -82,17 +82,22 @@ export function drawAimPill(ctx, cam, state) {
     my = Math.max(126, nameTop - 30);
     if (my + 27 > nameTop) my = Math.min(444, to.y + 16);
   }
-  ctx.fillStyle = shadow > 0.45 ? 'rgba(195,42,36,0.96)' : 'rgba(24,132,58,0.97)';
+  ctx.shadowColor = 'rgba(0,0,0,0.46)';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = shadow > 0.45 ? 'rgba(188,36,32,0.90)' : 'rgba(20,122,54,0.90)';
   ctx.beginPath();
-  ctx.roundRect(mx, my, tw, 25, 5);
+  ctx.roundRect(mx, my, tw, 22, 5);
   ctx.fill();
-  ctx.strokeStyle = sew > 1 ? '#ffd644' : 'rgba(255,255,255,0.88)';
-  ctx.lineWidth = sew > 1 ? 2 : 1.5;
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = sew > 1 ? '#ffd644' : 'rgba(255,255,255,0.68)';
+  ctx.lineWidth = sew > 1 ? 1.8 : 1.1;
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(tag, mx + tw / 2, my + 13);
+  ctx.fillText(tag, mx + tw / 2, my + 11.5);
   ctx.restore();
 }
 

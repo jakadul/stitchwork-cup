@@ -15,12 +15,13 @@ export function drawSky(ctx, stadium, weather) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, VIEW_W, 290);
   if (weather.dusk > 0) {
-    const duskG = ctx.createLinearGradient(0, 0, 0, 250);
-    duskG.addColorStop(0, `rgba(12,18,46,${weather.dusk * 0.72})`);
-    duskG.addColorStop(0.65, `rgba(28,32,68,${weather.dusk * 0.42})`);
-    duskG.addColorStop(1, `rgba(255,156,88,${weather.dusk * 0.14})`);
+    const duskG = ctx.createLinearGradient(0, 0, 0, 210);
+    duskG.addColorStop(0, `rgba(10,16,44,${weather.dusk * 0.86})`);
+    duskG.addColorStop(0.5, `rgba(34,42,84,${weather.dusk * 0.56})`);
+    duskG.addColorStop(0.84, `rgba(210,118,74,${weather.dusk * 0.34})`);
+    duskG.addColorStop(1, `rgba(255,176,102,${weather.dusk * 0.24})`);
     ctx.fillStyle = duskG;
-    ctx.fillRect(0, 0, VIEW_W, 250);
+    ctx.fillRect(0, 0, VIEW_W, 210);
   }
   // Subtle stadium silhouette skyline behind the roof.
   ctx.fillStyle = 'rgba(10,16,32,0.38)';

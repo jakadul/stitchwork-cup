@@ -2,52 +2,88 @@
 // behind the top HUD while letting the vibrant three-sided tiered crowd and pitch shine clearly.
 import { VIEW_W } from './broadcast-camera.js';
 
-const BANK_X = [170, 396, 628, 854];
+const BANK_X = [98, 224, 800, 926];
 
-/** Draws a light architectural roof shade at the very top edge while letting the tiered crowd shine vibrantly. */
+/** Draws architectural stadium floodlight gantries and warm evening halogen halos in the sky corners. */
 export function drawStadiumCanopy(ctx, weather, t) {
   ctx.save();
-  const canopy = ctx.createLinearGradient(0, 0, 0, 118);
-  canopy.addColorStop(0, 'rgba(10,16,32,0.62)');
-  canopy.addColorStop(0.5, 'rgba(12,20,38,0.28)');
-  canopy.addColorStop(1, 'rgba(12,20,38,0)');
+  const canopy = ctx.createLinearGradient(0, 0, 0, 108);
+  canopy.addColorStop(0, 'rgba(8,14,32,0.58)');
+  canopy.addColorStop(0.52, 'rgba(12,20,40,0.22)');
+  canopy.addColorStop(1, 'rgba(12,20,40,0)');
   ctx.fillStyle = canopy;
-  ctx.fillRect(0, 0, VIEW_W, 118);
+  ctx.fillRect(0, 0, VIEW_W, 108);
 
   // Subtle steel fascia accent along the very top edge.
-  ctx.fillStyle = 'rgba(26,38,64,0.85)';
+  ctx.fillStyle = 'rgba(24,36,62,0.88)';
   ctx.fillRect(0, 0, VIEW_W, 4);
-  ctx.fillStyle = 'rgba(255,216,84,0.42)';
+  ctx.fillStyle = 'rgba(255,216,84,0.46)';
   ctx.fillRect(0, 4, VIEW_W, 1.5);
 
-  const intensity = 0.65 + (weather.dusk ?? 0) * 0.35;
+  const dusk = weather.dusk ?? 0;
+  const intensity = 0.72 + dusk * 0.35;
+  // Twin visible floodlight pylon banks framing the left and right twilight sky (completely clear of HUD).
+  for (const [bx, dir] of [[86, 1], [938, -1]]) {
+    const by = 34;
+    ctx.strokeStyle = 'rgba(28,38,60,0.92)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(bx - dir * 18, 86);
+    ctx.lineTo(bx, by);
+    ctx.moveTo(bx - dir * 6, 86);
+    ctx.lineTo(bx + dir * 4, by + 4);
+    ctx.stroke();
+    ctx.fillStyle = '#182236';
+    ctx.strokeStyle = 'rgba(210,228,255,0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(bx - 24, by - 12, 48, 20, 3);
+    ctx.fill();
+    ctx.stroke();
+    // 2x5 glowing halogen bulb matrix inside each stadium tower.
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 5; c++) {
+        ctx.fillStyle = r === 0 ? '#fffbe6' : '#ffe89c';
+        ctx.fillRect(bx - 20 + c * 8.5, by - 9 + r * 8, 6, 5.5);
+      }
+    }
+    const flare = ctx.createRadialGradient(bx, by, 4, bx, by, 72);
+    flare.addColorStop(0, `rgba(255,248,214,${Math.min(0.62, intensity * 0.56)})`);
+    flare.addColorStop(0.38, `rgba(255,222,140,${Math.min(0.28, intensity * 0.24)})`);
+    flare.addColorStop(1, 'rgba(255,222,140,0)');
+    ctx.fillStyle = flare;
+    ctx.beginPath();
+    ctx.arc(bx, by, 72, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   for (let i = 0; i < BANK_X.length; i++) {
     const bx = BANK_X[i];
     const by = 78;
     const flicker = 0.95 + 0.05 * Math.sin(t * 2.2 + i * 1.9);
-    const h = ctx.createRadialGradient(bx, by, 2, bx, by, 42);
-    h.addColorStop(0, `rgba(255,250,218,${Math.min(0.42, intensity * 0.52 * flicker)})`);
+    const h = ctx.createRadialGradient(bx, by, 2, bx, by, 44);
+    h.addColorStop(0, `rgba(255,250,218,${Math.min(0.4, intensity * 0.44 * flicker)})`);
     h.addColorStop(1, 'rgba(255,250,218,0)');
     ctx.fillStyle = h;
     ctx.beginPath();
-    ctx.arc(bx, by, 42, 0, Math.PI * 2);
+    ctx.arc(bx, by, 44, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 }
 
-/** Draws clean, subtle floodlight cones sweeping diagonally onto the emerald pitch. */
+/** Draws clean atmospheric floodlight cones sweeping diagonally from the towers onto the emerald pitch. */
 export function drawLightCones(ctx, weather, t) {
   const dusk = weather.dusk ?? 0;
   const wet = weather.wet ? 1 : 0;
-  const baseAlpha = Math.max(0.025, 0.02 + dusk * 0.045 + wet * 0.015);
+  const baseAlpha = Math.max(0.03, 0.025 + dusk * 0.055 + wet * 0.015);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const cones = [
-    [170, 82, 270, 440, 110],
-    [854, 82, 754, 440, 110],
-    [396, 82, 430, 400, 84],
-    [628, 82, 594, 400, 84],
+    [86, 36, 265, 455, 138],
+    [938, 36, 759, 455, 138],
+    [224, 78, 380, 420, 96],
+    [800, 78, 644, 420, 96],
   ];
   for (let i = 0; i < cones.length; i++) {
     const [sx, sy, ex, ey, spread] = cones[i];

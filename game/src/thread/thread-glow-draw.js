@@ -51,21 +51,28 @@ function drawLinkPill(ctx, a, b, link, gap = false) {
   if (dist < 40) return;
   const mx = (a.x + b.x) / 2;
   const my = (a.y + b.y) / 2;
-  ctx.font = '900 10.5px "Trebuchet MS", sans-serif';
-  const w = ctx.measureText(label).width + 12;
-  const h = 17;
+  ctx.font = '900 10px "Trebuchet MS", sans-serif';
+  const w = ctx.measureText(label).width + 11;
+  const h = 15.5;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.45)';
+  ctx.shadowBlur = 5;
+  ctx.shadowOffsetY = 1.5;
   ctx.fillStyle = link.bg ?? '#2f9e44';
   ctx.beginPath();
   ctx.roundRect(mx - w / 2, my - h / 2, w, h, 3.5);
   ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
   // A gap stitch (the link that finds the gap in their plan) is sewn twice: gold edge and a x2 tag.
-  ctx.strokeStyle = gap ? '#ffd23a' : 'rgba(10,14,28,0.9)';
-  ctx.lineWidth = gap ? 2.1 : 1.3;
+  ctx.strokeStyle = gap ? '#ffd23a' : 'rgba(10,14,28,0.82)';
+  ctx.lineWidth = gap ? 1.8 : 1.1;
   ctx.stroke();
   ctx.fillStyle = link.fg ?? '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, mx, my + 0.5);
+  ctx.restore();
 }
 
 /** The live thread, plus the shot thread while a loaded shot is in the air or replaying in slow-mo. */

@@ -122,16 +122,21 @@ export function drawPressOverlay(ctx, cam, state, opts = {}) {
   const py = weArePressing
     ? Math.max(106, c.y - Math.max(76, c.s * 6.8))
     : Math.min(482, c.y + 18);
-  ctx.fillStyle = 'rgba(218,38,32,0.96)';
+  ctx.shadowColor = 'rgba(0,0,0,0.46)';
+  ctx.shadowBlur = 7;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = 'rgba(204,34,30,0.90)';
   ctx.beginPath();
-  ctx.roundRect(px, py, pw, 25, 5);
+  ctx.roundRect(px, py, pw, 22, 5);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-  ctx.lineWidth = 1.5;
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+  ctx.lineWidth = 1.1;
   ctx.stroke();
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, px + pw / 2, py + 13);
+  ctx.fillText(label, px + pw / 2, py + 11.5);
   ctx.restore();
 }
