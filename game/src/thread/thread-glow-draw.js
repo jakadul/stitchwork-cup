@@ -68,9 +68,10 @@ function drawLinkPill(ctx, a, b, link, gap = false) {
   ctx.fillText(label, mx, my + 0.5);
 }
 
-/** The live thread, plus the shot thread while a loaded shot is in the air. */
+/** The live thread, plus the shot thread while a loaded shot is in the air or replaying in slow-mo. */
 export function drawThread(ctx, cam, state) {
-  const th = state.shotThread && state.t - state.shotThread.t < 2.5 ? state.shotThread : state.thread;
+  const inReplay = !!(state.replay && !state.replay.done);
+  const th = state.shotThread && (inReplay || state.t - state.shotThread.t < 2.5) ? state.shotThread : state.thread;
   if (th.side < 0 || th.nodes.length === 0) return drawSnaps(ctx, cam, state);
   const color = THREAD_COLOURS[th.side];
   const pts = th.nodes.map((n) => project(cam, n.x, n.y, 0.05));
@@ -98,9 +99,10 @@ export function drawThread(ctx, cam, state) {
     ctx.setLineDash([]);
   }
   ctx.globalAlpha = 1;
-  // Collision-free link pills: show at most 2 well-spaced tags clear of players so play stays crisp.
+  // Collision-free link pills: show up to 2 crisp move tags spaced well clear of the carrier.
   const placed = [];
   const playerPts = state.players.filter((p) => !p.sentOff).map((p) => project(cam, p.x, p.y, 1.1));
+  const carrierPt = state.ball.owner ? project(cam, state.ball.owner.x, state.ball.owner.y, 0.5) : null;
   const order = th.nodes.map((n, i) => i).filter((i) => i > 0).sort((i, j) => (th.nodes[j].gap ? 1 : 0) - (th.nodes[i].gap ? 1 : 0));
   for (const i of order) {
     const n = th.nodes[i];
@@ -110,18 +112,27 @@ export function drawThread(ctx, cam, state) {
     if (Math.hypot(b.x - a.x, b.y - a.y) < 76) continue;
     const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2;
-    if (placed.some((p) => Math.hypot(p.x - mx, p.y - my) < 92)) continue;
-    if (playerPts.some((pp) => Math.hypot(pp.x - mx, pp.y - my) < 28)) continue;
+    if (mx < 64 || mx > 960 || my < 110 || my > 515) continue;
+    if (carrierPt && Math.hypot(carrierPt.x - mx, carrierPt.y - my) < 118) continue;
+    if (placed.some((p) => Math.hypot(p.x - mx, p.y - my) < 96)) continue;
+    if (playerPts.some((pp) => Math.hypot(pp.x - mx, pp.y - my) < 34)) continue;
     drawLinkPill(ctx, a, b, n.link, n.gap);
     placed.push({ x: mx, y: my });
   }
-  // Only the newest knot carries its number; earlier knots are small sewn beads.
+  // Show numbered knots cleanly along the woven thread (with spacing guard against tight clutter).
   const lastI = th.nodes.length - 1;
-  th.nodes.forEach((n, i) => {
-    if (n.num <= 0) return;
-    if (i === lastI) knot(ctx, pts[i], n.num, color, true);
-    else bead(ctx, pts[i], color, Math.max(0.35, 1 - (lastI - i) * 0.16));
-  });
+  const shownKnots = [];
+  for (let i = lastI; i >= 0; i--) {
+    const n = th.nodes[i];
+    if (n.num <= 0) continue;
+    const p = pts[i];
+    if (i !== lastI && shownKnots.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 22)) {
+      bead(ctx, p, color, Math.max(0.45, 1 - (lastI - i) * 0.14));
+      continue;
+    }
+    knot(ctx, p, n.num, color, i === lastI);
+    shownKnots.push(p);
+  }
   ctx.restore();
   drawSnaps(ctx, cam, state);
 }

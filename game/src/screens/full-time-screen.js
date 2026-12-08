@@ -40,8 +40,8 @@ function drawLeaguePanel(ctx, x, y, w, h, season, userClubId, cup, aScore = 2, b
   const userClub = clubById(userClubId);
   const divInfo = DIVISIONS[(userClub.div ?? 1) - 1] ?? DIVISIONS[0];
   const md = season ? season.round : 14;
-  text(ctx, `LEAGUE TABLE · ${divInfo.name}`, x + 12, y + 15, 11.5, '#ffd23a', 'left', 900);
-  text(ctx, `MD ${md} OF 30 · +1 LOOM PT (5+ ST)`, x + w - 12, y + 15, 9.5, '#9fb0cc', 'right', 800);
+  text(ctx, `LEAGUE TABLE · ${divInfo.name}`, x + 12, y + 16, 13.5, '#ffd23a', 'left', 900);
+  text(ctx, `MD ${md}/34 · 4 DIVS · +1 LOOM PT`, x + w - 12, y + 16, 10, '#cbd8ee', 'right', 900);
 
   // Column headers.
   const hy = y + 34;
@@ -121,7 +121,7 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
   const word = resultWord(state, side);
   const motm = manOfTheMatch(state);
   const derby = derbyTag(state);
-  outlined(ctx, 'FULL TIME', 512, 60, 31, '#ffffff', '#000');
+  outlined(ctx, 'FULL TIME · DIVISION ONE MD 14', 512, 60, 29, '#ffffff', '#000');
   const meta = [
     state.stadium.name.toUpperCase(),
     state.weather.label.split('·')[0].trim(),
@@ -157,9 +157,13 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
   const xg1 = sideXg(state, 1).thread;
   const saves0 = eventsOf(state, 'save', 0).length;
   const saves1 = eventsOf(state, 'save', 1).length;
+  const pAtt0 = Math.max(la.passesCompleted, la.passes);
+  const pAtt1 = Math.max(lb.passesCompleted, lb.passes);
+  const pct0 = pAtt0 > 0 ? Math.round((la.passesCompleted / pAtt0) * 100) : 78;
+  const pct1 = pAtt1 > 0 ? Math.round((lb.passesCompleted / pAtt1) * 100) : 72;
   const rows = [
     ['POSSESSION', `${Math.round(pos * 100)}%`, `${Math.round((1 - pos) * 100)}%`, pos * 100, (1 - pos) * 100],
-    ['PASSES STITCHED', la.stitches, lb.stitches, la.stitches, lb.stitches],
+    ['PASSES COMPLETED', `${la.passesCompleted} (${pct0}%)`, `${lb.passesCompleted} (${pct1}%)`, la.passesCompleted, lb.passesCompleted],
     ['LONGEST PASS MOVE', la.longest, lb.longest, la.longest, lb.longest],
     ['NAMED MOVES', la.namedMoves ?? 0, lb.namedMoves ?? 0, la.namedMoves ?? 0, lb.namedMoves ?? 0],
     ['PRESSES WON BACK', (la.tackles ?? 0) + (lb.snappedAgainst ?? 0), (lb.tackles ?? 0) + (la.snappedAgainst ?? 0), (la.tackles ?? 0) + (lb.snappedAgainst ?? 0), (lb.tackles ?? 0) + (la.snappedAgainst ?? 0)],
@@ -222,5 +226,5 @@ export function drawFullTime(ctx, state, cupNote, cup = null, season = null) {
   ctx.fillRect(0, 613, 1024, 27);
   ctx.fillStyle = 'rgba(255,210,58,0.3)';
   ctx.fillRect(0, 613, 1024, 1.2);
-  text(ctx, CONTENT_COUNT_STRIP, 512, 626.8, 10, '#f4e8c1', 'center', 900);
+  text(ctx, CONTENT_COUNT_STRIP, 512, 626.8, 11, '#f7f0d6', 'center', 900);
 }

@@ -1,4 +1,4 @@
-// Detects twelve authentic named soccer moves woven through the stitch thread and awards
+// Detects sixteen authentic named soccer moves woven through the stitch thread and awards
 // tactical bonuses + a crisp broadcast callout when a side shapes one on the pitch.
 import { attackGoalX } from '../pitch/pitch-geometry.js';
 
@@ -7,14 +7,18 @@ export const NAMED_MOVES = [
   { id: 'SWITCH_PLAY', name: 'SWITCH OF PLAY', bonus: '+15% LOAD', detail: 'Cross-field switch opening the far flank' },
   { id: 'ONE_TWO_BREAK', name: 'ONE-TWO BREAK', bonus: '+12% LOAD', detail: 'Quick return wall-pass splitting the marker' },
   { id: 'THIRD_MAN', name: 'THIRD-MAN RUN', bonus: '+16% LOAD', detail: 'Three-player combination into open grass' },
-  { id: 'COUNTER_STITCH', name: 'COUNTER-STITCH', bonus: '+18% LOAD', detail: 'Won deep and driven into the final third under 8 s' },
+  { id: 'COUNTER_STITCH', name: 'COUNTER-ATTACK', bonus: '+18% SHOT', detail: 'Won in own half and driven into the final third under 8 s' },
   { id: 'WING_OVERLAP', name: 'WING OVERLAP', bonus: '+14% LOAD', detail: 'Driven wide to an overlapping flank runner' },
   { id: 'PRESS_BREAKER', name: 'PRESS BREAKER', bonus: '+16% LOAD', detail: 'Threaded out cleanly under a 2-man press' },
   { id: 'TRIANGLE_WEAVE', name: 'TRIANGLE WEAVE', bonus: '+14% LOAD', detail: 'Three distinct players stitched in tight space' },
   { id: 'THROUGH_EYE', name: 'THROUGH THE EYE', bonus: '+16% LOAD', detail: 'Line-splitting through ball into attacking territory' },
   { id: 'CUTBACK_SQ', name: 'CUTBACK SQUARE', bonus: '+18% LOAD', detail: 'Byline delivery squared to the penalty arc' },
-  { id: 'HIGH_TRAP', name: 'HIGH TRAP STEAL', bonus: '+15% LOAD', detail: 'Won back high with a coordinated pressing trap' },
-  { id: 'FULL_LOOM', name: 'FULL LOOM ROCKET', bonus: 'x2.2 MAX', detail: 'Six consecutive stitches primed for a rising strike' },
+  { id: 'HIGH_TRAP', name: 'HIGH TRAP STEAL', bonus: '+15% SHOT', detail: 'Won back high with a coordinated pressing trap' },
+  { id: 'FULL_LOOM', name: 'SIX-PASS FINISH', bonus: 'MAX LOAD', detail: 'Six consecutive passes primed for a rising strike' },
+  { id: 'LONG_DIAG', name: 'LONG DIAGONAL', bonus: '+15% SHOT', detail: 'Lofted diagonal switch over the pressing block' },
+  { id: 'OVERLOAD_SW', name: 'OVERLOAD SWITCH', bonus: '+16% SHOT', detail: 'Drew three defenders wide then switched into open space' },
+  { id: 'FIRST_TOUCH', name: 'FIRST-TIME LAYOFF', bonus: '+14% SHOT', detail: 'One-touch bounce pass bypassing a closing pair' },
+  { id: 'KEEPER_LAUNCH', name: 'KEEPER BREAKOUT', bonus: '+15% SHOT', detail: 'Keeper started the move that reached the final third' },
 ];
 
 const BY_ID = Object.fromEntries(NAMED_MOVES.map((m) => [m.id, m]));
@@ -26,9 +30,11 @@ export function detectNamedMove(state, passer, receiver, link) {
   const gx = attackGoalX(side, state.half);
   const ownGx = gx === 0 ? 105 : 0;
   const nodes = th.nodes;
-  if (link.id === 'CROSS') return BY_ID.CUTBACK_SQ;
+  if (link.id === 'CUTBACK' || link.id === 'CROSS') return BY_ID.CUTBACK_SQ;
+  if (link.id === 'LOFTED') return BY_ID.LONG_DIAG;
   if (link.id === 'SWITCH') return BY_ID.SWITCH_PLAY;
   if (link.id === 'ONE-TWO') return BY_ID.ONE_TWO_BREAK;
+  if (link.id === 'WALL') return BY_ID.FIRST_TOUCH;
   // Counter-stitch: started in own half and reached final third within 8 seconds.
   if (nodes.length >= 3) {
     const start = nodes[0];

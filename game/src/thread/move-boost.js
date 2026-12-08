@@ -6,7 +6,7 @@ export const MOVE_FRESH_SECONDS = 7;
 /** The live named-move boost for `side`, or null: { move, pct, mult, left }. */
 export function moveBoost(state, side) {
   const m = state.activeMove;
-  if (!m || m.side !== side || state.t - m.t > MOVE_FRESH_SECONDS) return null;
+  if (!m || m.id === 'FULL_LOOM' || m.side !== side || state.t - m.t > MOVE_FRESH_SECONDS) return null;
   const hit = /\+(\d+)%/.exec(m.bonus ?? '');
   const pct = hit ? Number(hit[1]) : 0;
   return { move: m, pct, mult: 1 + pct / 100, left: MOVE_FRESH_SECONDS - (state.t - m.t) };

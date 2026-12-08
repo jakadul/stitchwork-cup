@@ -13,7 +13,7 @@ import { drawBall } from './ball-draw.js';
 import { drawTurfSpray } from './turf-spray-draw.js';
 import { drawGoalConfetti } from './confetti-draw.js';
 import { drawThread, THREAD_COLOURS } from '../thread/thread-glow-draw.js';
-import { drawAim, drawSelectedRing } from './aim-reticle-draw.js';
+import { drawAim, drawAimPill, drawSelectedRing } from './aim-reticle-draw.js';
 import { drawRain, drawDuskTint } from './weather-draw.js';
 import { drawFloodlightGlow } from './floodlight-glow.js';
 import { drawScoreboard } from '../hud/scoreboard-hud.js';
@@ -66,6 +66,7 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   drawGoalConfetti(ctx, cam, state);
   if (opts.showRisingArc || state.phase === 'goal') drawRisingShotArc(ctx, cam, state);
   if (opts.showPress !== false) drawPressOverlay(ctx, cam, state, opts);
+  if (opts.showAim !== false && state.humanSide >= 0) drawAimPill(ctx, cam, state);
   drawRain(ctx, state.weather, state.t);
   drawDuskTint(ctx, state.weather);
   drawLightCones(ctx, state.weather, state.t);
@@ -76,7 +77,7 @@ export function renderMatch(ctx, cam, state, opts = {}) {
   if (state.phase === 'kickoff' && state.half === 1 && state.goals.length === 0) return drawMatchIntro(ctx, state);
   if (opts.ruleCards !== false) {
     if (opts.loomRules !== false && loomCardUp(state)) drawLoomRules(ctx, state);
-    if (opts.planGap !== false) drawPlanGap(ctx, state);
+    if (opts.planGap === true || (opts.planGap !== false && loomCardUp(state))) drawPlanGap(ctx, state);
   }
   const briefUp = state.scenario && state.t - (state.scenarioT ?? 0) < 9;
   if (opts.moveBanner !== false && state.phase === 'play' && !state.banner && !briefUp && !state.drill) drawMoveBanner(ctx, state);

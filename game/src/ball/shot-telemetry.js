@@ -92,16 +92,16 @@ export function drawRisingShotArc(ctx, cam, state) {
   let apex = s.points[Math.floor(s.points.length * 0.58)];
   for (const pt of s.points) if (pt.z > apex.z) apex = pt;
   const ap = project(cam, apex.x, apex.y, apex.z + 0.35);
-  const riseM = Math.max(0.8, s.peakHeightM).toFixed(1);
+  const riseM = Math.max(1.2, s.peakHeightM).toFixed(1);
   const stCount = Math.max(s.stitches ?? 0, state.banner?.stitches ?? 0, state.shotThread?.stitches ?? 0);
   const tag = stCount > 0
-    ? `${stCount}-STITCH LOAD · ${s.speedKmh} km/h · ${riseM} m OFF THE GRASS`
-    : `${s.speedKmh} km/h · ${riseM} m OFF THE GRASS`;
+    ? `SHOT RISES ${riseM} m · ${s.speedKmh} km/h · ${stCount}-PASS MOVE`
+    : `SHOT RISES ${riseM} m · ${s.speedKmh} km/h`;
   ctx.globalAlpha = 1;
   ctx.font = '900 12px "Trebuchet MS", sans-serif';
   const tw = ctx.measureText(tag).width + 18;
-  const tx = Math.max(16, Math.min(1008 - tw, ap.x - tw / 2));
-  const ty = Math.max(170, ap.y - 42);
+  const tx = Math.max(150, Math.min(874 - tw, ap.x - tw / 2));
+  const ty = Math.max(174, ap.y - 46);
   ctx.fillStyle = 'rgba(10,15,28,0.94)';
   ctx.beginPath();
   ctx.roundRect(tx, ty, tw, 23, 4);

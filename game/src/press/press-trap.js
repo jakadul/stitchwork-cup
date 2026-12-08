@@ -10,14 +10,18 @@ export function analyzePressTrap(state) {
   const carrier = state.ball.owner;
   const human = state.humanSide >= 0 ? state.humanSide : 0;
   const team = state.teams[human];
+  const oppTeam = state.teams[1 - human];
   const avgBreath = team.players.filter((p) => !p.isKeeper).reduce((s, p) => s + p.breath, 0) / 10;
+  const oppAvgBreath = oppTeam.players.filter((p) => !p.isKeeper).reduce((s, p) => s + p.breath, 0) / 10;
   const minNow = Math.max(1, matchMinute(state));
   const burnRate = Math.max(0.004, (1 - avgBreath) / Math.max(12, minNow));
-  const legsFadeMin = Math.min(90, Math.max(minNow + 8, Math.round(minNow + Math.max(0, avgBreath - 0.25) / burnRate)));
+  const oppBurnRate = Math.max(0.0045, (1 - oppAvgBreath) / Math.max(12, minNow));
+  const legsFadeMin = Math.min(90, Math.max(minNow + 6, Math.round(minNow + Math.max(0, avgBreath - 0.25) / burnRate)));
+  const oppFadeMin = Math.min(89, Math.max(minNow + 5, Math.round(minNow + Math.max(0, oppAvgBreath - 0.28) / oppBurnRate)));
   const wonBack = (state.ledger[human]?.tackles ?? 0) + (state.ledger[1 - human]?.snappedAgainst ?? 0);
 
   if (!carrier) {
-    return { active: false, pressers: [], cutLanes: [], openLanes: 0, carrierSide: -1, wonBack, avgBreath, legsFadeMin };
+    return { active: false, pressers: [], cutLanes: [], openLanes: 0, carrierSide: -1, wonBack, avgBreath, oppAvgBreath, legsFadeMin, oppFadeMin };
   }
   const defSide = 1 - carrier.side;
   const defenders = state.teams[defSide].players.filter((p) => !p.isKeeper && !p.sentOff);
@@ -49,7 +53,9 @@ export function analyzePressTrap(state) {
     carrierSide: carrier.side,
     wonBack,
     avgBreath,
+    oppAvgBreath,
     legsFadeMin,
+    oppFadeMin,
   };
 }
 
@@ -105,15 +111,17 @@ export function drawPressOverlay(ctx, cam, state, opts = {}) {
     ctx.lineTo(c.x, c.y);
     ctx.stroke();
   }
-  // Compact crisp callout pill safely clear of the carrier's name badge.
+  // Compact crisp callout pill safely below the carrier's feet (never overlapping the head name badge).
   const n = Math.max(2, info.pressers.length);
   const label = weArePressing
-    ? `PRESS TRAP · ${n} ON HIM · ${Math.max(2, info.cutLanes.length)} LANES CUT`
-    : `${n} PRESSING · THREAD AT RISK`;
+    ? `${n}-MAN PRESS TRAP · ${Math.max(2, info.cutLanes.length)} LANES CUT`
+    : `${n}-MAN PRESS CLOSING`;
   ctx.font = '900 11.5px "Trebuchet MS", sans-serif';
   const pw = ctx.measureText(label).width + 18;
-  const px = Math.max(12, Math.min(1012 - pw, c.x - pw / 2));
-  const py = Math.max(108, c.y - Math.max(96, c.s * 8.6));
+  const px = Math.max(14, Math.min(1010 - pw, weArePressing ? c.x - pw / 2 : c.x - pw * 0.78));
+  const py = weArePressing
+    ? Math.max(106, c.y - Math.max(76, c.s * 6.8))
+    : Math.min(484, c.y + 18);
   ctx.fillStyle = 'rgba(205,38,32,0.94)';
   ctx.beginPath();
   ctx.roundRect(px, py, pw, 22, 4);

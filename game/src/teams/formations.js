@@ -1,4 +1,4 @@
-// Ten tactical formations as anchor spots for a side attacking toward +x, in fractions of the pitch:
+// Twelve tactical formations as anchor spots for a side attacking toward +x, in fractions of the pitch:
 // u = 0 at the own goal line to 1 at the opponent's, v = 0 near touchline to 1 far touchline.
 // Index 0 is always the keeper.
 
@@ -42,6 +42,14 @@ const F = {
   '3-4-1-2': [
     ['GK', 0.03, 0.5], ['DF', 0.17, 0.28], ['DF', 0.15, 0.5], ['DF', 0.17, 0.72], ['MF', 0.38, 0.12],
     ['MF', 0.33, 0.4], ['MF', 0.33, 0.6], ['MF', 0.38, 0.88], ['MF', 0.49, 0.5], ['FW', 0.62, 0.4], ['FW', 0.62, 0.6],
+  ],
+  '4-4-1-1': [
+    ['GK', 0.03, 0.5], ['DF', 0.2, 0.15], ['DF', 0.17, 0.38], ['DF', 0.17, 0.62], ['DF', 0.2, 0.85],
+    ['MF', 0.37, 0.14], ['MF', 0.34, 0.4], ['MF', 0.34, 0.6], ['MF', 0.37, 0.86], ['FW', 0.51, 0.5], ['FW', 0.64, 0.5],
+  ],
+  '3-4-2-1': [
+    ['GK', 0.03, 0.5], ['DF', 0.17, 0.27], ['DF', 0.15, 0.5], ['DF', 0.17, 0.73], ['MF', 0.38, 0.12],
+    ['MF', 0.33, 0.4], ['MF', 0.33, 0.6], ['MF', 0.38, 0.88], ['FW', 0.5, 0.34], ['FW', 0.5, 0.66], ['FW', 0.64, 0.5],
   ],
 };
 

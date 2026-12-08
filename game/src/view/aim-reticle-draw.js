@@ -1,8 +1,10 @@
-// The mouse on the pitch: a ring where the cursor points, and, while the player has the ball, the lane
-// to the teammate a click would find, green when it is open and red when an opponent shadows it.
+// The mouse on the pitch: a ring where the cursor points, a bold directional pass arrow to the
+// aimed teammate, and a crisp live pass-quality pill showing pass type, travel distance & openness.
 import { project } from './broadcast-camera.js';
 import { laneShadow } from '../press/pass-lane-shadow.js';
 import { mateNearestAim } from '../control/human-control.js';
+import { previewStitchLink } from '../thread/stitch-links.js';
+import { stitchWeight } from '../thread/gap-stitch.js';
 
 export function drawAim(ctx, cam, state) {
   const a = project(cam, state.aim.x, state.aim.y, 0);
@@ -46,6 +48,42 @@ export function drawAim(ctx, cam, state) {
     ctx.closePath();
     ctx.fill();
   }
+  ctx.restore();
+}
+
+/** Draws the live pass-quality pill ABOVE all players so no sprite ever obscures the text. */
+export function drawAimPill(ctx, cam, state) {
+  const p = state.selected;
+  if (!p || state.ball.owner !== p) return;
+  const mate = mateNearestAim(state, p);
+  if (!mate) return;
+  const distM = Math.round(Math.hypot(mate.x - p.x, mate.y - p.y));
+  if (distM < 10) return;
+  const from = project(cam, p.x, p.y, 0.06);
+  const to = project(cam, mate.x, mate.y, 0.06);
+  const shadow = laneShadow(p, mate, state.teams[1 - p.side].players);
+  const openPct = Math.round(Math.max(18, Math.min(99, (1 - shadow) * 100)));
+  const link = previewStitchLink(state, p, mate);
+  const sew = stitchWeight(state, link, p.side);
+  const kind = link.id === 'PASS' ? 'PASS' : `${link.label} PASS`;
+  const gapTag = sew > 1 ? ' · +2 STITCHES' : '';
+  const tag = `${kind} · TRAVELS ${distM} m · ${openPct}% OPEN${gapTag}`;
+  ctx.save();
+  ctx.font = '900 11px "Trebuchet MS", sans-serif';
+  const tw = ctx.measureText(tag).width + 16;
+  const mx = Math.max(16, Math.min(1008 - tw, (from.x + to.x) / 2 - tw / 2));
+  const my = Math.max(122, Math.min(446, Math.min(from.y, to.y) - 52));
+  ctx.fillStyle = shadow > 0.45 ? 'rgba(180,40,36,0.95)' : 'rgba(26,122,56,0.96)';
+  ctx.beginPath();
+  ctx.roundRect(mx, my, tw, 21, 4);
+  ctx.fill();
+  ctx.strokeStyle = sew > 1 ? '#ffd23a' : 'rgba(255,255,255,0.78)';
+  ctx.lineWidth = sew > 1 ? 1.8 : 1.3;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tag, mx + tw / 2, my + 10.8);
   ctx.restore();
 }
 

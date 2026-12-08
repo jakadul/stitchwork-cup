@@ -1,4 +1,4 @@
-// Thirty-two playable tactical match scenarios spanning all three divisions, eight grounds, four
+// Forty-eight playable tactical match scenarios spanning all three divisions, eight grounds, four
 // weather fronts, late comebacks, press-trap locks, promotion deciders, and cup tiebreakers.
 import { clubById } from '../teams/clubs.js';
 import { stadiumById, weatherById } from '../stadiums/stadium-list.js';
@@ -36,6 +36,22 @@ const SPECS = [
   ['knitwell-weave', 'KNITWELL GOLDEN THREAD', 'knt', 'fnd', 'loom', 'clear', 69, [0, 0], 'WEAVE', 'Earn a bonus Loom Point with a 6-stitch goal against Fendrake.'],
   ['bowland-shield', 'BOWLAND CLEAN SHEET', 'bwl', 'swy', 'heron', 'drizzle', 76, [1, 0], 'LOW BLOCK', 'Shut down Swaleby Park with disciplined pressing and fresh subs.'],
   ['osterley-finale', 'OSTERLEY FINAL DAY THRILLER', 'ost', 'blv', 'copper', 'evening', 75, [2, 2], 'WEAVE', 'Weave the decisive goal in front of a packed Copper Works bowl.'],
+  ['tarnwater-debut', 'TARNWATER FLOODLIGHT DEBUT', 'twn', 'kel', 'loom', 'evening', 68, [1, 1], 'WEAVE', 'Hold off Kelpmouth and grab a Division One statement victory.'],
+  ['kestrel-weir-cup', 'KESTREL WEIR 3-4-2-1 TRAP', 'krs', 'aln', 'anvil', 'evening', 71, [0, 1], 'HIGH PRESS', 'Press Alnmoor Forge high with twin tens and turn the tie around.'],
+  ['whelpton-docks', 'WHELPTON DOCKS DOWNPOUR', 'wlp', 'brm', 'saltyard', 'downpour', 66, [1, 2], 'DIRECT', 'Use lofted diagonal switches over wet turf to stun Bramley Looms.'],
+  ['gravesend-climb', 'GRAVESEND PROMOTION PUSH', 'grv', 'kld', 'bobbin', 'clear', 74, [0, 0], 'WEAVE', 'Break Keldwater down with a 5-pass move to stay in the top three.'],
+  ['larkmere-derby', 'LARKMERE TOWN LOCAL DERBY', 'lkm', 'sdg', 'heron', 'drizzle', 70, [1, 1], 'HIGH PRESS', 'Win the Division Three derby with a late pressing turnover.'],
+  ['sedgewick-hold', 'SEDGEWICK RELEGATION SURVIVAL', 'sdg', 'yrm', 'dunes', 'clear', 79, [2, 1], 'LOW BLOCK', 'Defend the slim lead for eleven minutes to stay up on goal difference.'],
+  ['six-pass-derby', 'LOOM POINT MASTERCLASS', 'kel', 'osp', 'loom', 'clear', 63, [1, 1], 'WEAVE', 'Win the match AND secure the bonus Loom Point with a 6-stitch goal.'],
+  ['gullstone-revenge', 'GULLSTONE HARBOUR REMATCH', 'gul', 'kel', 'saltyard', 'evening', 69, [0, 1], 'HIGH PRESS', 'Snap two Kelpmouth moves in midfield and snatch a 2-1 comeback.'],
+  ['anvil-shootout', 'SEMI-FINAL EXTRA PRESSURE', 'aln', 'hal', 'anvil', 'downpour', 81, [2, 2], 'WEAVE', 'Find a winning goal in nine minutes or hold your nerve in penalties.'],
+  ['copper-switch', 'COPPERBECK FLANK OVERLOAD', 'cop', 'pen', 'copper', 'clear', 67, [0, 1], 'WEAVE', 'Stretch Penrook Pilots with two switches of play and finish clinically.'],
+  ['marram-wind', 'GALE AT DUNE END', 'mar', 'wym', 'dunes', 'drizzle', 72, [1, 1], 'DIRECT', 'Play low wall passes under coastal wind to beat Wymark Wanderers.'],
+  ['brindle-iron', 'BRINDLE LATE WINNER', 'brn', 'rok', 'bobbin', 'evening', 77, [1, 1], 'HIGH PRESS', 'Bring on two fresh bench subs and overwhelm tired Rookery legs.'],
+  ['thornbridge-cup', 'GIANT-KILLER QUARTER-FINAL', 'thd', 'twn', 'kiln', 'evening', 74, [1, 1], 'LOW BLOCK', 'Counter-attack Division One Tarnwater City for a famous cup shock.'],
+  ['saltmarsh-surge', 'SALTMARSH LATE SURGE', 'slt', 'mrl', 'saltyard', 'evening', 76, [1, 2], 'DIRECT', 'Score twice in fourteen minutes under the coastal floodlights.'],
+  ['dovecote-wall', 'DOVECOTE FIVE-MAN SHIELD', 'dov', 'cin', 'heron', 'clear', 78, [1, 0], 'LOW BLOCK', 'Lock down Cinder Hill attacks using a disciplined 5-3-2 block.'],
+  ['title-decider', 'MATCHDAY 34 TITLE FINALE', 'kel', 'aln', 'loom', 'evening', 75, [2, 2], 'WEAVE', 'Final fifteen minutes of the season — score once to lift the Division One crown.'],
 ];
 
 export const MATCH_SCENARIOS = SPECS.map(([id, title, home, away, ground, weather, startMin, score, tactic, objective], idx) => ({

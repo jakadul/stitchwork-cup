@@ -1,11 +1,11 @@
-// The 3-Division Stitchwork League: 16 clubs per division (48 clubs total), full 30-matchday
+// The 3-Division Stitchwork League: 18 clubs per division (54 clubs total), full 34-matchday
 // home-and-away round-robin schedule generated cleanly with the circle method.
 import { CLUBS, clubById, clubsInDivision } from '../teams/clubs.js';
 import { makeRandom } from '../core/seeded-random.js';
 
-export const LEAGUE_SIZE = 16;
+export const LEAGUE_SIZE = 18;
 
-/** Returns the 16 club IDs sharing the user club's competitive division (Division 1, 2 or 3). */
+/** Returns the 18 club IDs sharing the user club's competitive division (Division 1, 2 or 3). */
 export function pickLeagueClubs(userClubId, seed) {
   const club = clubById(userClubId);
   const divClubs = clubsInDivision(club.div ?? 1);

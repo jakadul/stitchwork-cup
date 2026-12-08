@@ -8,17 +8,21 @@ export function drawReplayBadge(ctx, state) {
   ctx.fillStyle = '#05070d';
   ctx.fillRect(0, 0, 1024, 34);
   ctx.fillRect(0, 606, 1024, 34);
-  panel(ctx, 862, 44, 146, 36, 'rgba(232,67,46,0.95)');
-  text(ctx, '◀◀ REPLAY', 935, 62, 18, '#fff', 'center', 900);
+  panel(ctx, 864, 44, 144, 34, 'rgba(232,67,46,0.96)', 'rgba(255,255,255,0.45)');
+  text(ctx, '◀◀ REPLAY', 936, 61, 16, '#fff', 'center', 900);
+  outlined(ctx, 'REPLAY: THE SHOT RISES', 440, 62, 34, '#ffffff', '#0a1020');
   const b = state.banner;
   if (b) {
-    // The headline says what the tape is showing: the loaded shot's speed and how high it flew in.
-    const what = b.stitches > 0 ? `${b.stitches} STITCHES · ${b.speedKmh} km/h · ${b.riseM} m HIGH` : `${b.speedKmh} km/h · ${b.riseM} m HIGH`;
-    let size = 30;
-    ctx.font = `900 ${size}px ${FONT}`;
-    while (size > 18 && ctx.measureText(what).width > 760) ctx.font = `900 ${--size}px ${FONT}`;
-    outlined(ctx, what, 430, 66, size, '#ffffff', '#0a1020');
-    const c = THREAD_COLOURS[b.side];
-    text(ctx, `${b.scorer} ${b.minute}' · ${b.stitches}-STITCH THREAD · ${Math.round(55)}% SPEED`, 512, 623, 15, c, 'center', 900);
+    const st = b.stitches ?? 0;
+    const boost = Math.min(60, st * 10);
+    const what = st > 0
+      ? `${st}-PASS MOVE (+${boost}% SHOT) · ${b.speedKmh} km/h · RISES ${b.riseM} m UP`
+      : `${b.speedKmh} km/h · RISES ${b.riseM} m UP`;
+    ctx.font = `900 13px ${FONT}`;
+    const w = Math.min(660, ctx.measureText(what).width + 28);
+    panel(ctx, 440 - w / 2, 84, w, 26, 'rgba(10,15,30,0.93)', THREAD_COLOURS[b.side ?? 0]);
+    text(ctx, what, 440, 97.5, 12.5, THREAD_COLOURS[b.side ?? 0], 'center', 900);
+    const c = THREAD_COLOURS[b.side ?? 0];
+    text(ctx, `${b.scorer.toUpperCase()} ${b.minute}' · ${st}-PASS THREAD · 55% SLOW MOTION`, 512, 623, 14.5, c, 'center', 900);
   }
 }

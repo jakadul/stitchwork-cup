@@ -1,4 +1,4 @@
-// Stitchwork Training Ground: twelve focused skill drills built on the live match engine covering
+// Stitchwork Training Ground: sixteen focused skill drills built on the live match engine covering
 // pass-stitching, named link combinations, pressing traps, rising shots, chips, feints, and slides.
 import { eventsOf } from '../match/match-events.js';
 
@@ -98,6 +98,38 @@ export const DRILLS = [
     hint: 'Release SHIFT when you have space — let the ball do the running so legs last 90 minutes.',
     target: 15,
     measure: (m) => (m.ledger[0]?.passesCompleted ?? 0),
+  },
+  {
+    id: 'lofted-switch',
+    name: 'LOFTED DIAGONAL SWITCH',
+    goal: 'Hit two lofted passes (>22 m) clear over the pressing midfield block.',
+    hint: 'Aim diagonally across to the far flank winger and click to loft it cleanly over pressers.',
+    target: 2,
+    measure: (m) => (m.ledger[0]?.links?.LOFTED ?? 0),
+  },
+  {
+    id: 'cutback-box',
+    name: 'BYLINE CUTBACK SQUARE',
+    goal: 'Drive to the byline and pull back two cutback passes toward the penalty spot.',
+    hint: 'Push wide past the fullback then pass diagonally backward to the trailing midfielder.',
+    target: 2,
+    measure: (m) => (m.ledger[0]?.links?.CUTBACK ?? 0),
+  },
+  {
+    id: 'wall-layoff',
+    name: 'PRESSURE WALL LAYOFF',
+    goal: 'Complete three first-touch WALL layoffs under immediate defender pressure.',
+    hint: 'Pass within 1.5 seconds of receiving whenever a marker closes inside 6 metres.',
+    target: 3,
+    measure: (m) => (m.ledger[0]?.links?.WALL ?? 0),
+  },
+  {
+    id: 'tactical-shift',
+    name: 'MID-MATCH DOCTRINE SHIFT',
+    goal: 'Switch formation or press block (T) and win back possession inside the opponent half.',
+    hint: 'Press T to shift into HIGH PRESS or a new formation, then trap the carrier with E.',
+    target: 2,
+    measure: (m) => (m.ledger[0]?.tackles ?? 0),
   },
 ];
 

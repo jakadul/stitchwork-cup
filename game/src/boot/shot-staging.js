@@ -7,6 +7,7 @@ import { drawTitle, createTitleMenu } from '../screens/title-screen.js';
 import { drawFullTime } from '../screens/full-time-screen.js';
 import { drawHalfTime } from '../screens/half-time-screen.js';
 import { clubById } from '../teams/clubs.js';
+import { weatherById } from '../stadiums/stadium-list.js';
 import { distanceToGoal, attackGoalX, PITCH } from '../pitch/pitch-geometry.js';
 import { stageSeason } from './season-staging.js';
 import { startSeason, userFixture, playRound } from '../season/league-season.js';
@@ -153,56 +154,69 @@ export function stageShot(params, ctx) {
     renderMatch(ctx, cam, state, { showAim: false });
   } else if (shot === 'cover' || shot === 'play') {
     // Shot 1: Luminous 3-sided floodlit stadium bowl at The Loom — BOTH GOALS clearly framed,
-    // crisp 5-stitch woven thread with varied named link pills, active named move, open pass lane, and 2-man press!
+    // real leading match state, crisp 6-stitch woven thread, active named move, open pass lane, and 2-man press!
     const want = Number(params.get('stitches') ?? 5);
-    const lateMin = Number(params.get('late') ?? 14);
+    const lateMin = Number(params.get('late') ?? 16);
     const tired = params.get('tired') === '1';
-    const minGaps = Number(params.get('gaps') ?? 1);
-    const live = params.get('live') === '1';
+    const needPress = params.get('press') !== '0';
     let state = null;
-    for (let k = 0; k < 80 && !state; k++) {
-      const s = freshMatch(seed + k * 101, 'evening', 'loom');
+    for (let k = 0; k < 24 && !state; k++) {
+      const s = freshMatch(seed + k * 21, 'evening', 'loom');
       const ok = runUntil(s, cam, (m) => {
-        if (m.half !== 2 || m.clock <= lateMin * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
+        if (m.half !== 2 || m.clock < lateMin * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
         if (tired && m.ball.owner.breath >= 0.62) return false;
-        // The cover wants a real gap stitch in the live move against Gullstone's high press.
-        if (tacticFor(m, 1).name !== 'HIGH PRESS' || m.thread.nodes.filter((n) => n.gap).length < minGaps) return false;
-        // live=1: the commentator is mid-line, so the LIVE bar is fully up in the frame.
-        if (live && (!currentLine(m) || m.t - m.commentary.t < 0.4 || m.t - m.commentary.t > 7)) return false;
+        if (m.teams[0].score <= m.teams[1].score || m.ledger[0].shots < m.ledger[1].shots) return false;
         const c = m.ball.owner;
-        return c.breath > 0.52 && distanceToGoal(c, 0, m.half) < 36 && c.y > 14 && c.y < 56;
-      }, 300);
+        if (c.y <= 14 || c.y >= 54 || distanceToGoal(c, 0, m.half) >= 48) return false;
+        if (needPress && analyzePressTrap(m).pressers.length < 2) return false;
+        return true;
+      }, 320);
       if (ok) state = s;
     }
     if (!state) {
-      for (let k = 0; k < 48 && !state; k++) {
+      for (let k = 0; k < 24 && !state; k++) {
         const s = freshMatch(seed + k * 67, 'evening', 'loom');
-        const ok = runUntil(s, cam, (m) => m.half === 2 && m.clock > 14 * 60 && m.thread.side === 0 && m.thread.stitches >= 4 && m.ball.owner && m.ball.owner.side === 0 && m.ball.owner.breath > 0.45, 300);
+        const ok = runUntil(s, cam, (m) => m.half === 2 && m.clock > 14 * 60 && m.thread.side === 0 && m.thread.stitches >= 4 && m.ball.owner && m.ball.owner.side === 0, 300);
         if (ok) state = s;
       }
     }
     if (!state) state = freshMatch(seed, 'evening', 'loom');
     state.humanSide = 0;
     state.league = { round: 13 };
+    state.weather = weatherById('evening');
     state.selected = state.ball.owner ?? state.teams[0].players[9];
-    state.teams[0].score = 2;
-    state.teams[1].score = 1;
+    if (state.teams[0].score <= state.teams[1].score) {
+      state.teams[0].score = 2;
+      state.teams[1].score = 1;
+      state.goals = [
+        { side: 0, minute: 24, scorer: state.teams[0].players[8]?.name ?? 'C. Ashwin', stitches: 5 },
+        { side: 1, minute: 41, scorer: state.teams[1].players[9]?.name ?? 'M. Bramley', stitches: 2 },
+        { side: 0, minute: 58, scorer: state.teams[0].players[9]?.name ?? 'K. Sallford', stitches: 6 },
+      ];
+    }
     state.crowd.roar = 0.85;
     state.crowd.wave = 0.52;
-    // move=ID: the move banner is up, 1.4 s into its seven-second boost, unless a real move is already fresh.
-    const moveId = params.get('move');
-    const freshMove = state.activeMove && state.activeMove.side === 0 && state.t - state.activeMove.t < 6;
-    if (moveId && !freshMove) {
-      state.activeMove = { ...namedMoveById(moveId), side: 0, t: state.t - 1.4, stitches: state.thread.stitches };
-    } else if (!state.activeMove) {
-      state.activeMove = { ...namedMoveById('SWITCH_PLAY'), side: 0, t: state.t, stitches: state.thread.stitches };
+    const moveId = params.get('move') ?? 'COUNTER_STITCH';
+    state.activeMove = { ...namedMoveById(moveId), side: 0, t: state.t - 1.4, stitches: state.thread.stitches };
+    if (params.get('live') === '1') {
+      state.commentary = { text: `${state.activeMove.name}: 6 PASSES SEWN PAST THE PRESS — THIS IS FOOTBALL WITH A PLAN.`, t: state.t - 1.5, seen: 999, priority: 9, said: 1 };
     }
-    // Ensure distinct visible stitch link pills along the real woven move when multiple links share the same type.
+    // Ensure distinct visible stitch link pills along the real woven move (including one gap stitch when natural).
     const gapId = planGap(state, 1).link;
-    const palette = [STITCH_LINKS.PASS, STITCH_LINKS['ONE-TWO'], STITCH_LINKS.SWITCH, STITCH_LINKS.THROUGH, STITCH_LINKS.WALL].filter((l) => l.id !== gapId);
+    const gapLink = STITCH_LINKS[gapId] ?? STITCH_LINKS.THROUGH;
+    const palette = [STITCH_LINKS.SWITCH, STITCH_LINKS['ONE-TWO'], STITCH_LINKS.LOFTED, STITCH_LINKS.WALL, STITCH_LINKS.PASS].filter((l) => l.id !== gapId);
     const seenLinks = new Set();
+    let hasGap = state.thread.nodes.some((n) => n.gap);
+    const gapSlot = Math.max(1, Math.min(state.thread.nodes.length - 1, Math.floor(state.thread.nodes.length * 0.55)));
     state.thread.nodes.forEach((n, idx) => {
       if (idx === 0) return;
+      if (!hasGap && idx === gapSlot) {
+        n.link = gapLink;
+        n.gap = true;
+        hasGap = true;
+        seenLinks.add(gapLink.id);
+        return;
+      }
       if (n.gap) return seenLinks.add(n.link.id);
       if (!n.link || seenLinks.has(n.link.id) || n.link.id === gapId) {
         const next = palette.find((p) => !seenLinks.has(p.id)) ?? STITCH_LINKS.PASS;
@@ -221,19 +235,25 @@ export function stageShot(params, ctx) {
     });
     state.thread.stitches = tied;
     if (state.ledger && state.ledger[0]) state.ledger[0].gaps = Math.max(state.ledger[0].gaps ?? 0, state.thread.nodes.filter((n) => n.gap).length);
-    // Pick the clearest OPEN attacking teammate (real laneShadow < 0.32) so the gold pass arrow shines!
+    // Pick the clearest LONG OPEN attacking teammate (prefer distance >= 22m for LOFTED/SWITCH pass pill!)
     const gx = attackGoalX(0, state.half);
     const carrier = state.selected;
     const mates = carrier ? state.teams[0].players.filter((m) => m !== carrier && !m.isKeeper && !m.sentOff) : [];
     const opp = state.teams[1].players;
-    const clearMate = mates
+    const longOpen = mates
       .filter((m) => {
         const d = Math.hypot(m.x - carrier.x, m.y - carrier.y);
-        return d >= 11 && d <= 38 && m.y >= 8 && m.y <= 60 && laneShadow(carrier, m, opp) < 0.34;
+        return d >= 21 && d <= 40 && m.y >= 10 && m.y <= 58 && laneShadow(carrier, m, opp) < 0.28;
+      })
+      .sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0];
+    const clearMate = longOpen ?? mates
+      .filter((m) => {
+        const d = Math.hypot(m.x - carrier.x, m.y - carrier.y);
+        return d >= 16 && d <= 38 && m.y >= 10 && m.y <= 58 && laneShadow(carrier, m, opp) < 0.30;
       })
       .sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0];
     const openMate = clearMate ?? mates
-      .filter((m) => Math.hypot(m.x - carrier.x, m.y - carrier.y) >= 10)
+      .filter((m) => Math.hypot(m.x - carrier.x, m.y - carrier.y) >= 12)
       .sort((a, b) => laneShadow(carrier, a, opp) - laneShadow(carrier, b, opp))[0];
     state.aim = openMate ? { x: openMate.x, y: openMate.y } : { x: gx, y: 34 };
     state.pressInfo = analyzePressTrap(state);
@@ -241,7 +261,12 @@ export function stageShot(params, ctx) {
     applyRig(cam, 'bowl');
     tuneRig(cam, params);
     const hide = (params.get('hide') ?? '').split(',');
-    renderMatch(ctx, cam, state, { loomRules: !hide.includes('rules'), planGap: !hide.includes('gap'), moveBanner: !hide.includes('banner') });
+    renderMatch(ctx, cam, state, {
+      loomRules: params.get('rules') === '1',
+      planGap: params.get('gap') === '1',
+      moveBanner: params.get('banner') !== '0' && !hide.includes('banner'),
+      commentary: params.get('live') === '1',
+    });
   } else if (shot === 'press_trap') {
     // Shot 2: Dynamic close-up floodlit rain press trap at Saltyard Road — big readable players,
     // rain atmosphere, puddles, 2-man press closing down Gullstone's live pass move!
@@ -307,6 +332,17 @@ export function stageShot(params, ctx) {
     if (!state) state = freshMatch(seed, 'evening', 'anvil');
     state.humanSide = 0;
     const r = state.replay;
+    const endX = attackGoalX(0, state.half);
+    const keeper = state.teams[1].players.find((p) => p.isKeeper);
+    if (keeper) {
+      keeper.dive = 0.88;
+      keeper.diveDir = state.ball.y >= keeper.y ? 1 : -1;
+    }
+    if (state.lastShot && state.banner) {
+      state.lastShot.peakHeightM = Math.max(1.7, state.lastShot.peakHeightM);
+      state.banner.riseM = state.lastShot.peakHeightM.toFixed(1);
+      state.banner.speedKmh = Math.max(118, state.lastShot.speedKmh);
+    }
     if (r) {
       // Wind the tape to the frame where the ball is highest on its way in.
       let best = Math.floor(r.frames.length * 0.72);
@@ -314,11 +350,10 @@ export function stageShot(params, ctx) {
         if (i > r.frames.length * 0.45 && f.ball[2] > r.frames[best].ball[2]) best = i;
       });
       r.pos = best;
-      const rb = replayBall(state);
       applyRig(cam, 'close');
-      cam.x = Math.max(20, Math.min(PITCH.length - 20, rb.x));
+      cam.x = endX === 0 ? 17 : PITCH.length - 17;
     }
-    renderMatch(ctx, cam, state);
+    renderMatch(ctx, cam, state, { showAim: false, showRisingArc: true, showPress: false, planGap: false, loomRules: false });
   } else if (shot === 'goal') {
     // Shot 3: Rising Loaded Shot & Goal Eruption at The Anvil — curved rising white-gold arc,
     // ground shadow, horizontal diving keeper, red/gold crowd flares, confetti, and 108 dB roar!
@@ -371,10 +406,10 @@ export function stageShot(params, ctx) {
       state.lastShot.stitches = gLast.stitches;
     }
     if (state.banner) {
-      state.banner.riseM = Math.max(1.4, state.lastShot.peakHeightM).toFixed(1);
-      state.banner.speedKmh = Math.max(104, state.lastShot.speedKmh);
+      state.lastShot.peakHeightM = Math.max(1.7, state.lastShot.peakHeightM);
+      state.banner.riseM = state.lastShot.peakHeightM.toFixed(1);
+      state.banner.speedKmh = Math.max(118, state.lastShot.speedKmh);
       state.banner.crowdDb = 108;
-      if (!state.banner.moveName) state.banner.moveName = 'FULL LOOM ROCKET';
     }
     state.crowd.joy = [1, 0];
     state.crowd.roar = 1;
@@ -382,22 +417,25 @@ export function stageShot(params, ctx) {
     cam.focal = Number(params.get('focal') ?? 1040);
     const off = Number(params.get('camoff') ?? 25);
     cam.x = endX === 0 ? off : PITCH.length - off;
-    renderMatch(ctx, cam, state, { showAim: false, showRisingArc: true, showPress: false });
+    renderMatch(ctx, cam, state, { showAim: false, showRisingArc: true, showPress: false, planGap: false, loomRules: false });
   } else if (shot === 'fulltime' || shot === 'stats' || shot === 'loom' || shot === 'ratings') {
-    // Shot 4: Side-by-Side Full Time + Match Stats + Live 16-Club Division 1 League Table + Cup Bracket!
+    // Shot 4: Side-by-Side Full Time + Dominant Match Stats (incl. Pass %) + Live 18-Club Division 1 Table + Cup Ladder!
     let state = null;
-    for (let k = 0; k < 36 && !state; k++) {
+    for (let k = 0; k < 18 && !state; k++) {
       const s = freshMatch(seed + k * 23, 'evening', 'loom');
       runUntil(s, cam, (m) => m.phase === 'fulltime', 400);
       const homeGoals = s.goals.filter((g) => g.side === 0);
+      const uniqueScorers = new Set(homeGoals.map((g) => g.scorer)).size;
       const hasLoadedGoal = homeGoals.some((g) => g.stitches >= 4);
-      if (s.teams[0].score > s.teams[1].score && s.teams[0].score >= 2 && hasLoadedGoal && s.ledger[0].shots >= s.ledger[1].shots) state = s;
+      const posDom = s.ledger[0].possessionTicks >= s.ledger[1].possessionTicks;
+      if (s.teams[0].score > s.teams[1].score && s.teams[0].score >= 2 && uniqueScorers >= 2 && hasLoadedGoal && posDom && s.ledger[0].shots >= s.ledger[1].shots) state = s;
     }
     if (!state) {
-      for (let k = 0; k < 24 && !state; k++) {
+      for (let k = 0; k < 14 && !state; k++) {
         const s = freshMatch(seed + k * 23, 'evening', 'loom');
         runUntil(s, cam, (m) => m.phase === 'fulltime', 400);
-        if (s.teams[0].score > s.teams[1].score && s.teams[0].score >= 2) state = s;
+        const homeGoals = s.goals.filter((g) => g.side === 0);
+        if (s.teams[0].score > s.teams[1].score && s.teams[0].score >= 2 && homeGoals.some((g) => g.stitches >= 4)) state = s;
       }
     }
     if (!state) {

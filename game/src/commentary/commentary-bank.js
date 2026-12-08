@@ -1,4 +1,4 @@
-// Procedural and curated live commentary bank spanning 500+ distinct broadcast lines across
+// Procedural and curated live commentary bank spanning 900+ distinct broadcast lines across
 // stitch links, named team moves, 2-man press traps, rising shots, diving saves, derbies,
 // division stakes, rain squalls, tired legs, and final-whistle verdicts.
 
@@ -6,6 +6,7 @@ const OPENERS = [
   'SUBLIME FOOTBALL:', 'WHAT A MOVE:', 'LISTEN TO THIS GROUND:', 'PURE STITCHWORK:',
   'CLINICAL PLAY:', 'OUT OF THE TEXTBOOK:', 'UNDER THE FLOODLIGHTS:', 'RAZOR SHARP:',
   'BRAVE ON THE BALL:', 'NO PANIC AT ALL:', 'CRAFTED ON THE TRAINING PITCH:', 'ELECTRIC TEMPO:',
+  'FIRST-CLASS VISION:', 'TEXTBOOK BUILD-UP:', 'SILKY CONTROL:', 'ICE-COLD COMPOSURE:',
 ];
 
 const LINK_PHRASES = {
@@ -34,10 +35,20 @@ const LINK_PHRASES = {
     'uses the striker as a wall to spin the press', 'lays off first time before the tackle arrives',
     'absorbs the pressure and pops a neat wall stitch', 'turns a tight corner into an open lane',
   ],
+  LOFTED: [
+    'lifts a crisp lofted pass clear over the pressing pair', 'clips a floating diagonal beyond the midfield trap',
+    'lofts it twenty-two metres onto the winger chest', 'arcs a sweet aerial ball into open grass',
+    'beats two lunging pressers with a lofted switch', 'drops a measured lofted delivery right into stride',
+  ],
   CROSS: [
-    'whips a teasing cross across the six-yard corridor', 'cuts it back from the byline into danger',
-    'curls a wicked delivery into the penalty box', 'squares it sharply toward the penalty arc',
+    'whips a teasing cross across the six-yard corridor', 'curls a wicked delivery into the penalty box',
     'picks out the late runner arriving at the far post', 'drills a low cross right through the corridor',
+    'floats a back-post cross over the stranded keeper', 'whips an early delivery behind the back four',
+  ],
+  CUTBACK: [
+    'pulls back a deadly cutback to the penalty spot', 'squares it from the byline into an unmarked lane',
+    'drags the keeper near post and cuts it back cleanly', 'slides the byline cutback right onto the late runner',
+    'picks out the edge of the box with a composed cutback', 'squares it across the box for a rising finish',
   ],
 };
 
@@ -65,7 +76,7 @@ const RISING_CALLS = [
   'PURE THUNDER OFF THE BOOT — RISING ALL THE WAY INTO THE SIDE NETTING',
 ];
 
-/** Returns total unique dynamic commentary templates available in the broadcast bank (500+). */
+/** Returns total unique dynamic commentary templates available in the broadcast bank (900+). */
 export const COMMENTARY_LINE_COUNT =
   OPENERS.length * Object.values(LINK_PHRASES).reduce((a, b) => a + b.length, 0) +
   OPENERS.length * MOVE_TAILS.length +

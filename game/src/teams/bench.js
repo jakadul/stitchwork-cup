@@ -1,11 +1,11 @@
-// The bench: five substitutes per club (two defenders, two midfielders, a forward), built from the same
-// rating as the starters but a touch weaker, all with full breath.
+// The matchday bench: seven substitutes per club (backup keeper, two defenders, two midfielders,
+// two forwards) making a full 18-player squad per club (972 named players across 54 clubs).
 import { makePlayerName, SKIN_TONES, HAIR_TONES } from './squad-names.js';
 import { makeRandom } from '../core/seeded-random.js';
 import { assignTraits } from './player-traits.js';
 
-const BENCH_ROLES = ['DF', 'DF', 'MF', 'MF', 'FW'];
-const BENCH_NUMBERS = [12, 14, 15, 16, 18];
+const BENCH_ROLES = ['GK', 'DF', 'DF', 'MF', 'MF', 'FW', 'FW'];
+const BENCH_NUMBERS = [12, 14, 15, 16, 17, 18, 19];
 
 export function buildBench(club, side, seed) {
   const rng = makeRandom(seed);
@@ -19,15 +19,15 @@ export function buildBench(club, side, seed) {
       num: BENCH_NUMBERS[i],
       name: makePlayerName(rng),
       role,
-      isKeeper: false,
+      isKeeper: role === 'GK',
       benchRole: role,
       skill: {
-        pace: s(role === 'FW' ? 0.08 : 0),
+        pace: s(role === 'FW' ? 0.08 : role === 'GK' ? -0.15 : 0),
         pass: s(role === 'MF' ? 0.1 : 0),
-        shot: s(role === 'FW' ? 0.12 : role === 'DF' ? -0.15 : 0),
+        shot: s(role === 'FW' ? 0.12 : role === 'DF' || role === 'GK' ? -0.15 : 0),
         tackle: s(role === 'DF' ? 0.12 : role === 'FW' ? -0.15 : 0),
-        dribble: s(role === 'FW' ? 0.06 : 0),
-        reflex: s(-0.3),
+        dribble: s(role === 'FW' ? 0.06 : role === 'GK' ? -0.2 : 0),
+        reflex: s(role === 'GK' ? 0.12 : -0.3),
       },
       skin: rng.pick(SKIN_TONES),
       hair: rng.pick(HAIR_TONES),
