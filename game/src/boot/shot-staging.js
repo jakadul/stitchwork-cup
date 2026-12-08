@@ -99,10 +99,11 @@ export function stageShot(params, ctx) {
     state.ticker.unshift({ text: `${state.thread.stitches} STITCHES · SHOT LOADED`, side: 0, t: state.t, minute: Math.floor(state.clock / 60) + 45 });
     renderMatch(ctx, cam, state);
   } else if (shot === 'goal') {
+    const minStitches = Number(params.get('stitches') ?? 2);
     let state = null;
     for (let k = 0; k < 60 && !state; k++) {
       const s = freshMatch(seed + k * 37, 'evening', 'kiln');
-      const ok = runUntil(s, cam, (m) => m.phase === 'goal' && m.phaseTime > 0.5 && m.goals.length && m.goals[m.goals.length - 1].side === 0 && m.goals[m.goals.length - 1].stitches >= 2, 300);
+      const ok = runUntil(s, cam, (m) => m.phase === 'goal' && m.phaseTime > 0.5 && m.goals.length && m.goals[m.goals.length - 1].side === 0 && m.goals[m.goals.length - 1].stitches >= minStitches, 300);
       if (ok) state = s;
     }
     if (!state) state = freshMatch(seed);
