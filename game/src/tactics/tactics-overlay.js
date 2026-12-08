@@ -6,7 +6,7 @@ import { FORMATION_NAMES, formationSlots } from '../teams/formations.js';
 import { DOCTRINES } from './thread-doctrine.js';
 import { subsRemaining } from '../breath/manual-sub.js';
 import { THREAD_COLOURS } from '../thread/thread-glow-draw.js';
-import { PLAN_GAPS, COUNTER_STITCHES } from '../thread/counter-stitch.js';
+import { PLAN_GAPS, GAP_STITCHES } from '../thread/gap-stitch.js';
 
 /** Clickable hit regions for tactics and formations inside the tactical overlay. */
 export function tacticsHitAreas() {
@@ -65,8 +65,8 @@ export function drawTacticsOverlay(ctx, state) {
     panel(ctx, 162, y, 360, 64, on ? 'rgba(255,210,58,0.2)' : 'rgba(255,255,255,0.06)', on ? '#ffd23a' : 'rgba(255,255,255,0.12)');
     text(ctx, `${i + 1} · ${name}`, 178, y + 22, 16, on ? '#ffd23a' : '#ffffff', 'left', 900);
     fitText(ctx, doc.tagline.toUpperCase(), 178, y + 45, 10, 330, '#cfd6e6', 'left', 700);
-    // Every plan leaves one gap: the link that finds it sews a counter-stitch (two stitches).
-    text(ctx, `GAP · ${PLAN_GAPS[name].link} ×${COUNTER_STITCHES}`, 508, y + 22, 10.5, '#ffd23a', 'right', 900);
+    // Every plan leaves one gap: the link that finds it sews a gap stitch (two stitches).
+    text(ctx, `GAP · ${PLAN_GAPS[name].link} ×${GAP_STITCHES}`, 508, y + 22, 10.5, '#ffd23a', 'right', 900);
   });
   text(ctx, '10 FORMATIONS (CLICK OR KEYS 5-9)', 548, 154, 11.5, '#9fb0cc', 'left', 900);
   FORMATION_NAMES.forEach((name, i) => {

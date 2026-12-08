@@ -32,9 +32,10 @@ import { shotLoad } from '../thread/stitch-shot-charge.js';
 import { STEP, freshMatch, runUntil, settleCamera, playToFullTime } from './staging-helpers.js';
 import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
 import { scenarioMatch } from './scenario-flow.js';
-import { stitchWeight, planGap } from '../thread/counter-stitch.js';
+import { stitchWeight, planGap } from '../thread/gap-stitch.js';
 import { MAX_STITCHES } from '../thread/pass-thread-loom.js';
 import { tacticFor } from '../ai/team-tactics.js';
+import { replayBall } from '../replay/goal-replay.js';
 
 function simulateSeasonPreview(userId, seed, rounds = 13, lastUserGoals = [3, 1], lastLongest = [6, 3], lastWoven = [42, 24]) {
   const season = startSeason(userId, seed);
@@ -161,8 +162,8 @@ export function stageShot(params, ctx) {
       const ok = runUntil(s, cam, (m) => {
         if (m.half !== 2 || m.clock <= lateMin * 60 || m.thread.side !== 0 || m.thread.stitches < want || !m.ball.owner || m.ball.owner.side !== 0) return false;
         if (tired && m.ball.owner.breath >= 0.62) return false;
-        // The cover wants a real counter-stitch in the live move against Gullstone's high press.
-        if (tacticFor(m, 1).name !== 'HIGH PRESS' || !m.thread.nodes.some((n) => n.counter)) return false;
+        // The cover wants a real gap stitch in the live move against Gullstone's high press.
+        if (tacticFor(m, 1).name !== 'HIGH PRESS' || !m.thread.nodes.some((n) => n.gap)) return false;
         const c = m.ball.owner;
         return c.breath > 0.52 && distanceToGoal(c, 0, m.half) < 36 && c.y > 14 && c.y < 56;
       }, 300);
@@ -192,24 +193,24 @@ export function stageShot(params, ctx) {
     const seenLinks = new Set();
     state.thread.nodes.forEach((n, idx) => {
       if (idx === 0) return;
-      if (n.counter) return seenLinks.add(n.link.id);
+      if (n.gap) return seenLinks.add(n.link.id);
       if (!n.link || seenLinks.has(n.link.id) || n.link.id === gapId) {
         const next = palette.find((p) => !seenLinks.has(p.id)) ?? STITCH_LINKS.PASS;
         n.link = next;
       }
       seenLinks.add(n.link.id);
     });
-    // Re-tie the knots under the counter-stitch rule so the knot count, the x2 tags and the dock agree.
+    // Re-tie the knots under the gap-stitch rule so the knot count, the x2 tags and the dock agree.
     let tied = 0;
     state.thread.nodes.forEach((n, idx) => {
       if (idx === 0) return;
       const w = stitchWeight(state, n.link, 0);
-      n.counter = w > 1;
+      n.gap = w > 1;
       tied = Math.min(MAX_STITCHES, tied + w);
       n.num = tied;
     });
     state.thread.stitches = tied;
-    if (state.ledger && state.ledger[0]) state.ledger[0].counters = Math.max(state.ledger[0].counters ?? 0, state.thread.nodes.filter((n) => n.counter).length);
+    if (state.ledger && state.ledger[0]) state.ledger[0].gaps = Math.max(state.ledger[0].gaps ?? 0, state.thread.nodes.filter((n) => n.gap).length);
     // Pick the clearest OPEN attacking teammate (real laneShadow < 0.32) so the gold pass arrow shines!
     const gx = attackGoalX(0, state.half);
     const carrier = state.selected;
@@ -271,6 +272,42 @@ export function stageShot(params, ctx) {
     cam.focal = 1140;
     cam.x = Math.max(28, Math.min(77, c.x));
     renderMatch(ctx, cam, state, { showAim: false, forceTrap: true });
+  } else if (shot === 'replay') {
+    // The goal replay at 55% speed from the tight camera: the thread that loaded the shot, knot by knot,
+    // and the ball still rising toward the net.
+    const minStitches = Number(params.get('stitches') ?? 5);
+    let state = null;
+    for (let k = 0; k < 90 && !state; k++) {
+      const s = freshMatch(seed + k * 37, 'evening', 'anvil');
+      const ok = runUntil(s, cam, (m) => {
+        if (m.phase !== 'goal' || !m.replay || m.replay.done || !m.goals.length) return false;
+        const g = m.goals[m.goals.length - 1];
+        return g.side === 0 && g.stitches >= minStitches;
+      }, 400);
+      if (ok) state = s;
+    }
+    if (!state) {
+      for (let k = 0; k < 60 && !state; k++) {
+        const s = freshMatch(seed + k * 53, 'evening', 'anvil');
+        const ok = runUntil(s, cam, (m) => m.phase === 'goal' && m.replay && !m.replay.done && m.goals.length && m.goals[m.goals.length - 1].side === 0, 400);
+        if (ok) state = s;
+      }
+    }
+    if (!state) state = freshMatch(seed, 'evening', 'anvil');
+    state.humanSide = 0;
+    const r = state.replay;
+    if (r) {
+      // Wind the tape to the frame where the ball is highest on its way in.
+      let best = Math.floor(r.frames.length * 0.72);
+      r.frames.forEach((f, i) => {
+        if (i > r.frames.length * 0.45 && f.ball[2] > r.frames[best].ball[2]) best = i;
+      });
+      r.pos = best;
+      const rb = replayBall(state);
+      applyRig(cam, 'close');
+      cam.x = Math.max(20, Math.min(PITCH.length - 20, rb.x));
+    }
+    renderMatch(ctx, cam, state);
   } else if (shot === 'goal') {
     // Shot 3: Rising Loaded Shot & Goal Eruption at The Anvil — curved rising white-gold arc,
     // ground shadow, horizontal diving keeper, red/gold crowd flares, confetti, and 108 dB roar!

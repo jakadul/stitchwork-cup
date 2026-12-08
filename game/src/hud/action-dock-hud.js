@@ -8,7 +8,7 @@ import { STADIUMS } from '../stadiums/stadium-list.js';
 import { BADGES } from '../records/stitch-badges.js';
 import { stitchesFor, MAX_STITCHES } from '../thread/pass-thread-loom.js';
 import { previewStitchLink } from '../thread/stitch-links.js';
-import { stitchWeight } from '../thread/counter-stitch.js';
+import { stitchWeight } from '../thread/gap-stitch.js';
 import { analyzePressTrap } from '../press/press-trap.js';
 import { mateNearestAim } from '../control/human-control.js';
 import { PITCH } from '../pitch/pitch-geometry.js';

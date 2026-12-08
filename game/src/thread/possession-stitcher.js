@@ -3,7 +3,7 @@
 // tackling snaps it.
 import { addStitch, cutThread } from './pass-thread-loom.js';
 import { classifyStitchLink } from './stitch-links.js';
-import { stitchWeight } from './counter-stitch.js';
+import { stitchWeight } from './gap-stitch.js';
 import { detectNamedMove, recordNamedMove } from './named-moves.js';
 
 /**
@@ -21,11 +21,11 @@ export function stitchOnReceive(state, receiver, kick) {
       const led = state.ledger[receiver.side];
       const links = led.links ?? (led.links = {});
       links[link.id] = (links[link.id] ?? 0) + 1;
-      if (weight > 1) led.counters = (led.counters ?? 0) + 1;
+      if (weight > 1) led.gaps = (led.gaps ?? 0) + 1;
     }
     const move = detectNamedMove(state, kick.by, receiver, link);
     if (move) recordNamedMove(state, receiver.side, move);
-    return { kind: 'stitch', stitches: n, link, move, counter: weight > 1 };
+    return { kind: 'stitch', stitches: n, link, move, gap: weight > 1 };
   }
   if (thread.side !== -1 && thread.side !== receiver.side) {
     const snapped = cutThread(thread, kick && kick.kind === 'pass' ? 'intercepted' : 'won back', receiver, clock);

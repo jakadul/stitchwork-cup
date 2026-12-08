@@ -21,12 +21,12 @@ export function startThread(thread, side, from, clock) {
 
 /**
  * A completed pass: the receiver ties the next knot with its classified link type. `weight` is 2 for a
- * counter-stitch (a link that finds the gap in the defending plan, see counter-stitch.js), else 1.
+ * gap stitch (a link that finds the gap in the defending plan, see gap-stitch.js), else 1.
  */
 export function addStitch(thread, passer, receiver, clock, link = null, weight = 1) {
   if (thread.side !== receiver.side || thread.nodes.length === 0) startThread(thread, receiver.side, passer, clock);
   thread.stitches = Math.min(MAX_STITCHES, thread.stitches + weight);
-  thread.nodes.push({ x: receiver.x, y: receiver.y, num: thread.stitches, by: receiver.num, counter: weight > 1, link: link ?? { id: 'PASS', label: 'PASS', bg: '#2f9e44', fg: '#ffffff' } });
+  thread.nodes.push({ x: receiver.x, y: receiver.y, num: thread.stitches, by: receiver.num, gap: weight > 1, link: link ?? { id: 'PASS', label: 'PASS', bg: '#2f9e44', fg: '#ffffff' } });
   if (thread.nodes.length > MAX_STITCHES + 1) thread.nodes.shift();
   thread.lastStitchAt = clock;
   thread.heldSince = clock;

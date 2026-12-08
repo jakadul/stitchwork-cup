@@ -1,8 +1,8 @@
 // Two rule cards over the stands, either side of the scoreboard, so they never cover the grass.
 // Left: how the loom loads a shot, in the game's real numbers. Right: the plan the other side is
-// defending with and the one link that unpicks it (a counter-stitch sews two, counter-stitch.js).
+// defending with and the one link that finds its gap (a gap stitch sews two, gap-stitch.js).
 import { panel, text, fitText, kitChip } from './hud-text.js';
-import { planGap, countersSewn, COUNTER_STITCHES } from '../thread/counter-stitch.js';
+import { planGap, gapStitchesFound, GAP_STITCHES } from '../thread/gap-stitch.js';
 import { STITCH_LINKS } from '../thread/stitch-links.js';
 import { MAX_STITCHES } from '../thread/pass-thread-loom.js';
 import { shotLoad } from '../thread/stitch-shot-charge.js';
@@ -35,7 +35,7 @@ export function drawLoomRules(ctx, state) {
   panel(ctx, x, Y, W, H, 'rgba(9,14,28,0.9)', 'rgba(255,210,58,0.7)');
   text(ctx, 'HOW A SHOT LOADS', x + 12, Y + 16, 10.5, '#ffd23a', 'left', 900);
   const rows = [
-    ['EACH PASS', '+1 STITCH', `GAP PASS +${COUNTER_STITCHES}`],
+    ['EACH PASS', '+1 STITCH', `GAP PASS +${GAP_STITCHES}`],
     [`${MAX_STITCHES} STITCHES`, `= ${shotLoad(MAX_STITCHES).label}`, ''],
     ['LOSE THE BALL', 'BACK TO ZERO', ''],
     [`HOLD IT ${FRAY_EVERY} s`, 'LOSE A STITCH', ''],
@@ -64,9 +64,9 @@ export function drawPlanGap(ctx, state) {
   fitText(ctx, gap.shape, x + 12, Y + 31, 9.5, W - 24, '#aebbd2', 'left', 800);
   text(ctx, 'THEIR GAP:', x + 12, Y + 47, 10.5, '#ffd23a', 'left', 900);
   const pw = pill(ctx, link.label, x + 80, Y + 47, link.bg, link.fg);
-  text(ctx, `= ${COUNTER_STITCHES} STITCHES`, x + 86 + pw, Y + 47, 10.5, '#ffd23a', 'left', 900);
+  text(ctx, `= ${GAP_STITCHES} STITCHES`, x + 86 + pw, Y + 47, 10.5, '#ffd23a', 'left', 900);
   fitText(ctx, gap.gap, x + 12, Y + 62, 9.5, W - 24, '#cfd9eb', 'left', 800);
-  const sewn = countersSewn(state, human);
+  const sewn = gapStitchesFound(state, human);
   const mine = tacticFor(state, human).name;
   fitText(ctx, `FOUND ${sewn}× · YOU PLAY ${mine} (T)`, x + 12, Y + 77, 9.5, W - 24, sewn > 0 ? '#7dffa0' : '#8fa0bd', 'left', 900);
 }

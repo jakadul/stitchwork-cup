@@ -6,7 +6,7 @@ import { isOffsidePass } from '../rules/offside-flag.js';
 import { tacticFor } from './team-tactics.js';
 import { isRunner } from './through-ball-runs.js';
 import { previewStitchLink } from '../thread/stitch-links.js';
-import { planGap } from '../thread/counter-stitch.js';
+import { planGap } from '../thread/gap-stitch.js';
 
 /** Scores every teammate as a pass target; returns {mate, score} for the best one. */
 export function pickPass(state, carrier) {
@@ -14,7 +14,7 @@ export function pickPass(state, carrier) {
   const opponents = state.teams[1 - carrier.side].players;
   const myU = progressOf(carrier, carrier.side, state.half);
   const maxPass = tacticFor(state, carrier.side).maxPass;
-  // A pass that finds the gap in their plan sews two stitches (counter-stitch.js), so it is worth a little risk.
+  // A pass that finds the gap in their plan sews two stitches (gap-stitch.js), so it is worth a little risk.
   const gapLink = planGap(state, 1 - carrier.side).link;
   let best = null;
   let bestScore = -Infinity;

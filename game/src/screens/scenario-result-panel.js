@@ -1,9 +1,9 @@
 // The right-hand column of the full-time screen after a scenario: the brief, where it started, what it
-// needed, the goals scored once it began, the counter-stitches sewn, and the verdict.
+// needed, the goals scored once it began, the gap stitches found, and the verdict.
 import { panel, text, fitText } from '../hud/hud-text.js';
 import { MATCH_SCENARIOS } from '../training/match-scenarios.js';
 import { scenarioVerdict, NEED_WORDS } from '../training/scenario-verdict.js';
-import { countersSewn } from '../thread/counter-stitch.js';
+import { gapStitchesFound } from '../thread/gap-stitch.js';
 
 function wrapLines(ctx, str, maxW, size) {
   ctx.font = `800 ${size}px "Trebuchet MS", sans-serif`;
@@ -36,7 +36,7 @@ export function drawScenarioPanel(ctx, state, x, y, w, h) {
     ['STARTED', `${sc.startMin}' AT ${sc.score[0]}-${sc.score[1]}`],
     ['NEEDED', NEED_WORDS[v.need]],
     ['FULL TIME', `${a}-${b}`],
-    ['COUNTER-STITCHES SEWN', String(countersSewn(state, 0))],
+    ['GAP STITCHES FOUND', String(gapStitchesFound(state, 0))],
   ];
   rows.forEach(([k, val], i) => {
     const ry = y + 128 + i * 22;
